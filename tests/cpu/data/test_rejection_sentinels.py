@@ -5,12 +5,18 @@
 
 import pyarrow as pa
 import pytest
-from datasets import Dataset
+from datasets import Dataset, DatasetInfo, Features, concatenate_datasets
 
 from halo.configs.grpo_online import OnlineGRPOScriptArguments
 from halo.data.pipeline.coordinated_map import coordinated_map_and_filter
-from halo.data.pipeline.rejected_rows import blank_conversation, build_rejection_row, is_valid_example
+from halo.data.pipeline.rejected_rows import (
+    blank_conversation,
+    build_rejection_row,
+    has_rejected_rows,
+    is_valid_example,
+)
 from halo.data.pipeline.text_rows import build_chat_row_processor
+from halo.data.preprocessed import tokenization
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.tokenization import tokenize_dataset, tokenize_vlm_dataset
 from halo.data.turn_markers import resolve_eos_token_ids
@@ -181,6 +187,91 @@ def test_tokenize_dataset_all_rejected_still_fails_loud():
     config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=16, num_proc=1)
     with pytest.raises(ValueError, match="Every example in the 'train' split was dropped"):
         tokenize_dataset(dataset, _WordTokenizer(), config)
+
+
+def _typed_dataset(schema: pa.Schema, rows: list[dict]) -> Dataset:
+    """A dataset stored with exactly ``schema``'s Arrow types, where ``from_list`` would infer its own."""
+    return Dataset(
+        pa.Table.from_pylist(rows, schema=schema), info=DatasetInfo(features=Features.from_arrow_schema(schema))
+    )
+
+
+def test_has_rejected_rows_agrees_with_the_predicate_on_every_dropped_row():
+    """False only where no row can be dropped; True wherever one is dropped, and wherever the columns cannot clear
+    the rows, so the filter stays the only judge of those."""
+    schema = pa.schema({"input_ids": pa.list_(pa.int64()), "attention_mask": pa.list_(pa.int64())})
+    kept = {"input_ids": [1, 2, 3], "attention_mask": [1, 1, 1]}
+    dropped = {
+        "the sentinel": build_rejection_row(),
+        "empty input_ids": {"input_ids": [], "attention_mask": [1]},
+        "null input_ids": {"input_ids": None, "attention_mask": [1]},
+        "empty attention_mask": {"input_ids": [1], "attention_mask": []},
+        "all-zero attention_mask": {"input_ids": [1, 2], "attention_mask": [0, 0]},
+    }
+    clean = _typed_dataset(schema, [kept, kept])
+    assert not any(not is_valid_example(row) for row in clean)
+    assert not has_rejected_rows(clean)
+    assert not has_rejected_rows(Dataset.from_list([]))
+    for name, row in dropped.items():
+        for rows in ([row], [kept, row, kept]):
+            dataset = _typed_dataset(schema, rows)
+            assert any(not is_valid_example(item) for item in dataset), name
+            assert has_rejected_rows(dataset), name
+    # A padded row the predicate keeps goes to the filter, the columns being unable to clear it; a null mask, which
+    # the predicate accepts, clears like an all-one one. So do columns that are not integer lists, and a missing field.
+    padded = _typed_dataset(schema, [{"input_ids": [1, 2], "attention_mask": [1, 1, 0]}])
+    assert is_valid_example(padded[0]) and has_rejected_rows(padded)
+    null_mask = _typed_dataset(schema, [{"input_ids": [1, 2], "attention_mask": None}])
+    assert is_valid_example(null_mask[0]) and not has_rejected_rows(null_mask)
+    assert has_rejected_rows(Dataset.from_list([{"prompt": "hello"}]), filter_field="prompt")
+    assert has_rejected_rows(Dataset.from_list([{"other": 2}]))
+    # No attention_mask column at all: the rows are judged by input_ids alone.
+    ids_only = pa.schema({"input_ids": pa.list_(pa.int32())})
+    assert not has_rejected_rows(_typed_dataset(ids_only, [{"input_ids": [1, 2]}]))
+    assert has_rejected_rows(_typed_dataset(ids_only, [{"input_ids": []}]))
+    assert has_rejected_rows(_typed_dataset(ids_only, [{"input_ids": [1]}, {"input_ids": None}]))
+
+
+def test_has_rejected_rows_reads_a_sharded_and_a_multipart_table():
+    """The bake's own tables: rows mapped on several workers to a memory-mapped cache file, and two such tables
+    concatenated, read the same as an in-memory one."""
+    schema = pa.schema({"input_ids": pa.list_(pa.int64()), "attention_mask": pa.list_(pa.int64())})
+    kept = {"input_ids": [1, 2, 3], "attention_mask": [1, 1, 1]}
+    source = _typed_dataset(schema, [dict(kept, input_ids=[i, i + 1]) for i in range(2_100)])
+    mapped = source.map(lambda row: row, num_proc=2, cache_file_name=None)
+    assert has_rejected_rows(mapped) is False
+    assert has_rejected_rows(concatenate_datasets([mapped, mapped])) is False
+    late_sentinel = _typed_dataset(schema, [kept] * 1_050 + [build_rejection_row()] + [kept] * 1_050)
+    assert has_rejected_rows(late_sentinel.map(lambda row: row, num_proc=2))
+
+
+@pytest.mark.parametrize("num_proc", [1, 2])
+def test_tokenize_dataset_skips_a_filter_that_drops_nothing(monkeypatch, num_proc):
+    """No rejected row: the bake returns the map's own rows and runs no filter. One rejected row brings the filter
+    back, and it drops exactly that row."""
+    filter_descriptions = []
+    run_filter = tokenization.coordinated_filter
+
+    def counting_filter(dataset, fn, **kwargs):
+        filter_descriptions.append(kwargs.get("desc"))
+        return run_filter(dataset, fn, **kwargs)
+
+    monkeypatch.setattr(tokenization, "coordinated_filter", counting_filter)
+    config = PreprocessingConfig(model_name_or_path="fake/model", mode="text", max_length=16, num_proc=num_proc)
+    words = ["a few real words here"] * (2 * _HALF if num_proc > 1 else 5)
+    clean = Dataset.from_dict({"text": words})
+
+    tokenized = tokenize_dataset(clean, _WordTokenizer(), config)
+
+    assert filter_descriptions == []
+    assert [row["input_ids"] for row in tokenized] == [_WordTokenizer()(words[0])["input_ids"] + [7]] * len(words)
+    with_empty = Dataset.from_dict({"text": [*words, "", *words]})
+    tokenized = tokenize_dataset(with_empty, _WordTokenizer(), config)
+    assert filter_descriptions == ["filtering train"]
+    assert len(tokenized) == 2 * len(words)
+    assert all(
+        row["input_ids"] and all(row["attention_mask"]) for row in tokenized.select(range(0, len(tokenized), 97))
+    )
 
 
 def test_map_and_filter_survives_all_rejected_string_writer_batch():

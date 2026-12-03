@@ -3,6 +3,8 @@
 import logging
 from typing import Any
 
+import pyarrow as pa
+import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict
 
 from halo.runtime.ranks import is_local_main_process
@@ -61,6 +63,48 @@ def is_valid_example(row: dict[str, Any], filter_field: str = "input_ids") -> bo
         return False
     mask = row.get("attention_mask")
     return mask is None or any(mask)
+
+
+def _integer_lists(column: pa.ChunkedArray) -> bool:
+    """A list or large list of integers: how the tokenizing maps store ``input_ids`` and ``attention_mask``."""
+    kind = column.type
+    return (pa.types.is_list(kind) or pa.types.is_large_list(kind)) and pa.types.is_integer(kind.value_type)
+
+
+def _shortest_list(column: pa.ChunkedArray) -> int | None:
+    """Length of the shortest present list; None when every list is null."""
+    return pc.min(pc.list_value_length(column)).as_py()
+
+
+def has_rejected_rows(dataset: Dataset, filter_field: str = "input_ids") -> bool:
+    """Whether a row of ``dataset`` can fail :func:`is_valid_example`, read off its Arrow columns instead of one row at
+    a time. False only when no row can; True whenever one might, so the caller then runs the filter that decides. A
+    column that is not an integer list, a null entry or a zero answers True for the same reason."""
+    if len(dataset) == 0:
+        return False
+    names = dataset.data.column_names
+    if filter_field not in names:
+        return True
+    content = dataset.data.column(filter_field)
+    if not _integer_lists(content):
+        return True
+    if content.null_count or not _shortest_list(content):
+        return True
+    if "attention_mask" not in names:
+        return False
+    mask = dataset.data.column("attention_mask")
+    if not _integer_lists(mask):
+        return True
+    # A null mask reads as None, which the predicate accepts.
+    shortest = _shortest_list(mask)
+    if shortest is None:
+        return False
+    if shortest == 0:
+        return True
+    values = pc.list_flatten(mask)
+    if values.null_count:
+        return True
+    return pc.min(values).as_py() == 0
 
 
 def dataset_total_size(dataset: Dataset | DatasetDict) -> int:
