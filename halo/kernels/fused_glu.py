@@ -23,6 +23,7 @@ _FUSED_GLU_ENABLED = env_flag("HALO_FUSED_GLU", True)
 _SILU = 0
 _GELU_TANH = 1
 _CLAMPED_SILU = 2  # alpha-scaled SiLU with the clamps of the GptOss/DeepSeek-V4/Step-3.7 family
+_SOFTCAPPED_SILU = 3  # Inkling 2 / Inkling-2-Mini: tanh softcap on gate & up, sigmoid on raw gate
 
 # torch's tanh-GELU, 0.5*x*(1 + tanh(sqrt(2/pi)*(x + k*x^3))); ``tl.constexpr`` because a ``@triton.jit``
 # body reads only constexpr module globals.
@@ -87,6 +88,15 @@ def silu_then_clamp_mul_eager(gate: torch.Tensor, up: torch.Tensor, limit: float
     return torch.nn.functional.silu(gate).clamp(max=limit) * up.clamp(min=-limit, max=limit)
 
 
+def softcapped_silu_mul_eager(gate: torch.Tensor, up: torch.Tensor, gate_cap: float, up_cap: float) -> torch.Tensor:
+    """Inkling 2 and Inkling-2-Mini: sigmoid sees the raw gate while tanh softcaps bound gate and up in fp32."""
+    input_dtype = gate.dtype
+    gate_f, up_f = gate.float(), up.float()
+    capped_gate = torch.tanh(gate_f / gate_cap) * gate_cap
+    capped_up = torch.tanh(up_f / up_cap) * up_cap
+    return (capped_gate * torch.sigmoid(gate_f) * capped_up).to(input_dtype)
+
+
 def _glu_launch(n_rows: int, width: int) -> tuple[tuple[int, int], dict]:
     """Keyed on the width alone, so the EP layer's small-token warmup compiles the binary a full dispatch runs. Tuned
     on the Gemma 4 and Qwen/GLM expert widths."""
@@ -146,6 +156,10 @@ def _glu_fwd_kernel(
         elif ACTIVATION == 1:
             activated, _ = _gelu_tanh_terms(gate)
             out = activated * up
+        elif ACTIVATION == 3:
+            capped_gate = alpha * tanh(gate / alpha)
+            capped_up = limit * tanh(up / limit)
+            out = capped_gate * tl.sigmoid(gate) * capped_up
         else:
             activated, up_g, _, _, _ = _clamped_glu_terms(gate, up, alpha, limit, CLAMP_ACTIVATED, UP_PLUS_ONE)
             out = activated * up_g
@@ -193,6 +207,14 @@ def _glu_bwd_kernel(
             activation_grad = 0.5 * (1.0 + tanh_inner) + 0.5 * gate * (1.0 - tanh_inner * tanh_inner) * inner_grad
             dgate = dout * up * activation_grad
             dup = dout * activated
+        elif ACTIVATION == 3:
+            tg = tanh(gate / alpha)
+            cg = alpha * tg
+            s = tl.sigmoid(gate)
+            tu = tanh(up / limit)
+            cu = limit * tu
+            dgate = dout * cu * ((1.0 - tg * tg) * s + cg * s * (1.0 - s))
+            dup = dout * (cg * s) * (1.0 - tu * tu)
         else:
             activated, up_g, gate_a, s, glu = _clamped_glu_terms(gate, up, alpha, limit, CLAMP_ACTIVATED, UP_PLUS_ONE)
             dglu = s + gate_a * alpha * s * (1.0 - s)
@@ -331,10 +353,19 @@ class GluCombine:
     def gptoss(cls, alpha: float, limit: float) -> GluCombine:
         return cls(_CLAMPED_SILU, alpha=float(alpha), limit=float(limit), up_plus_one=True)
 
+    @classmethod
+    def softcapped_silu(cls, gate_cap: float, up_cap: float) -> GluCombine:
+        """Inkling 2 / Inkling-2-Mini: ``alpha`` holds ``gate_cap``, ``limit`` holds ``up_cap``."""
+        return cls(_SOFTCAPPED_SILU, alpha=float(gate_cap), limit=float(up_cap))
+
     @property
     def name(self) -> str:
-        if self.activation != _CLAMPED_SILU:
-            return "silu" if self.activation == _SILU else "gelu_tanh"
+        if self.activation == _SILU:
+            return "silu"
+        if self.activation == _GELU_TANH:
+            return "gelu_tanh"
+        if self.activation == _SOFTCAPPED_SILU:
+            return "softcapped_silu"
         if self.up_plus_one:
             return "gptoss"
         return "silu_then_clamp" if self.clamp_activated else "clamped_silu"
@@ -354,6 +385,8 @@ class GluCombine:
             return silu_mul_eager(gate, up)
         if self.activation == _GELU_TANH:
             return gelu_tanh_mul_eager(gate, up)
+        if self.activation == _SOFTCAPPED_SILU:
+            return softcapped_silu_mul_eager(gate, up, self.alpha, self.limit)
         if self.up_plus_one:
             return gptoss_glu_eager(gate, up, self.alpha, self.limit)
         if self.clamp_activated:

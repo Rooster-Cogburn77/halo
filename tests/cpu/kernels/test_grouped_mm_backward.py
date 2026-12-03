@@ -46,5 +46,41 @@ def test_int64_offsets_are_normalized_and_grads_keep_input_dtype():
     assert mat_b.grad is not None and mat_b.grad.dtype == torch.bfloat16
 
 
+def test_frozen_operand_is_not_retained_for_backward():
+    mat_a, mat_b, offs = _inputs()
+    mat_b.requires_grad_(False)
+    saved: list[int] = []
+
+    def pack(tensor: torch.Tensor) -> torch.Tensor:
+        saved.append(tensor.data_ptr())
+        return tensor
+
+    with torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t):
+        out = grouped_mm(mat_a, mat_b, offs=offs)
+    assert mat_a.data_ptr() not in saved
+    assert mat_b.data_ptr() in saved
+    out.float().sum().backward()
+    assert mat_a.grad is not None and mat_a.grad.dtype == torch.bfloat16
+    assert mat_b.grad is None
+
+
+def test_frozen_activation_skips_saving_weight():
+    mat_a, mat_b, offs = _inputs()
+    mat_a.requires_grad_(False)
+    saved: list[int] = []
+
+    def pack(tensor: torch.Tensor) -> torch.Tensor:
+        saved.append(tensor.data_ptr())
+        return tensor
+
+    with torch.autograd.graph.saved_tensors_hooks(pack, lambda t: t):
+        out = grouped_mm(mat_a, mat_b, offs=offs)
+    assert mat_b.data_ptr() not in saved
+    assert mat_a.data_ptr() in saved
+    out.float().sum().backward()
+    assert mat_a.grad is None
+    assert mat_b.grad is not None and mat_b.grad.dtype == torch.bfloat16
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
