@@ -1,0 +1,3 @@
+sandbox seconds 932; list cost $1.79 at $6.89/h
+qwen3-4b-tokenization-cpu16: rc=0
+qwen3-4b-data-processing-cpu16: rc=0

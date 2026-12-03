@@ -1,0 +1,4 @@
+MEASURE side=base row=qwen3-4b-data-processing-cpu16 rc=0 wall_s=89
+REFERENCE_RESULT {"row":"qwen3-4b-data-processing-cpu16","point":null,"unit":"rows/s","rate":3346.4962184592728,"seconds":47.9,"batch_digests_sha256":"67589e2129ce273b4c4fe5f8ac9929d8f921432493d29c87711ccf27cf3023ee","tokenizer_sha256":"41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04","sample_sha256":"6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf","workers":16,"cpus_pinned":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"digest_columns":["input_ids","seq_lengths"],"world_size":null,"gpu_name":null,"data_sha256":{"text_sha256":"387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5","file_sha256":"6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f
+
+--- stderr ---

@@ -1,0 +1,33 @@
+steps: 0
+max_batch_probe: 0
+checks:
+- batch_digests
+script: scripts/before_training/prepare_dataset.py
+recipe: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
+config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
+launcher: preparation
+nproc: 0
+dp: 0
+points: []
+env:
+  HALO_DATASET_NUM_PROC: '16'
+dataset:
+  id: HuggingFaceFW/fineweb-edu
+  config: sample-10BT
+  split: train
+  revision: 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9
+  file: sample/10BT/000_00000.parquet
+  rows: 100000
+  text_sha256: 387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5
+status: ready
+id: qwen3-4b-tokenization-cpu16
+category: tokenization
+method: tokenization
+unit: text-tokens
+model:
+  id: Qwen/Qwen3-4B-Instruct-2507
+  revision: cdbee75f17c01a7cc42f958dc650907174af0554
+fits: CPU only. One run, 4.36 M tokens/s, 23.8 s per tokenize stage, about 38 s per launch. 103,997,880 tokens.
+notes: As gpt-oss-20b-tokenization-cpu16, with Qwen3's tokenizer.
+
+A full run at 3 repeats is 6 measured launches and 2 discarded warm-up launches, each a cold tokenization run over the whole sample on 16 pinned CPUs.

@@ -1,0 +1,12 @@
+[accept] qwen3-4b-tokenization-cpu16: gain 1.1403980444994444 | points outside noise 1/1 | pass True | failed []
+[accept] qwen3-4b-tokenization-cpu16: base 3545056.651901689 -> head 4042775.673468434 text-tokens/s | noise margin 0.09378402147888092
+[accept] qwen3-4b-tokenization-cpu16: batch_digests True | inputs True | cold_launches True | whole_launch True
+[accept] qwen3-4b-tokenization-cpu16: head commit 66cdbdf770ddbacedc9ef03f3e122d7ed8ebea88 modified=False | kit_modified False | changed during run False | pinned 16 CPUs | gpu None
+[accept] qwen3-4b-tokenization-cpu16: gpu recorded by the row: None (CPU rows read no GPU; the sandbox held the H200)
+[accept] qwen3-4b-tokenization-cpu16: PASS
+[accept] qwen3-4b-data-processing-cpu16: gain 1.1413100306221526 | points outside noise 1/1 | pass True | failed []
+[accept] qwen3-4b-data-processing-cpu16: base 3272.0371703422547 -> head 3734.4088430801407 rows/s | noise margin 0.07928440316820747
+[accept] qwen3-4b-data-processing-cpu16: batch_digests True | inputs True | cold_launches True | whole_launch True
+[accept] qwen3-4b-data-processing-cpu16: head commit 66cdbdf770ddbacedc9ef03f3e122d7ed8ebea88 modified=False | kit_modified False | changed during run False | pinned 16 CPUs | gpu None
+[accept] qwen3-4b-data-processing-cpu16: gpu recorded by the row: None (CPU rows read no GPU; the sandbox held the H200)
+[accept] qwen3-4b-data-processing-cpu16: PASS

@@ -1,0 +1,6 @@
+sandbox seconds 386; list cost $0.74 at $6.89/h
+MEASURE side=head row=qwen3-4b-tokenization-cpu16 rc=0 wall_s=95
+MEASURE side=head row=qwen3-4b-data-processing-cpu16 rc=0 wall_s=92
+MEASURE side=base row=qwen3-4b-tokenization-cpu16 rc=0 wall_s=91
+MEASURE side=base row=qwen3-4b-data-processing-cpu16 rc=0 wall_s=89
+digests match on base and head: qwen3-4b-tokenization-cpu16: True (":"ad71cb432b21c6835); qwen3-4b-data-processing-cpu16: True (":"67589e2129ce273b4)
