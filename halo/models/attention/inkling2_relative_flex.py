@@ -5,7 +5,9 @@ KV-cache decode step runs the eager attention."""
 
 from __future__ import annotations
 
+import importlib
 import logging
+import os
 from typing import NamedTuple
 
 import torch
@@ -19,12 +21,14 @@ from halo.env import env_flag
 
 logger = logging.getLogger(__name__)
 _BATCHED_FLEX_ENABLED = env_flag("HALO_INKLING2_BATCHED_FLEX", True)
+_SPLIT_FA3_ENABLED = env_flag("HALO_INKLING2_SPLIT_FA3", True)
 
 INKLING2_RELATIVE_FLEX = "inkling2_relative_flex"
 
 # Set on the forward's ``position_ids``, so every layer and the checkpoint recompute share the masks and they are freed
 # with the forward.
 _BLOCK_MASKS_ATTR = "_inkling2_relative_flex_block_masks"
+_SPLIT_FAR_PLAN_ATTR = "_inkling2_relative_flex_split_far_plan"
 
 # Inkling-2-Mini's are transformers' copies of Inkling 2's, classes of their own.
 _ATTENTION_CLASSES = (
@@ -165,6 +169,326 @@ def _relative_score_mod(position_bias: torch.Tensor):
     return score_mod
 
 
+_fa3_ops_cache: tuple | None = None
+_fa3_probed = False
+
+
+def _fa3_ops():
+    """Return ``(_flash_attn_forward, _flash_attn_backward)`` from ``flash_attn_interface``, or None if absent."""
+    global _fa3_ops_cache, _fa3_probed
+    if not _fa3_probed:
+        _fa3_probed = True
+        try:
+            fai = importlib.import_module("flash_attn_interface")
+            fwd = getattr(fai, "_flash_attn_forward", None)
+            bwd = getattr(fai, "_flash_attn_backward", None)
+            if fwd is not None and bwd is not None:
+                _fa3_ops_cache = (fwd, bwd)
+        except Exception:
+            _fa3_ops_cache = None
+    return _fa3_ops_cache
+
+
+def _fa3_deterministic() -> bool:
+    return os.environ.get("FLASH_ATTENTION_DETERMINISTIC", "0") == "1" or torch.are_deterministic_algorithms_enabled()
+
+
+def _split_far_plan(position_ids: torch.Tensor, batch: int, length: int, extent: int) -> tuple:
+    """Cached per-forward plan for far keys (``q - k >= extent`` within each document): ``("dense",)`` when no row
+    restarts, ``("none",)`` when every packed document is ``<= extent``, or ``("varlen", q_idx, kv_idx, cu_seqlens,
+    max_seqlen)`` for packed rows with long documents."""
+    cache = getattr(position_ids, _SPLIT_FAR_PLAN_ATTR, None)
+    if cache is None:
+        cache = {}
+        setattr(position_ids, _SPLIT_FAR_PLAN_ATTR, cache)
+    key = (batch, length, extent)
+    plan = cache.get(key)
+    if plan is not None:
+        return plan
+
+    with torch.no_grad():
+        pos_rows = position_ids.shape[0]
+        if pos_rows == 1:
+            restarts = torch.nonzero(position_ids[0, 1:length] == 0, as_tuple=False).flatten()
+            if restarts.numel() == 0:
+                plan = ("dense",)
+            else:
+                bounds = [0, *(r + 1 for r in restarts.tolist()), length]
+                spans = [(s, e) for s, e in zip(bounds[:-1], bounds[1:], strict=True) if e - s > extent]
+                if not spans:
+                    plan = ("none",)
+                else:
+                    q_parts, kv_parts, lens = [], [], []
+                    dev = position_ids.device
+                    for b in range(batch):
+                        base = b * length
+                        for s, e in spans:
+                            q_parts.append(torch.arange(base + s + extent, base + e, device=dev, dtype=torch.int64))
+                            kv_parts.append(torch.arange(base + s, base + e - extent, device=dev, dtype=torch.int64))
+                            lens.append(e - s - extent)
+                    cu = torch.cat(
+                        [
+                            torch.zeros(1, device=dev, dtype=torch.int32),
+                            torch.tensor(lens, device=dev, dtype=torch.int32).cumsum(0).to(torch.int32),
+                        ]
+                    )
+                    plan = ("varlen", torch.cat(q_parts), torch.cat(kv_parts), cu, max(lens))
+        else:
+            has_restart = bool((position_ids[:, 1:length] == 0).any().item())
+            if not has_restart:
+                plan = ("dense",)
+            else:
+                q_parts, kv_parts, lens = [], [], []
+                dev = position_ids.device
+                for b in range(batch):
+                    restarts = torch.nonzero(position_ids[b, 1:length] == 0, as_tuple=False).flatten()
+                    bounds = [0, *(r + 1 for r in restarts.tolist()), length]
+                    base = b * length
+                    for s, e in zip(bounds[:-1], bounds[1:], strict=True):
+                        if e - s > extent:
+                            q_parts.append(torch.arange(base + s + extent, base + e, device=dev, dtype=torch.int64))
+                            kv_parts.append(torch.arange(base + s, base + e - extent, device=dev, dtype=torch.int64))
+                            lens.append(e - s - extent)
+                if not lens:
+                    plan = ("none",)
+                else:
+                    cu = torch.cat(
+                        [
+                            torch.zeros(1, device=dev, dtype=torch.int32),
+                            torch.tensor(lens, device=dev, dtype=torch.int32).cumsum(0).to(torch.int32),
+                        ]
+                    )
+                    plan = ("varlen", torch.cat(q_parts), torch.cat(kv_parts), cu, max(lens))
+    cache[key] = plan
+    return plan
+
+
+def _fa3_fwd_call(q, k, v, cu_q, cu_k, max_q, max_k, scaling: float):
+    fwd_op, _ = _fa3_ops()
+    out, lse, *_ = fwd_op(
+        q,
+        k,
+        v,
+        None,
+        None,
+        None,
+        None,
+        cu_q,
+        cu_k,
+        None,
+        None,
+        None,
+        max_q,
+        max_k,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        scaling,
+        causal=True,
+        window_size_left=-1,
+        window_size_right=-1,
+        attention_chunk=0,
+        softcap=0.0,
+        num_splits=1,
+        pack_gqa=None,
+        sm_margin=0,
+    )
+    return out, lse
+
+
+def _fa3_bwd_call(dout, q, k, v, out, lse, cu_q, cu_k, max_q, max_k, scaling: float):
+    _, bwd_op = _fa3_ops()
+    dq, dk, dv = torch.empty_like(q), torch.empty_like(k), torch.empty_like(v)
+    bwd_op(
+        dout,
+        q,
+        k,
+        v,
+        out,
+        lse,
+        cu_q,
+        cu_k,
+        None,
+        None,
+        max_q,
+        max_k,
+        dq,
+        dk,
+        dv,
+        scaling,
+        True,
+        -1,
+        -1,
+        0.0,
+        _fa3_deterministic(),
+        0,
+    )
+    return dq, dk, dv
+
+
+class _SplitDenseFA3Merge(torch.autograd.Function):
+    """Merge local-band FlexAttention ``(out_loc, lse_loc)`` with far causal FA3 (``q - k >= extent``) and sinks.
+
+    Passing merged ``(out_tot, lse_tot)`` into ``_flash_attn_backward`` computes exact global softmax probabilities
+    ``exp(S - lse_tot)`` and ``D = <dO, out_tot>``, yielding exact ``dQ/dK/dV`` without saving ``out_far``.
+    """
+
+    @staticmethod
+    def forward(ctx, out_loc, lse_loc, q_far, k_far, v_far, sinks, scaling: float, extent: int):
+        q_c, k_c, v_c = q_far.contiguous(), k_far.contiguous(), v_far.contiguous()
+        out_far, lse_far = _fa3_fwd_call(q_c, k_c, v_c, None, None, None, None, scaling)
+        s = sinks.squeeze(-1).float()
+
+        lse_loc_pre, s_pre = lse_loc[:, :, :extent], s[:, :, :extent]
+        lse_tot_pre = torch.logaddexp(lse_loc_pre, s_pre)
+        w_loc_pre = torch.exp(lse_loc_pre - lse_tot_pre)
+        w_sink_pre = torch.exp(s_pre - lse_tot_pre)
+        out_pre = (w_loc_pre.unsqueeze(-1) * out_loc[:, :, :extent].float()).to(out_loc.dtype).transpose(1, 2)
+
+        lse_loc_f, s_f = lse_loc[:, :, extent:], s[:, :, extent:]
+        lse_tot_f = torch.logaddexp(torch.logaddexp(lse_loc_f, lse_far), s_f)
+        w_loc_f = torch.exp(lse_loc_f - lse_tot_f)
+        w_far = torch.exp(lse_far - lse_tot_f)
+        w_sink_f = torch.exp(s_f - lse_tot_f)
+        out_f = (
+            w_loc_f.transpose(1, 2).unsqueeze(-1) * out_loc[:, :, extent:].transpose(1, 2).float()
+            + w_far.transpose(1, 2).unsqueeze(-1) * out_far.float()
+        ).to(out_loc.dtype)
+
+        out_tot = torch.cat([out_pre, out_f], dim=1).contiguous()
+        w_loc = torch.cat([w_loc_pre, w_loc_f], dim=2)
+        w_sink = torch.cat([w_sink_pre, w_sink_f], dim=2)
+        ctx.save_for_backward(q_c, k_c, v_c, out_loc, out_tot, lse_tot_f.contiguous(), w_loc, w_sink)
+        ctx.scaling = scaling
+        ctx.extent = extent
+        ctx.sinks_dtype = sinks.dtype
+        return out_tot
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        q_c, k_c, v_c, out_loc, out_tot, lse_tot_f, w_loc, w_sink = ctx.saved_tensors
+        need_ol, need_ll, need_q, need_k, need_v, need_s, _, _ = ctx.needs_input_grad
+        grad_c = grad_out.contiguous()
+        dq = dk = dv = None
+        if need_q or need_k or need_v:
+            dq, dk, dv = _fa3_bwd_call(
+                grad_c[:, ctx.extent :].contiguous(),
+                q_c,
+                k_c,
+                v_c,
+                out_tot[:, ctx.extent :].contiguous(),
+                lse_tot_f,
+                None,
+                None,
+                None,
+                None,
+                ctx.scaling,
+            )
+        grad_bhtd = grad_c.transpose(1, 2).float()
+        d_tot = (grad_c.float() * out_tot.float()).sum(-1).transpose(1, 2)
+        d_out_loc = (w_loc.unsqueeze(-1) * grad_bhtd).to(out_loc.dtype) if need_ol else None
+        d_lse_loc = w_loc * ((grad_bhtd * out_loc.float()).sum(-1) - d_tot) if need_ll else None
+        d_sinks = (-w_sink * d_tot).unsqueeze(-1).to(ctx.sinks_dtype) if need_s else None
+        return (
+            d_out_loc,
+            d_lse_loc,
+            dq if need_q else None,
+            dk if need_k else None,
+            dv if need_v else None,
+            d_sinks,
+            None,
+            None,
+        )
+
+
+class _SplitVarlenFA3Merge(torch.autograd.Function):
+    """Exact local-Flex + far-FA3 + sink merge for packed multi-document rows using FA3 varlen."""
+
+    @staticmethod
+    def forward(ctx, out_loc, lse_loc, q_far, k_far, v_far, sinks, q_idx, cu_seqlens, scaling: float, max_seqlen: int):
+        batch, heads, length, head_dim = out_loc.shape
+        q_c, k_c, v_c = q_far.contiguous(), k_far.contiguous(), v_far.contiguous()
+        out_far, lse_far = _fa3_fwd_call(q_c, k_c, v_c, cu_seqlens, cu_seqlens, max_seqlen, max_seqlen, scaling)
+        lse_far_th = lse_far.transpose(0, 1) if lse_far.shape == (heads, q_c.shape[0]) else lse_far
+
+        lse_loc_th = lse_loc.transpose(1, 2).reshape(batch * length, heads)
+        s_th = sinks.squeeze(-1).float().transpose(1, 2).reshape(batch * length, heads)
+        out_loc_thd = out_loc.transpose(1, 2).reshape(batch * length, heads, head_dim)
+
+        lse_tot_th = torch.logaddexp(lse_loc_th, s_th)
+        lse_tot_far = torch.logaddexp(
+            torch.logaddexp(lse_loc_th.index_select(0, q_idx), lse_far_th), s_th.index_select(0, q_idx)
+        )
+        lse_tot_th = lse_tot_th.index_copy(0, q_idx, lse_tot_far)
+
+        w_loc_th = torch.exp(lse_loc_th - lse_tot_th)
+        w_sink_th = torch.exp(s_th - lse_tot_th)
+        out_tot_thd = (w_loc_th.unsqueeze(-1) * out_loc_thd.float()).to(out_loc.dtype)
+        w_far_th = torch.exp(lse_far_th - lse_tot_far)
+        out_far_merged = (
+            w_loc_th.index_select(0, q_idx).unsqueeze(-1) * out_loc_thd.index_select(0, q_idx).float()
+            + w_far_th.unsqueeze(-1) * out_far.float()
+        ).to(out_loc.dtype)
+        out_tot_thd = out_tot_thd.index_copy(0, q_idx, out_far_merged)
+
+        lse_far_bwd = lse_tot_far.transpose(0, 1).contiguous()
+        out_tot = out_tot_thd.view(batch, length, heads, head_dim).contiguous()
+        w_loc = w_loc_th.view(batch, length, heads).transpose(1, 2)
+        w_sink = w_sink_th.view(batch, length, heads).transpose(1, 2)
+        ctx.save_for_backward(
+            q_c,
+            k_c,
+            v_c,
+            out_loc,
+            out_tot,
+            out_far_merged.contiguous(),
+            lse_far_bwd,
+            w_loc,
+            w_sink,
+            q_idx,
+            cu_seqlens,
+        )
+        ctx.scaling = scaling
+        ctx.max_seqlen = max_seqlen
+        ctx.sinks_dtype = sinks.dtype
+        return out_tot
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        q_c, k_c, v_c, out_loc, out_tot, out_far_tot, lse_far_bwd, w_loc, w_sink, q_idx, cu = ctx.saved_tensors
+        need_ol, need_ll, need_q, need_k, need_v, need_s, *_ = ctx.needs_input_grad
+        grad_c = grad_out.contiguous()
+        dq = dk = dv = None
+        if need_q or need_k or need_v:
+            grad_far = grad_c.view(-1, grad_c.shape[2], grad_c.shape[3]).index_select(0, q_idx).contiguous()
+            dq, dk, dv = _fa3_bwd_call(
+                grad_far, q_c, k_c, v_c, out_far_tot, lse_far_bwd, cu, cu, ctx.max_seqlen, ctx.max_seqlen, ctx.scaling
+            )
+        grad_bhtd = grad_c.transpose(1, 2).float()
+        d_tot = (grad_c.float() * out_tot.float()).sum(-1).transpose(1, 2)
+        d_out_loc = (w_loc.unsqueeze(-1) * grad_bhtd).to(out_loc.dtype) if need_ol else None
+        d_lse_loc = w_loc * ((grad_bhtd * out_loc.float()).sum(-1) - d_tot) if need_ll else None
+        d_sinks = (-w_sink * d_tot).unsqueeze(-1).to(ctx.sinks_dtype) if need_s else None
+        return (
+            d_out_loc,
+            d_lse_loc,
+            dq if need_q else None,
+            dk if need_k else None,
+            dv if need_v else None,
+            d_sinks,
+            None,
+            None,
+            None,
+            None,
+        )
+
+
 def inkling2_relative_flex_mask(batch_size: int, q_length: int, kv_length: int, **kwargs) -> torch.Tensor | None:
     """The 2D padding mask the kernel reads on a full-sequence forward, as a varlen flash kernel takes it (the documents
     come off ``position_ids``); the eager mask on a KV-cache decode step, which the eager attention runs."""
@@ -231,13 +555,26 @@ def inkling2_relative_flex_attention(
         position_ids = torch.arange(length, device=query.device).unsqueeze(0)
     if attention_mask is not None and attention_mask.dim() != 2:
         raise ValueError(f"{INKLING2_RELATIVE_FLEX} takes a 2D padding mask, got shape {tuple(attention_mask.shape)}.")
+    use_split_fa3 = (
+        sliding_window is None
+        and attention_mask is None
+        and length > extent
+        and query.is_cuda
+        and query.dtype in (torch.bfloat16, torch.float16)
+        and query.shape[-1] % 8 == 0
+        and query.shape[-1] <= 256
+        and _SPLIT_FA3_ENABLED
+        and _fa3_ops() is not None
+    )
+    far_plan = _split_far_plan(position_ids, batch, length, extent) if use_split_fa3 else None
+    flex_window = extent if use_split_fa3 else sliding_window
+    raw_query, raw_key, raw_value = query, key, value
+
     use_batched = batch > 1 and query.is_cuda and _BATCHED_FLEX_ENABLED
     batched_mask = (
-        _batched_block_mask(position_ids, attention_mask, sliding_window, batch, length) if use_batched else None
+        _batched_block_mask(position_ids, attention_mask, flex_window, batch, length) if use_batched else None
     )
-    block_masks = (
-        None if use_batched else _row_block_masks(position_ids, attention_mask, sliding_window, batch, length)
-    )
+    block_masks = None if use_batched else _row_block_masks(position_ids, attention_mask, flex_window, batch, length)
     padding = max(_MIN_ROW_LENGTH - length, 0)
     if padding:
         query, key, value = (torch.nn.functional.pad(t, (0, 0, 0, padding)) for t in (query, key, value))
@@ -287,6 +624,23 @@ def inkling2_relative_flex_attention(
                 normalizers.append(aux.lse)
             out = torch.cat(outputs)[:, :, :length]
             lse = torch.cat(normalizers)[:, :, :length]
+    if far_plan is not None and far_plan[0] == "dense":
+        q_far = raw_query[:, :, extent:].transpose(1, 2)
+        k_far = raw_key[:, :, :-extent].transpose(1, 2)
+        v_far = raw_value[:, :, :-extent].transpose(1, 2)
+        return _SplitDenseFA3Merge.apply(out, lse, q_far, k_far, v_far, sinks, scaling, extent), None
+    if far_plan is not None and far_plan[0] == "varlen":
+        _, q_idx, kv_idx, cu_seqlens, max_seqlen = far_plan
+        q_flat = raw_query.transpose(1, 2).reshape(batch * length, raw_query.shape[1], raw_query.shape[3])
+        k_flat = raw_key.transpose(1, 2).reshape(batch * length, raw_key.shape[1], raw_key.shape[3])
+        v_flat = raw_value.transpose(1, 2).reshape(batch * length, raw_value.shape[1], raw_value.shape[3])
+        q_far = q_flat.index_select(0, q_idx)
+        k_far = k_flat.index_select(0, kv_idx)
+        v_far = v_flat.index_select(0, kv_idx)
+        return (
+            _SplitVarlenFA3Merge.apply(out, lse, q_far, k_far, v_far, sinks, q_idx, cu_seqlens, scaling, max_seqlen),
+            None,
+        )
     # A query with no key in reach has lse -inf, so a zero share: it attends to the sink alone, as on the eager path.
     sink_share = torch.sigmoid(lse - sinks.squeeze(-1).float())
     out = (out.float() * sink_share.unsqueeze(-1)).to(query.dtype)
@@ -319,7 +673,11 @@ def _warmup_calls(model: torch.nn.Module) -> set[_WarmupCall]:
 
 
 def warm_inkling2_relative_flex_kernels(
-    model: torch.nn.Module, *, dtype: torch.dtype, device: torch.device | None = None
+    model: torch.nn.Module,
+    *,
+    dtype: torch.dtype,
+    device: torch.device | None = None,
+    warm_batched: bool = False,
 ) -> None:
     """Compile the block-mask graph and, per attention signature of the model, the training and forward-only graphs,
     so no rank compiles one mid-run. Rank-local; the caller fences it."""
@@ -332,7 +690,7 @@ def warm_inkling2_relative_flex_kernels(
         span = max(call.extent, _TILE)
         seq = 2 * span + 3  # past the relative extent (a sliding layer's window), off the tile edge; two documents
         position_ids = torch.cat([torch.arange(span), torch.arange(seq - span)]).to(device).unsqueeze(0)
-        batch_sizes = (1, 2) if (device.type == "cuda" and _BATCHED_FLEX_ENABLED) else (1,)
+        batch_sizes = (1, 2) if (warm_batched and device.type == "cuda" and _BATCHED_FLEX_ENABLED) else (1,)
         for warm_batch in batch_sizes:
             warm_positions = position_ids.expand(warm_batch, -1).contiguous()
             for records_grad in (True, False):

@@ -17,6 +17,8 @@ from halo.kernels.inkling2_residual import (
     block_attention_residual,
     dual_rms_norm_cat,
     fused_inkling2_residual_enabled,
+    l2_clip_norm,
+    sigmoid_gate_mul,
     tanh_gate_mix,
 )
 from halo.models.attention.inkling2_relative_flex import INKLING2_RELATIVE_FLEX
@@ -49,6 +51,37 @@ def _router_forward(self, hidden_states: torch.Tensor) -> tuple[torch.Tensor, to
     weights = scores.gather(1, indices)
     weights = weights / (weights.sum(dim=-1, keepdim=True) + _TOPK_WEIGHT_NORM_EPS)
     return logits, weights * self.routed_scaling_factor, indices
+
+
+def _l2_clip_forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+    """Fused Triton L2-norm clip on CUDA; exact eager fallback on CPU."""
+    return l2_clip_norm(hidden_states, self.threshold)
+
+
+def _scaled_l2_clip_forward(
+    self, hidden_states: torch.Tensor, position_ids: torch.Tensor | None = None
+) -> torch.Tensor:
+    """Fused Triton learned-scale + L2-norm clip on CUDA; exact eager fallback on CPU."""
+    return l2_clip_norm(hidden_states, self.threshold, scale=self.scale)
+
+
+def _log_scaled_l2_clip_forward(self, hidden_states: torch.Tensor, position_ids: torch.Tensor) -> torch.Tensor:
+    """Fused Triton learned-scale + L2-norm clip + position log-scale on CUDA; exact eager fallback on CPU."""
+    return l2_clip_norm(
+        hidden_states,
+        self.l2_clip.threshold,
+        scale=self.scale,
+        position_ids=position_ids,
+        log_scaling_alpha=self.log_scale.log_scaling_alpha,
+        log_scaling_n_floor=self.log_scale.log_scaling_n_floor,
+        round_before_log_scale=True,
+    )
+
+
+def _gated_output_projection_forward(self, attn_output: torch.Tensor, hidden_states: torch.Tensor) -> torch.Tensor:
+    """Fuses sigmoid gate multiply while keeping ``gate_proj`` and ``linear`` on their own calls for PEFT/FSDP2."""
+    gate_logits = self.gate_proj(hidden_states)
+    return self.linear(sigmoid_gate_mul(attn_output, gate_logits))
 
 
 def _unweighted_rms_norm_forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
@@ -318,8 +351,24 @@ def _patch_module(modeling, prefix: str, decoder_layers: tuple[str, ...]) -> Non
         ("self", "block_states", "partial_block_states"),
         "_block_attention_residual_forward",
     )
+    verify_upstream_parameters(cls("L2Clip").forward, ("self", "hidden_states"), "_l2_clip_forward")
+    verify_upstream_parameters(
+        cls("ScaledL2Clip").forward, ("self", "hidden_states", "position_ids"), "_scaled_l2_clip_forward"
+    )
+    verify_upstream_parameters(
+        cls("LogScaledL2Clip").forward, ("self", "hidden_states", "position_ids"), "_log_scaled_l2_clip_forward"
+    )
+    verify_upstream_parameters(
+        cls("GatedOutputProjection").forward,
+        ("self", "attn_output", "hidden_states"),
+        "_gated_output_projection_forward",
+    )
     patch_layer_forward(router, _router_forward)
     patch_layer_forward(cls("UnweightedRMSNorm"), _unweighted_rms_norm_forward)
+    patch_layer_forward(cls("L2Clip"), _l2_clip_forward)
+    patch_layer_forward(cls("ScaledL2Clip"), _scaled_l2_clip_forward)
+    patch_layer_forward(cls("LogScaledL2Clip"), _log_scaled_l2_clip_forward)
+    patch_layer_forward(cls("GatedOutputProjection"), _gated_output_projection_forward)
     modeling.get_relative_distance = _relative_distance_forward(upstream["relative_distance"])
     patch_layer_forward(cls("BlockAttentionResidual"), _block_attention_residual_forward)
     patch_layer_forward(

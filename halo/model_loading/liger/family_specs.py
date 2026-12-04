@@ -117,8 +117,7 @@ class LigerFamilySpec:
 
 # A multimodal wrapper is listed only where its text tower can be nothing but the family named here; one
 # whose tower may be either of two siblings resolves through `text_config.model_type` instead. GLM-5 Next
-# and Step-3.7 define no `*ForCausalLM`, and both Inklings' heads truncate the vocabulary, so they keep the
-# unfused head.
+# and Step-3.7 define no `*ForCausalLM`, and Inkling 1 keeps the unfused head.
 LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
     # Mistral 4, the text tower of `mistral3` checkpoints such as Mistral Small 4. Rotary is
     # interleaved (`rope_interleave`) YARN; the llama-4 log scale is applied to the queries after it.
