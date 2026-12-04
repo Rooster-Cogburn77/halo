@@ -11,6 +11,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: modal
 - Team lead: @Rooster-Cogburn77
 - Branch of the public fork that holds the final code: opt-hf-cpu
+- Writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups
 
 ## What changed and why
 

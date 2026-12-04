@@ -52,12 +52,12 @@ partner:
   used: 'Modal Sandboxes on Halo''s public image whitecircle/halo:hopper-1.3.0 with the committed checkout baked in (opt_hf_cpu/run_modal_opt_hf.py): the reference kit''s base-versus-head measurement of
     both CPU rows on one sandbox (an H200 attached, 16 vCPUs pinned, 16 launches, sandbox seconds 932; list cost $1.79 at $6.89/h), and the reproduce command (compare.py measure) from an empty scratch root
     and HF cache on the base tree and on the head for both rows: 95 s and 92 s cold on the head, with the batch digests identical on both sides (opt_hf_cpu/results/official_1/MEASURE.txt).'
-  url: ''
+  url: https://github.com/Rooster-Cogburn77/halo/blob/opt-hf-cpu/opt_hf_cpu/run_modal_opt_hf.py
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on: []
-writeup: ''
+writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups
 artifacts:
 - opt_hf_cpu/results/official_1/qwen3-4b-tokenization-cpu16/result.json
 - opt_hf_cpu/results/official_1/qwen3-4b-data-processing-cpu16/result.json
