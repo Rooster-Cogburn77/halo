@@ -14,7 +14,7 @@ Per-axis support: [Compatibility matrix](README.md#compatibility-matrix).
 - Norms: `Gemma4RMSNorm` (scaled and weightless) runs torch's fused `F.rms_norm`, which normalizes and multiplies the weight in fp32 and casts once, in Gemma's own order. The Liger spec takes the norm role from upstream with `rms_norm_kernel="native"` and `rms_norm_casting_mode="gemma"`.
 - Liger: every decoder layer keeps a dense `Gemma4TextMLP` beside its experts, which the EP layer never touches. Halo's delegating spec fuses it (`geglu`, probing the activation the same way) so it stays fused under EP, and takes the norms as above; upstream's `gemma4_text` applier serves the fused loss.
 
-    The fused loss is forced off for `Gemma4ForConditionalGeneration` checkpoints, whose own head runs ([Liger Kernels](../optimization/liger-kernels.md#fused-loss-under-a-multimodal-wrapper)).
+    The toolkit spec claims both `Gemma4ForCausalLM` and `Gemma4ForConditionalGeneration` and enables chunk-tuned softcap FLCE by default (`flce_default=True`).
 
 - Storage: `gate_up_proj [E, H, 2M]`, `down_proj [E, M, H]` (matmul convention; the HF checkpoint is `[E, 2M, H]` / `[E, H, M]`, transposed on load). Compute via Grouped GEMM.
 

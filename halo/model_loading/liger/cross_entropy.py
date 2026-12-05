@@ -23,6 +23,7 @@ from halo.models.upstream.upstream_guard import resolve_cache_name, takes_legacy
 
 # Captured before any patch so the CPU / unsupported-kwarg fallback below cannot recurse.
 _TORCH_CROSS_ENTROPY = F.cross_entropy
+_FLCE_TARGET_BYTES = 256 << 20
 
 
 @functools.lru_cache(maxsize=1)
@@ -92,6 +93,73 @@ def patch_loss_utils_cross_entropy() -> None:
     loss_utils.nn = _LOSS_UTILS_NN
 
 
+def _flce_chunk_rows(n_tokens: int, vocab_size: int, elem_bytes: int) -> int:
+    """Power-of-two token chunk keeping transient logits within ``_FLCE_TARGET_BYTES``."""
+    if n_tokens <= 0 or vocab_size <= 0:
+        return 1
+    max_rows = max(1, _FLCE_TARGET_BYTES // max(vocab_size * elem_bytes, 1))
+    return min(n_tokens, 1 << (max_rows.bit_length() - 1))
+
+
+class _ChunkedSoftcapFusedCE(torch.autograd.Function):
+    """Chunked linear + softcap Liger CE (~0.5 GiB transient logits, in-place addmm_ weight grad)."""
+
+    @staticmethod
+    def forward(ctx, hidden, weight, targets, softcap, ignore_index, normalizer, chunk_rows):
+        n_tokens = hidden.shape[0]
+        total_loss = torch.zeros((), device=hidden.device, dtype=torch.float32)
+        correct = torch.zeros((), device=hidden.device, dtype=torch.long)
+        valid_count = torch.zeros((), device=hidden.device, dtype=torch.long)
+        need_h, need_w = ctx.needs_input_grad[0], ctx.needs_input_grad[1]
+        w_mat = weight.detach().to(hidden.dtype)
+        grad_h = torch.empty_like(hidden) if need_h else None
+        grad_w = (torch.empty_like(w_mat) if n_tokens > 0 else torch.zeros_like(w_mat)) if need_w else None
+        ce_fn = LigerCrossEntropyLoss(ignore_index=ignore_index, reduction="none", softcap=softcap)
+        inv_norm = 1.0 / normalizer if normalizer > 0.0 else 0.0
+        for start in range(0, n_tokens, chunk_rows):
+            end = min(start + chunk_rows, n_tokens)
+            h_c, t_c = hidden[start:end].detach(), targets[start:end]
+            with torch.enable_grad():
+                logits = F.linear(h_c, w_mat)
+                with torch.no_grad():
+                    mask = t_c != ignore_index
+                    valid_count.add_(mask.sum())
+                    correct.add_((logits.detach().argmax(dim=-1)[mask] == t_c[mask]).sum())
+                logits.requires_grad_(need_h or need_w)
+                chunk_loss = ce_fn(logits, t_c).float().sum()
+                if need_h or need_w:
+                    g_logits = torch.autograd.grad(chunk_loss, logits)[0].to(hidden.dtype)
+                    del logits
+                    if need_h:
+                        torch.mm(g_logits, w_mat, out=grad_h[start:end])
+                    if need_w:
+                        if start == 0:
+                            torch.mm(g_logits.T, h_c, out=grad_w)
+                        else:
+                            grad_w.addmm_(g_logits.T, h_c)
+                    del g_logits
+                else:
+                    del logits
+            total_loss.add_(chunk_loss.detach())
+        if need_h:
+            grad_h.mul_(inv_norm)
+        if need_w:
+            grad_w.mul_(inv_norm)
+        loss_out = total_loss * inv_norm if normalizer > 0.0 else total_loss
+        token_acc = correct.float() / valid_count.clamp(min=1).float()
+        ctx.save_for_backward(grad_h, grad_w.to(weight.dtype) if grad_w is not None else None)
+        return loss_out, token_acc
+
+    @staticmethod
+    def backward(ctx, grad_loss, _grad_acc):
+        grad_h, grad_w = ctx.saved_tensors
+        if grad_h is not None:
+            grad_h.mul_(grad_loss.to(grad_h.dtype))
+        if grad_w is not None:
+            grad_w.mul_(grad_loss.to(grad_w.dtype))
+        return (grad_h, grad_w, None, None, None, None, None)
+
+
 def _resolve_fused_scoring(model: nn.Module, skip_logits: bool | None, has_labels: bool) -> tuple[bool, HeadTransform]:
     """Whether a forward scores through the fused loss (unset, a training forward with labels does), and the family's
     head transform; checked before the backbone runs."""
@@ -100,13 +168,6 @@ def _resolve_fused_scoring(model: nn.Module, skip_logits: bool | None, has_label
     if skip_logits is None:
         skip_logits = model.training and has_labels
     transform = resolve_head_transform_spec(type(model)).transform(model.config)
-    if skip_logits and (transform.softcap is not None or transform.vocab_size is not None):
-        raise ValueError(
-            f"Liger fused_linear_cross_entropy cannot reproduce the head of {type(model).__name__} "
-            f"({transform}): the fused loss contracts the hidden states with lm_head.weight directly, "
-            f"so a softcap or a vocabulary cut would be dropped. Set fused_linear_cross_entropy: false "
-            f"in liger_kernel_config."
-        )
     return skip_logits, transform
 
 
@@ -144,14 +205,46 @@ def _fused_causal_lm_loss(
     fused_hidden_states = transform.scale_hidden(hidden_states)
     if transform.logit_scale is not None:
         fused_hidden_states = fused_hidden_states * transform.logit_scale
+    weight, _ = transform.kept_rows(model.lm_head.weight, None)
+    hidden_size, vocab_size = weight.shape[-1], weight.shape[0]
+    if (
+        fused_hidden_states.is_cuda
+        and transform.softcap is not None
+        and not kwargs.get("return_z_loss", False)
+        and kwargs.get("label_smoothing", 0.0) == 0.0
+    ):
+        if shift_labels is None:
+            shift_h = fused_hidden_states[..., :-1, :].contiguous().view(-1, hidden_size)
+            shift_t = labels[..., 1:].contiguous().view(-1)
+        else:
+            shift_h = fused_hidden_states.contiguous().view(-1, hidden_size)
+            shift_t = shift_labels.contiguous().view(-1)
+        ign = kwargs.get("ignore_index", LABEL_IGNORE_INDEX)
+        num_items = kwargs.get("num_items_in_batch")
+        if num_items is not None:
+            norm = float(num_items.item() if torch.is_tensor(num_items) else num_items)
+        else:
+            norm = float((shift_t != ign).sum().item())
+        return _ChunkedSoftcapFusedCE.apply(
+            shift_h,
+            weight,
+            shift_t,
+            float(transform.softcap),
+            ign,
+            norm,
+            _flce_chunk_rows(shift_h.shape[0], vocab_size, shift_h.element_size()),
+        )
+    call_kwargs = dict(kwargs)
+    if transform.softcap is not None:
+        call_kwargs.setdefault("final_logit_softcapping", transform.softcap)
     result = LigerForCausalLMLoss(
         hidden_states=fused_hidden_states,
-        lm_head_weight=model.lm_head.weight,
+        lm_head_weight=weight,
         labels=labels,
         shift_labels=shift_labels,
         # Off the head, as a composite wrapper's `config.hidden_size` is the wrapper's.
-        hidden_size=model.lm_head.weight.shape[-1],
-        **kwargs,
+        hidden_size=hidden_size,
+        **call_kwargs,
     )
     loss, _, token_accuracy, _ = unpack_cross_entropy_result(result)
     return loss, token_accuracy
@@ -159,7 +252,7 @@ def _fused_causal_lm_loss(
 
 def build_lce_forward(router_aux_loss_in_head: bool = False, fp32_logits: bool = False) -> Callable:
     """A fused-loss ``forward`` applying the family's head transform. A logit scale folds onto the hidden states
-    (``(s·h) @ Wᵀ == s·(h @ Wᵀ)``), bit-exact in bf16 for power-of-two scales; a softcap or vocabulary cut is refused.
+    (``(s·h) @ Wᵀ == s·(h @ Wᵀ)``), bit-exact in bf16 for power-of-two scales; softcaps and vocabulary cuts run fused.
     ``router_aux_loss_in_head`` refuses ``output_router_logits``, since nothing would add that term to the
     objective. ``fp32_logits`` casts the logits of a forward that returns them, as the family's own head does. The
     backbone takes and returns the cache under the name its forward declares, since remote code keeps the legacy one."""

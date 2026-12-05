@@ -18,6 +18,7 @@ from halo.distributed.fsdp import (
 from halo.distributed.grad_reduce import agree_grad_presence, reduce_grads_bucketed
 from halo.distributed.mesh import MeshDim, mesh_dim_names, tp_group
 from halo.distributed.tensor_parallel.plain_params import hand_sliced_suffixes, per_head_norm_param_names
+from halo.kernels.grad_norm import fused_div_and_l2_norm_sq_
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.parallelism.ep_layers import require_ep_config
 from halo.trainers.parallelism.grad_clipping import is_clipping_enabled
@@ -180,8 +181,13 @@ class GradientSyncMixin:
             # tokens, so the experts take only the divide, with no collective. Per-tensor div_, whose CUDA kernel
             # multiplies by the reciprocal unlike _foreach_div_'s true divide, is the rounding single-group expert
             # grads train with.
-            for grad in (param.grad for param in expert_params if param.grad is not None):
-                grad.div_(expert_divisor)
+            local_grads = [
+                param.grad._local_tensor if isinstance(param.grad, DTensor) else param.grad
+                for param in expert_params if param.grad is not None
+            ]
+            if local_grads and expert_divisor != 1:
+                norm_sq = fused_div_and_l2_norm_sq_(local_grads, expert_divisor, device=local_grads[0].device)
+                self._cached_expert_norm_sq = ((self.state, self.state.global_step), tuple(id(g) for g in local_grads), norm_sq)
             return
 
         if replica_group is not None:

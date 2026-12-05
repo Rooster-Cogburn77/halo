@@ -44,7 +44,6 @@ _LLAMA_RMS_NORM_BODY = (
 # Wrappers carry no decoder classes; their text tower may be either sibling, or the wrapper runs its own head
 # (Qwen3.8-Flash-Next), so pinning one to a spec would be wrong.
 RESOLVED_THROUGH_TEXT_CONFIG = {
-    "gemma4": "gemma4_text",
     "lfm2_vl": "lfm2",
     "cohere2_vision": "cohere2",
     "mistral3": "mistral4",
@@ -347,8 +346,14 @@ def test_the_glu_check_rejects_a_scaled_or_clamped_body():
 def _declared_head_attributes(spec, head_class_name: str) -> set[str]:
     """Specs resolve by class name, so a bare class of that name stands in for the native or remote head."""
     head_class = type(head_class_name, (), {})
-    transform = resolve_head_transform_spec(head_class).transform(CONFIG_MAPPING[spec.model_types[0]]())
-    return {"logit_scale"} if transform.logit_scale is not None else set()
+    cfg = CONFIG_MAPPING[spec.model_types[0]]()
+    transform = resolve_head_transform_spec(head_class).transform(cfg)
+    allowed: set[str] = set()
+    if transform.logit_scale is not None:
+        allowed.add("logit_scale")
+    if transform.softcap is not None or hasattr(getattr(cfg, "text_config", cfg), "final_logit_softcapping"):
+        allowed.update({"logit_softcap", "tanh"})
+    return allowed
 
 
 def test_declared_heads_do_nothing_the_fused_loss_would_drop(subtests):

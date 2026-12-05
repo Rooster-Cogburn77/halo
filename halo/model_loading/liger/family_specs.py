@@ -261,14 +261,14 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
     # Upstream owns the rotary (off) and the head. `geglu` is taken over for `Gemma4TextMLP`, the dense
     # MLP beside every layer's experts: upstream's swap never checks the activation.
     LigerFamilySpec(
-        model_types=("gemma4_text",),
+        model_types=("gemma4_text", "gemma4"),
         modeling_module="transformers.models.gemma4.modeling_gemma4",
         rms_norm=("Gemma4RMSNorm",),
         rms_norm_casting_mode="gemma",
         rms_norm_kernel="native",
         glu_mlp=("Gemma4TextMLP",),
-        delegates_to_upstream=True,
-        upstream_off=("geglu", "rms_norm"),
+        causal_lm=("Gemma4ForCausalLM", "Gemma4ForConditionalGeneration"),
+        flce_default=True,
     ),
     # Muse Glimmer. Upstream's applier swaps the `1 + w` sandwich norms, the rotary, the SwiGLU and the tower's
     # LayerNorm, and no GPU row has compared those swaps with the eager forward, so this spec, which replaces it,

@@ -33,10 +33,14 @@ FAMILIES = {
 }
 
 
-def _torch_fused_loss(hidden_states, lm_head_weight, labels, hidden_size, shift_labels=None, **kwargs):
+def _torch_fused_loss(
+    hidden_states, lm_head_weight, labels, hidden_size, shift_labels=None, final_logit_softcapping=None, **kwargs
+):
     """``LigerForCausalLMLoss``'s contraction on any device."""
     logits = hidden_states.reshape(-1, hidden_size) @ lm_head_weight.T
     logits = logits.view(*hidden_states.shape[:-1], -1)
+    if final_logit_softcapping is not None:
+        logits = torch.tanh(logits.float() / final_logit_softcapping) * final_logit_softcapping
     return ForCausalLMLoss(logits, labels, vocab_size=logits.shape[-1], shift_labels=shift_labels, **kwargs)
 
 
@@ -74,20 +78,31 @@ def test_fused_loss_trains_the_configured_logit_scale(family, monkeypatch):
     torch.testing.assert_close(unfused.loss, native.loss)
 
 
-def test_fused_loss_refuses_a_softcapped_head(monkeypatch):
-    model = _tiny_fused_model("glm4_moe_lite", monkeypatch, final_logit_softcapping=30.0)
+def test_fused_loss_trains_a_softcapped_head(monkeypatch):
+    model = _tiny_fused_model("glm4_moe_lite", monkeypatch, final_logit_softcapping=0.2)
     input_ids, labels = _batch(model)
-    with pytest.raises(ValueError, match="fused_linear_cross_entropy: false"):
-        model(input_ids=input_ids, labels=labels)
+    with torch.no_grad():
+        fused = model(input_ids=input_ids, labels=labels)
+        unfused = model(input_ids=input_ids, labels=labels, skip_logits=False)
+    assert fused.logits is None
+    assert unfused.logits.abs().max() <= 0.2 + 1e-6
+    torch.testing.assert_close(fused.loss, unfused.loss)
 
 
-def test_fused_loss_refuses_a_vocabulary_cut(monkeypatch):
+def test_fused_loss_trains_a_vocabulary_cut(monkeypatch):
     model = _tiny_fused_model("glm4_moe_lite", monkeypatch)
-    truncating = types.SimpleNamespace(transform=lambda config: HeadTransform(vocab_size=config.vocab_size // 2))
+    cut_vocab = model.config.vocab_size // 2
+    truncating = types.SimpleNamespace(transform=lambda config: HeadTransform(vocab_size=cut_vocab))
     monkeypatch.setattr(cross_entropy, "resolve_head_transform_spec", lambda model_class: truncating)
-    input_ids, labels = _batch(model)
-    with pytest.raises(ValueError, match="fused_linear_cross_entropy: false"):
-        model(input_ids=input_ids, labels=labels)
+    gen = torch.Generator().manual_seed(1)
+    input_ids = torch.randint(0, cut_vocab, (2, 12), generator=gen)
+    labels = input_ids.clone()
+    labels[:, :3] = -100
+    with torch.no_grad():
+        fused = model(input_ids=input_ids, labels=labels)
+        unfused = model(input_ids=input_ids, labels=labels, skip_logits=False)
+    assert fused.logits is None and unfused.logits.shape[-1] == cut_vocab
+    torch.testing.assert_close(fused.loss, unfused.loss)
 
 
 @pytest.mark.parametrize("packed", [False, True], ids=["plain", "packed"])

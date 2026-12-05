@@ -116,6 +116,7 @@ def test_a_wrapper_upstream_registers_still_resolves_to_its_towers_toolkit_appli
     upstream_wrapper = _RecordingApplier()
     tower = _RecordingApplier()
     monkeypatch.setitem(MODEL_TYPE_TO_APPLY_LIGER_FN, "gemma4", upstream_wrapper)
+    monkeypatch.delitem(dispatch._TOOLKIT_LIGER_APPLIERS, "gemma4", raising=False)
     monkeypatch.setitem(dispatch._TOOLKIT_LIGER_APPLIERS, "gemma4_text", tower)
     applied = dispatch.apply_liger_kernel(_wrapper_config("gemma4", "gemma4_text"), None)
     assert tower.calls == [applied]
@@ -569,7 +570,7 @@ def test_finalize_turns_the_withheld_roles_off_for_trls_reapplication():
     geglu_applied = {"rope": False, "cross_entropy": False, "fused_linear_cross_entropy": True, "geglu": True}
     reapplied = dispatch.trl_reapplication_config(wrapper, geglu_applied)
     assert reapplied["geglu"] is False and reapplied["rms_norm"] is False
-    assert {flag for flag, on in reapplied.items() if on} == {"fused_linear_cross_entropy"}
+    assert not any(reapplied.values()), "toolkit-owned gemma4 must disable every upstream role on reapplication"
     assert dispatch.trl_reapplication_config(_zaya_like_config(), applied) == applied
 
 

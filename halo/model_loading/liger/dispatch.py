@@ -388,6 +388,7 @@ def _run_resolved_applier(
         call_config["cross_entropy"] = False
         patch_loss_utils_cross_entropy()
 
+    ensure_folded_output_classes()
     if is_global_main_process():
         logger.info(f"Applying Liger Kernel for {model_type}: {filtered_config}")
     apply_fn(**call_config)

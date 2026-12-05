@@ -29,7 +29,6 @@ EXPECTED_DELEGATING_TYPES = {
     "qwen3_next",
     "qwen3_moe",
     "gpt_oss",
-    "gemma4_text",
 }
 
 QWEN3_NEXT_MODELING = "transformers.models.qwen3_next.modeling_qwen3_next"
@@ -77,10 +76,10 @@ def test_the_taken_over_roles_are_declared_where_upstreams_variant_is_wrong():
     by_type = {spec.model_types[0]: spec for spec in DELEGATING_SPECS}
     assert by_type["gpt_oss"].upstream_off == ("rms_norm",)
     assert by_type["gpt_oss"].rms_norm == ("GptOssRMSNorm",) and by_type["gpt_oss"].rms_norm_casting_mode == "gemma"
-    assert by_type["gemma4_text"].upstream_off == ("geglu", "rms_norm")
-    assert by_type["gemma4_text"].rms_norm == ("Gemma4RMSNorm",)
-    assert by_type["gemma4_text"].rms_norm_kernel == "native"
-    assert by_type["gemma4_text"].glu_mlp == ("Gemma4TextMLP",)
+    gemma4 = next(spec for spec in LIGER_FAMILY_SPECS if "gemma4_text" in spec.model_types)
+    assert not gemma4.delegates_to_upstream and gemma4.rms_norm == ("Gemma4RMSNorm",)
+    assert gemma4.rms_norm_kernel == "native" and gemma4.glu_mlp == ("Gemma4TextMLP",)
+    assert gemma4.causal_lm == ("Gemma4ForCausalLM", "Gemma4ForConditionalGeneration")
     assert "gemma4_text" in dispatch._TOOLKIT_GLU_SURVIVES_EP
     for model_type in ("qwen3_5_moe", "qwen3_next"):
         assert by_type[model_type].upstream_off == ("swiglu",)
