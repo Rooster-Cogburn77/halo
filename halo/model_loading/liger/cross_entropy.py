@@ -24,11 +24,28 @@ from halo.models.upstream.upstream_guard import resolve_cache_name, takes_legacy
 # Captured before any patch so the CPU / unsupported-kwarg fallback below cannot recurse.
 _TORCH_CROSS_ENTROPY = F.cross_entropy
 _FLCE_TARGET_BYTES = 256 << 20
+_FLCE_SMALL_SEQ_TARGET_BYTES = 512 << 20
 
 
 @functools.lru_cache(maxsize=1)
 def _default_ce():
     return LigerCrossEntropyLoss(ignore_index=LABEL_IGNORE_INDEX, reduction="mean")
+
+
+@functools.lru_cache(maxsize=1)
+def _direct_liger_ce():
+    """Return ``(kernel, max_fused_size, infer_device_arch, is_hip)`` for single-pass Liger CE, or ``None``."""
+    try:
+        from liger_kernel.ops import cross_entropy as lce_ops  # noqa: PLC0415
+    except ImportError:
+        return None
+    kernel = getattr(lce_ops, "liger_cross_entropy_kernel", None)
+    max_fused = getattr(lce_ops, "MAX_FUSED_SIZE", None)
+    if kernel is None or max_fused is None:
+        return None
+    infer_arch = getattr(lce_ops, "infer_device_arch", lambda: "")
+    is_hip_fn = getattr(lce_ops, "is_hip", lambda: False)
+    return kernel, int(max_fused), infer_arch, is_hip_fn
 
 
 def liger_cross_entropy(
@@ -94,70 +111,144 @@ def patch_loss_utils_cross_entropy() -> None:
 
 
 def _flce_chunk_rows(n_tokens: int, vocab_size: int, elem_bytes: int) -> int:
-    """Power-of-two token chunk keeping transient logits within ``_FLCE_TARGET_BYTES``."""
+    """Power-of-two token chunk: 512 MiB budget up to 4k tokens, 256 MiB above for long-seq headroom."""
     if n_tokens <= 0 or vocab_size <= 0:
         return 1
-    max_rows = max(1, _FLCE_TARGET_BYTES // max(vocab_size * elem_bytes, 1))
+    budget = _FLCE_SMALL_SEQ_TARGET_BYTES if n_tokens <= 4096 else _FLCE_TARGET_BYTES
+    max_rows = max(1, budget // max(vocab_size * elem_bytes, 1))
     return min(n_tokens, 1 << (max_rows.bit_length() - 1))
 
 
 class _ChunkedSoftcapFusedCE(torch.autograd.Function):
-    """Chunked linear + softcap Liger CE (~0.5 GiB transient logits, in-place addmm_ weight grad)."""
+    """Chunked linear + single-pass softcap Liger CE with immediate buffer release and folded backward scale."""
 
     @staticmethod
-    def forward(ctx, hidden, weight, targets, softcap, ignore_index, normalizer, chunk_rows):
+    def forward(ctx, hidden, weight, targets, softcap, ignore_index, normalizer, chunk_rows, all_valid=False):
         n_tokens = hidden.shape[0]
         total_loss = torch.zeros((), device=hidden.device, dtype=torch.float32)
-        correct = torch.zeros((), device=hidden.device, dtype=torch.long)
-        valid_count = torch.zeros((), device=hidden.device, dtype=torch.long)
+        correct = torch.zeros((), device=hidden.device, dtype=torch.float32)
+        valid_count = None if all_valid else torch.zeros((), device=hidden.device, dtype=torch.long)
         need_h, need_w = ctx.needs_input_grad[0], ctx.needs_input_grad[1]
-        w_mat = weight.detach().to(hidden.dtype)
+        need_grad = need_h or need_w
+        w_mat = weight.detach() if weight.dtype == hidden.dtype else weight.detach().to(hidden.dtype)
         grad_h = torch.empty_like(hidden) if need_h else None
         grad_w = (torch.empty_like(w_mat) if n_tokens > 0 else torch.zeros_like(w_mat)) if need_w else None
-        ce_fn = LigerCrossEntropyLoss(ignore_index=ignore_index, reduction="none", softcap=softcap)
+        direct = _direct_liger_ce() if hidden.is_cuda else None
+        vocab_size = w_mat.shape[0]
         inv_norm = 1.0 / normalizer if normalizer > 0.0 else 0.0
-        for start in range(0, n_tokens, chunk_rows):
-            end = min(start + chunk_rows, n_tokens)
-            h_c, t_c = hidden[start:end].detach(), targets[start:end]
-            with torch.enable_grad():
+        if direct is not None:
+            ce_kernel, max_fused, infer_arch, is_hip_fn = direct
+            block_size = min(max_fused, 1 << (max(vocab_size, 1) - 1).bit_length())
+            if is_hip_fn():
+                ce_num_warps = 16
+            else:
+                ce_num_warps = 8 if (hidden.element_size() == 2 and str(infer_arch()).startswith("blackwell")) else 32
+            for start in range(0, n_tokens, chunk_rows):
+                end = min(start + chunk_rows, n_tokens)
+                h_c = hidden[start:end].detach()
+                t_c = targets[start:end]
+                if t_c.stride(-1) != 1:
+                    t_c = t_c.contiguous()
+                n_rows = end - start
                 logits = F.linear(h_c, w_mat)
-                with torch.no_grad():
-                    mask = t_c != ignore_index
-                    valid_count.add_(mask.sum())
-                    correct.add_((logits.detach().argmax(dim=-1)[mask] == t_c[mask]).sum())
-                logits.requires_grad_(need_h or need_w)
-                chunk_loss = ce_fn(logits, t_c).float().sum()
-                if need_h or need_w:
-                    g_logits = torch.autograd.grad(chunk_loss, logits)[0].to(hidden.dtype)
-                    del logits
-                    if need_h:
-                        torch.mm(g_logits, w_mat, out=grad_h[start:end])
-                    if need_w:
-                        if start == 0:
-                            torch.mm(g_logits.T, h_c, out=grad_w)
+                loss_1d = torch.zeros(n_rows, dtype=logits.dtype, device=logits.device)
+                acc_1d = torch.zeros(n_rows, dtype=torch.float32, device=logits.device)
+                ce_kernel[(n_rows,)](
+                    X_ptr=logits,
+                    X_stride=logits.stride(-2),
+                    Y_ptr=t_c,
+                    Y_stride=t_c.stride(-1),
+                    weight_ptr=None,
+                    loss_ptr=loss_1d,
+                    z_loss_ptr=None,
+                    loss_stride=loss_1d.stride(-1),
+                    token_accuracy_ptr=acc_1d,
+                    token_accuracy_stride=acc_1d.stride(-1),
+                    predicted_tokens_ptr=None,
+                    predicted_tokens_stride=0,
+                    n_cols=vocab_size,
+                    n_non_ignore=1,
+                    sum_non_ignore_weight=1.0,
+                    ignore_index=ignore_index,
+                    weight_sum=0.0,
+                    lse_square_scale=0.0,
+                    label_smoothing=0.0,
+                    reduction="none",
+                    softcap=softcap,
+                    RETURN_Z_LOSS=False,
+                    RETURN_TOKEN_ACCURACY=True,
+                    RETURN_PREDICTED_TOKENS=False,
+                    BLOCK_SIZE=block_size,
+                    HAS_WEIGHT=False,
+                    HAS_SOFTCAPPING=True,
+                    HAS_GRADIENTS=need_grad,
+                    num_warps=ce_num_warps,
+                )
+                total_loss.add_(loss_1d.float().sum())
+                correct.add_(acc_1d.sum())
+                if not all_valid:
+                    valid_count.add_((t_c != ignore_index).sum())
+                if need_h:
+                    torch.mm(logits, w_mat, out=grad_h[start:end])
+                if need_w:
+                    if start == 0:
+                        torch.mm(logits.T, h_c, out=grad_w)
+                    else:
+                        grad_w.addmm_(logits.T, h_c)
+                del logits, loss_1d, acc_1d
+        else:
+            ce_fn = LigerCrossEntropyLoss(ignore_index=ignore_index, reduction="none", softcap=softcap)
+            for start in range(0, n_tokens, chunk_rows):
+                end = min(start + chunk_rows, n_tokens)
+                h_c, t_c = hidden[start:end].detach(), targets[start:end]
+                with torch.enable_grad():
+                    logits = F.linear(h_c, w_mat)
+                    with torch.no_grad():
+                        if all_valid:
+                            correct.add_((logits.detach().argmax(dim=-1) == t_c).sum().float())
+                        elif ignore_index < 0:
+                            valid_count.add_((t_c != ignore_index).sum())
+                            correct.add_((logits.detach().argmax(dim=-1) == t_c).sum().float())
                         else:
-                            grad_w.addmm_(g_logits.T, h_c)
-                    del g_logits
-                else:
-                    del logits
-            total_loss.add_(chunk_loss.detach())
-        if need_h:
-            grad_h.mul_(inv_norm)
-        if need_w:
-            grad_w.mul_(inv_norm)
+                            mask = t_c != ignore_index
+                            valid_count.add_(mask.sum())
+                            correct.add_((logits.detach().argmax(dim=-1)[mask] == t_c[mask]).sum().float())
+                    logits.requires_grad_(need_grad)
+                    chunk_loss = ce_fn(logits, t_c).float().sum()
+                    if need_grad:
+                        g_logits = torch.autograd.grad(chunk_loss, logits)[0]
+                        if g_logits.dtype != hidden.dtype:
+                            g_logits = g_logits.to(hidden.dtype)
+                        del logits
+                        if need_h:
+                            torch.mm(g_logits, w_mat, out=grad_h[start:end])
+                        if need_w:
+                            if start == 0:
+                                torch.mm(g_logits.T, h_c, out=grad_w)
+                            else:
+                                grad_w.addmm_(g_logits.T, h_c)
+                        del g_logits
+                    else:
+                        del logits
+                total_loss.add_(chunk_loss.detach())
+                del chunk_loss
         loss_out = total_loss * inv_norm if normalizer > 0.0 else total_loss
-        token_acc = correct.float() / valid_count.clamp(min=1).float()
-        ctx.save_for_backward(grad_h, grad_w.to(weight.dtype) if grad_w is not None else None)
+        denom = float(max(n_tokens, 1)) if all_valid else valid_count.clamp(min=1).float()
+        token_acc = correct / denom
+        ctx.inv_norm = inv_norm
+        grad_w_out = grad_w if (grad_w is None or grad_w.dtype == weight.dtype) else grad_w.to(weight.dtype)
+        ctx.save_for_backward(grad_h, grad_w_out)
         return loss_out, token_acc
 
     @staticmethod
     def backward(ctx, grad_loss, _grad_acc):
         grad_h, grad_w = ctx.saved_tensors
+        scale = grad_loss.float() * ctx.inv_norm
         if grad_h is not None:
-            grad_h.mul_(grad_loss.to(grad_h.dtype))
+            grad_h.mul_(scale.to(grad_h.dtype))
         if grad_w is not None:
-            grad_w.mul_(grad_loss.to(grad_w.dtype))
-        return (grad_h, grad_w, None, None, None, None, None)
+            grad_w.mul_(scale.to(grad_w.dtype))
+        return (grad_h, grad_w, None, None, None, None, None, None)
 
 
 def _resolve_fused_scoring(model: nn.Module, skip_logits: bool | None, has_labels: bool) -> tuple[bool, HeadTransform]:
@@ -210,29 +301,41 @@ def _fused_causal_lm_loss(
     if (
         fused_hidden_states.is_cuda
         and transform.softcap is not None
+        and isinstance(model.lm_head, nn.Linear)
+        and type(model.lm_head).forward is nn.Linear.forward
         and not kwargs.get("return_z_loss", False)
         and kwargs.get("label_smoothing", 0.0) == 0.0
+        and not type(weight.data).__module__.startswith("torch.distributed")
+        and not hasattr(weight, "_local_tensor")
     ):
         if shift_labels is None:
-            shift_h = fused_hidden_states[..., :-1, :].contiguous().view(-1, hidden_size)
-            shift_t = labels[..., 1:].contiguous().view(-1)
+            shift_h = fused_hidden_states[..., :-1, :].reshape(-1, hidden_size)
+            shift_t = labels[..., 1:].reshape(-1)
         else:
-            shift_h = fused_hidden_states.contiguous().view(-1, hidden_size)
-            shift_t = shift_labels.contiguous().view(-1)
+            shift_h = fused_hidden_states.reshape(-1, hidden_size)
+            shift_t = shift_labels.reshape(-1)
         ign = kwargs.get("ignore_index", LABEL_IGNORE_INDEX)
+        valid_idx = (shift_t != ign).nonzero(as_tuple=False).squeeze(-1)
+        valid_count = int(valid_idx.shape[0])
+        if valid_count == 0:
+            zero_loss = (fused_hidden_states.sum() * 0.0).float() + (weight.sum() * 0.0).float()
+            return zero_loss, torch.zeros((), device=fused_hidden_states.device, dtype=torch.float32)
+        h_valid = shift_h.index_select(0, valid_idx).contiguous()
+        t_valid = shift_t.index_select(0, valid_idx).contiguous()
         num_items = kwargs.get("num_items_in_batch")
         if num_items is not None:
             norm = float(num_items.item() if torch.is_tensor(num_items) else num_items)
         else:
-            norm = float((shift_t != ign).sum().item())
+            norm = float(valid_count)
         return _ChunkedSoftcapFusedCE.apply(
-            shift_h,
+            h_valid,
             weight,
-            shift_t,
+            t_valid,
             float(transform.softcap),
             ign,
             norm,
-            _flce_chunk_rows(shift_h.shape[0], vocab_size, shift_h.element_size()),
+            _flce_chunk_rows(valid_count, vocab_size, h_valid.element_size()),
+            True,
         )
     call_kwargs = dict(kwargs)
     if transform.softcap is not None:

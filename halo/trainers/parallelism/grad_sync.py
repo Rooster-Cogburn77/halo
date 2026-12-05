@@ -18,12 +18,14 @@ from halo.distributed.fsdp import (
 from halo.distributed.grad_reduce import agree_grad_presence, reduce_grads_bucketed
 from halo.distributed.mesh import MeshDim, mesh_dim_names, tp_group
 from halo.distributed.tensor_parallel.plain_params import hand_sliced_suffixes, per_head_norm_param_names
-from halo.kernels.grad_norm import fused_div_and_l2_norm_sq_
+from halo.env import env_flag
+from halo.kernels.grad_norm import fused_div_and_l2_norm_sq_, fused_l2_norm_sq
 from halo.runtime.ranks import is_global_main_process
 from halo.trainers.parallelism.ep_layers import require_ep_config
 from halo.trainers.parallelism.grad_clipping import is_clipping_enabled
 
 logger = logging.getLogger(__name__)
+_DEFER_EXPERT_GRAD_DIV = env_flag("HALO_DEFER_EXPERT_GRAD_DIV", True)
 
 
 def register_grad_sync_step_hook(
@@ -170,25 +172,58 @@ class GradientSyncMixin:
                 f"_run_deferred_grad_sweep ran twice at global_step={self.state.global_step}: the expert "
                 f"SUM/world_size leg is not idempotent — a second pass halves every expert gradient."
             )
-        expert_params, world_params, replica_params = self._classify_deferred_params(ep_cfg)
-        replica_group = ep_cfg.expert_replica_group  # None ⇔ one EP group per rank block (R==1)
         # ETP partners slice one expert and share a batch, so the DP divisor drops the ETP factor.
         expert_divisor = ep_cfg.stage_world_size // ep_cfg.expert_tp_size
-        fp32 = ep_cfg.fp32_grad_reduce
 
         if not ep_cfg.sweep_reduces_across_replicas:
-            # One EP group, its router averaged by the in-backward hook: the combine already summed every rank's
-            # tokens, so the experts take only the divide, with no collective. Per-tensor div_, whose CUDA kernel
-            # multiplies by the reciprocal unlike _foreach_div_'s true divide, is the rounding single-group expert
-            # grads train with.
-            local_grads = [
-                param.grad._local_tensor if isinstance(param.grad, DTensor) else param.grad
-                for param in expert_params if param.grad is not None
+            ep_layers_fn = getattr(self, "_ep_layers", None)
+            if ep_layers_fn is not None:
+                # One EP group, its router averaged by the in-backward hook: read local expert params directly off
+                # the EP layers instead of walking every non-expert/vision parameter of the model.
+                expert_params = [
+                    param
+                    for layer in ep_layers_fn()
+                    if not layer.ep_config.experts_fsdp_managed
+                    for _name, param in layer.expert_named_params()
+                    if param is not None and param.requires_grad
+                ]
+            else:
+                expert_params, _, _ = self._classify_deferred_params(ep_cfg)
+            expert_with_grad = [
+                (param, param.grad._local_tensor if isinstance(param.grad, DTensor) else param.grad)
+                for param in expert_params
+                if param.grad is not None
             ]
+            local_grads = [grad for _param, grad in expert_with_grad]
             if local_grads and expert_divisor != 1:
-                norm_sq = fused_div_and_l2_norm_sq_(local_grads, expert_divisor, device=local_grads[0].device)
-                self._cached_expert_norm_sq = ((self.state, self.state.global_step), tuple(id(g) for g in local_grads), norm_sq)
+                defer_optimizer = getattr(self, "_ep_clip_defer_optimizer", None)
+                can_defer = (
+                    _DEFER_EXPERT_GRAD_DIV
+                    and defer_optimizer is not None
+                    and hasattr(defer_optimizer, "defer_param_grad_divisor")
+                    and expert_divisor > 1
+                    and (expert_divisor & (expert_divisor - 1)) == 0
+                    and all(p.dtype == torch.bfloat16 and p.is_cuda for p, _ in expert_with_grad)
+                )
+                if can_defer:
+                    norm_sq = fused_l2_norm_sq(local_grads, device=local_grads[0].device) * (
+                        1.0 / (expert_divisor * expert_divisor)
+                    )
+                    defer_optimizer.defer_param_grad_divisor(
+                        frozenset(id(p) for p, _ in expert_with_grad), float(expert_divisor)
+                    )
+                else:
+                    norm_sq = fused_div_and_l2_norm_sq_(local_grads, expert_divisor, device=local_grads[0].device)
+                self._cached_expert_norm_sq = (
+                    (self.state, self.state.global_step),
+                    tuple(id(g) for g in local_grads),
+                    norm_sq,
+                )
             return
+
+        expert_params, world_params, replica_params = self._classify_deferred_params(ep_cfg)
+        replica_group = ep_cfg.expert_replica_group  # None ⇔ one EP group per rank block (R==1)
+        fp32 = ep_cfg.fp32_grad_reduce
 
         if replica_group is not None:
             expert_grads = [p.grad for p in agree_grad_presence(expert_params, replica_group)]

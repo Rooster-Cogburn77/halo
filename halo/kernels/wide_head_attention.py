@@ -275,16 +275,44 @@ def _wide_fa_bwd_pre_kernel(
 
 @triton.jit
 def _bwd_dv_step(
-    qb, kb, dob, lb, sqm, sqd, skn, skd, sdom, sdod, slm, offs_n, mask_n, start_m, S, qk_scale, d0,
-    dv0, dv1, dv2, dv3,
-    QD: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, MASK_M: tl.constexpr, CAUSAL: tl.constexpr,
+    qb,
+    kb,
+    dob,
+    lb,
+    sqm,
+    sqd,
+    skn,
+    skd,
+    sdom,
+    sdod,
+    slm,
+    offs_n,
+    mask_n,
+    start_m,
+    S,
+    qk_scale,
+    d0,
+    dv0,
+    dv1,
+    dv2,
+    dv3,
+    QD: tl.constexpr,
+    BLOCK_M: tl.constexpr,
+    BLOCK_N: tl.constexpr,
+    MASK_M: tl.constexpr,
+    CAUSAL: tl.constexpr,
 ):
     om = start_m + tl.arange(0, BLOCK_M)
     mm = om < S
     qk = tl.zeros([BLOCK_M, BLOCK_N], dtype=tl.float32)
     for qd in tl.static_range(4):
         dq = qd * QD + d0
-        qk = tl.dot(_load_tile(qb, om, sqm, dq, sqd, mm, MASK_M), tl.trans(_load_tile(kb, offs_n, skn, dq, skd, mask_n, True)), qk, out_dtype=tl.float32)
+        qk = tl.dot(
+            _load_tile(qb, om, sqm, dq, sqd, mm, MASK_M),
+            tl.trans(_load_tile(kb, offs_n, skn, dq, skd, mask_n, True)),
+            qk,
+            out_dtype=tl.float32,
+        )
     lse = tl.load(lb + om * slm, mask=mm, other=0.0) if MASK_M else tl.load(lb + om * slm)
     p = tl.math.exp2(qk * qk_scale - lse[:, None])
     if CAUSAL:
@@ -310,9 +338,37 @@ def _bwd_dv_step(
 )
 @triton.jit
 def _wide_fa_bwd_dv_kernel(
-    Q, K, dOut, Lse, dVh,
-    sqb, sqh, sqm, sqd, skb, skh, skn, skd, sdob, sdom, sdoh, sdod, slb, slh, slm, sdvb, sdvh, sdvn, sdvd,
-    H, S, qk_scale, GQA_GROUP: tl.constexpr, QD: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
+    Q,
+    K,
+    dOut,
+    Lse,
+    dVh,
+    sqb,
+    sqh,
+    sqm,
+    sqd,
+    skb,
+    skh,
+    skn,
+    skd,
+    sdob,
+    sdom,
+    sdoh,
+    sdod,
+    slb,
+    slh,
+    slm,
+    sdvb,
+    sdvh,
+    sdvn,
+    sdvd,
+    H,
+    S,
+    qk_scale,
+    GQA_GROUP: tl.constexpr,
+    QD: tl.constexpr,
+    BLOCK_M: tl.constexpr,
+    BLOCK_N: tl.constexpr,
 ):
     pid_n, pid_bh = tl.program_id(0), tl.program_id(1)
     b, h = pid_bh // H, pid_bh % H
@@ -329,11 +385,92 @@ def _wide_fa_bwd_dv_kernel(
     de = sn + n_diag * BLOCK_M
     dh, ts = tl.minimum(S, de), de + (tl.maximum(0, S - de) // BLOCK_M) * BLOCK_M
     for sm in range(sn, dh, BLOCK_M):
-        dv0, dv1, dv2, dv3 = _bwd_dv_step(qb, kb, dob, lb, sqm, sqd, skn, skd, sdom, sdod, slm, on, mn, sm, S, qk_scale, d0, dv0, dv1, dv2, dv3, QD, BLOCK_M, BLOCK_N, True, True)
+        dv0, dv1, dv2, dv3 = _bwd_dv_step(
+            qb,
+            kb,
+            dob,
+            lb,
+            sqm,
+            sqd,
+            skn,
+            skd,
+            sdom,
+            sdod,
+            slm,
+            on,
+            mn,
+            sm,
+            S,
+            qk_scale,
+            d0,
+            dv0,
+            dv1,
+            dv2,
+            dv3,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            True,
+            True,
+        )
     for sm in range(de, ts, BLOCK_M):
-        dv0, dv1, dv2, dv3 = _bwd_dv_step(qb, kb, dob, lb, sqm, sqd, skn, skd, sdom, sdod, slm, on, mn, sm, S, qk_scale, d0, dv0, dv1, dv2, dv3, QD, BLOCK_M, BLOCK_N, False, False)
+        dv0, dv1, dv2, dv3 = _bwd_dv_step(
+            qb,
+            kb,
+            dob,
+            lb,
+            sqm,
+            sqd,
+            skn,
+            skd,
+            sdom,
+            sdod,
+            slm,
+            on,
+            mn,
+            sm,
+            S,
+            qk_scale,
+            d0,
+            dv0,
+            dv1,
+            dv2,
+            dv3,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            False,
+            False,
+        )
     if ts < S:
-        dv0, dv1, dv2, dv3 = _bwd_dv_step(qb, kb, dob, lb, sqm, sqd, skn, skd, sdom, sdod, slm, on, mn, ts, S, qk_scale, d0, dv0, dv1, dv2, dv3, QD, BLOCK_M, BLOCK_N, True, False)
+        dv0, dv1, dv2, dv3 = _bwd_dv_step(
+            qb,
+            kb,
+            dob,
+            lb,
+            sqm,
+            sqd,
+            skn,
+            skd,
+            sdom,
+            sdod,
+            slm,
+            on,
+            mn,
+            ts,
+            S,
+            qk_scale,
+            d0,
+            dv0,
+            dv1,
+            dv2,
+            dv3,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            True,
+            False,
+        )
     dvb = dVh + b * sdvb + h * sdvh
     vt = dVh.dtype.element_ty
     tl.store(dvb + on[:, None] * sdvn + d0[None, :] * sdvd, dv0.to(vt), mask=mn[:, None])
@@ -344,20 +481,56 @@ def _wide_fa_bwd_dv_kernel(
 
 @triton.jit
 def _bwd_dk_step(
-    qb, kb, vb, dob, lb, db, sqm, sqd, skn, skd, svn, svd, sdom, sdod, slm, offs_n, mask_n, start_m, S, qk_scale, d0,
-    base_d, dk0, dk1,
-    QD: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, MASK_M: tl.constexpr, CAUSAL: tl.constexpr,
+    qb,
+    kb,
+    vb,
+    dob,
+    lb,
+    db,
+    sqm,
+    sqd,
+    skn,
+    skd,
+    svn,
+    svd,
+    sdom,
+    sdod,
+    slm,
+    offs_n,
+    mask_n,
+    start_m,
+    S,
+    qk_scale,
+    d0,
+    base_d,
+    dk0,
+    dk1,
+    QD: tl.constexpr,
+    BLOCK_M: tl.constexpr,
+    BLOCK_N: tl.constexpr,
+    MASK_M: tl.constexpr,
+    CAUSAL: tl.constexpr,
 ):
     om = start_m + tl.arange(0, BLOCK_M)
     mm = om < S
     dp = tl.zeros([BLOCK_M, BLOCK_N], dtype=tl.float32)
     for qd in tl.static_range(4):
         dq = qd * QD + d0
-        dp = tl.dot(_load_tile(dob, om, sdom, dq, sdod, mm, MASK_M), tl.trans(_load_tile(vb, offs_n, svn, dq, svd, mask_n, True)), dp, out_dtype=tl.float32)
+        dp = tl.dot(
+            _load_tile(dob, om, sdom, dq, sdod, mm, MASK_M),
+            tl.trans(_load_tile(vb, offs_n, svn, dq, svd, mask_n, True)),
+            dp,
+            out_dtype=tl.float32,
+        )
     qk = tl.zeros([BLOCK_M, BLOCK_N], dtype=tl.float32)
     for qd in tl.static_range(4):
         dq = qd * QD + d0
-        qk = tl.dot(_load_tile(qb, om, sqm, dq, sqd, mm, MASK_M), tl.trans(_load_tile(kb, offs_n, skn, dq, skd, mask_n, True)), qk, out_dtype=tl.float32)
+        qk = tl.dot(
+            _load_tile(qb, om, sqm, dq, sqd, mm, MASK_M),
+            tl.trans(_load_tile(kb, offs_n, skn, dq, skd, mask_n, True)),
+            qk,
+            out_dtype=tl.float32,
+        )
     di = tl.load(db + om * slm, mask=mm, other=0.0) if MASK_M else tl.load(db + om * slm)
     lse = tl.load(lb + om * slm, mask=mm, other=0.0) if MASK_M else tl.load(lb + om * slm)
     p = tl.math.exp2(qk * qk_scale - lse[:, None])
@@ -382,10 +555,44 @@ def _bwd_dk_step(
 )
 @triton.jit
 def _wide_fa_bwd_dk_kernel(
-    Q, K, V, dOut, Lse, Delta, dKh,
-    sqb, sqh, sqm, sqd, skb, skh, skn, skd, svb, svh, svn, svd,
-    sdob, sdom, sdoh, sdod, slb, slh, slm, sdkb, sdkh, sdkn, sdkd,
-    H, S, scale, qk_scale, GQA_GROUP: tl.constexpr, QD: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
+    Q,
+    K,
+    V,
+    dOut,
+    Lse,
+    Delta,
+    dKh,
+    sqb,
+    sqh,
+    sqm,
+    sqd,
+    skb,
+    skh,
+    skn,
+    skd,
+    svb,
+    svh,
+    svn,
+    svd,
+    sdob,
+    sdom,
+    sdoh,
+    sdod,
+    slb,
+    slh,
+    slm,
+    sdkb,
+    sdkh,
+    sdkn,
+    sdkd,
+    H,
+    S,
+    scale,
+    qk_scale,
+    GQA_GROUP: tl.constexpr,
+    QD: tl.constexpr,
+    BLOCK_M: tl.constexpr,
+    BLOCK_N: tl.constexpr,
 ):
     pid_n, pid_bh, pid_half = tl.program_id(0), tl.program_id(1), tl.program_id(2)
     b, h = pid_bh // H, pid_bh % H
@@ -401,11 +608,101 @@ def _wide_fa_bwd_dk_kernel(
     de = sn + n_diag * BLOCK_M
     dh, ts = tl.minimum(S, de), de + (tl.maximum(0, S - de) // BLOCK_M) * BLOCK_M
     for sm in range(sn, dh, BLOCK_M):
-        dk0, dk1 = _bwd_dk_step(qb, kb, vb, dob, lb, db, sqm, sqd, skn, skd, svn, svd, sdom, sdod, slm, on, mn, sm, S, qk_scale, d0, base_d, dk0, dk1, QD, BLOCK_M, BLOCK_N, True, True)
+        dk0, dk1 = _bwd_dk_step(
+            qb,
+            kb,
+            vb,
+            dob,
+            lb,
+            db,
+            sqm,
+            sqd,
+            skn,
+            skd,
+            svn,
+            svd,
+            sdom,
+            sdod,
+            slm,
+            on,
+            mn,
+            sm,
+            S,
+            qk_scale,
+            d0,
+            base_d,
+            dk0,
+            dk1,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            True,
+            True,
+        )
     for sm in range(de, ts, BLOCK_M):
-        dk0, dk1 = _bwd_dk_step(qb, kb, vb, dob, lb, db, sqm, sqd, skn, skd, svn, svd, sdom, sdod, slm, on, mn, sm, S, qk_scale, d0, base_d, dk0, dk1, QD, BLOCK_M, BLOCK_N, False, False)
+        dk0, dk1 = _bwd_dk_step(
+            qb,
+            kb,
+            vb,
+            dob,
+            lb,
+            db,
+            sqm,
+            sqd,
+            skn,
+            skd,
+            svn,
+            svd,
+            sdom,
+            sdod,
+            slm,
+            on,
+            mn,
+            sm,
+            S,
+            qk_scale,
+            d0,
+            base_d,
+            dk0,
+            dk1,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            False,
+            False,
+        )
     if ts < S:
-        dk0, dk1 = _bwd_dk_step(qb, kb, vb, dob, lb, db, sqm, sqd, skn, skd, svn, svd, sdom, sdod, slm, on, mn, ts, S, qk_scale, d0, base_d, dk0, dk1, QD, BLOCK_M, BLOCK_N, True, False)
+        dk0, dk1 = _bwd_dk_step(
+            qb,
+            kb,
+            vb,
+            dob,
+            lb,
+            db,
+            sqm,
+            sqd,
+            skn,
+            skd,
+            svn,
+            svd,
+            sdom,
+            sdod,
+            slm,
+            on,
+            mn,
+            ts,
+            S,
+            qk_scale,
+            d0,
+            base_d,
+            dk0,
+            dk1,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            True,
+            False,
+        )
     dkb = dKh + b * sdkb + h * sdkh
     kt = dKh.dtype.element_ty
     tl.store(dkb + on[:, None] * sdkn + (base_d + d0)[None, :] * sdkd, (dk0 * scale).to(kt), mask=mn[:, None])
@@ -414,19 +711,55 @@ def _wide_fa_bwd_dk_kernel(
 
 @triton.jit
 def _bwd_dq_step(
-    qb, dob, kb, vb, sqm, sqd, sdom, sdod, skn, skd, svn, svd, lse, di, offs_m, mask_m, start_n, S, qk_scale, d0,
-    dq0, dq1, dq2, dq3, QD: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr, CAUSAL: tl.constexpr,
+    qb,
+    dob,
+    kb,
+    vb,
+    sqm,
+    sqd,
+    sdom,
+    sdod,
+    skn,
+    skd,
+    svn,
+    svd,
+    lse,
+    di,
+    offs_m,
+    mask_m,
+    start_n,
+    S,
+    qk_scale,
+    d0,
+    dq0,
+    dq1,
+    dq2,
+    dq3,
+    QD: tl.constexpr,
+    BLOCK_M: tl.constexpr,
+    BLOCK_N: tl.constexpr,
+    CAUSAL: tl.constexpr,
 ):
     offs_n = start_n + tl.arange(0, BLOCK_N)
     mask_n = offs_n < S
     dp = tl.zeros([BLOCK_M, BLOCK_N], dtype=tl.float32)
     for qd in tl.static_range(4):
         dq = qd * QD + d0
-        dp = tl.dot(_load_tile(dob, offs_m, sdom, dq, sdod, mask_m, True), tl.trans(_load_tile(vb, offs_n, svn, dq, svd, mask_n, CAUSAL)), dp, out_dtype=tl.float32)
+        dp = tl.dot(
+            _load_tile(dob, offs_m, sdom, dq, sdod, mask_m, True),
+            tl.trans(_load_tile(vb, offs_n, svn, dq, svd, mask_n, CAUSAL)),
+            dp,
+            out_dtype=tl.float32,
+        )
     qk = tl.zeros([BLOCK_M, BLOCK_N], dtype=tl.float32)
     for qd in tl.static_range(4):
         dq = qd * QD + d0
-        qk = tl.dot(_load_tile(qb, offs_m, sqm, dq, sqd, mask_m, True), tl.trans(_load_tile(kb, offs_n, skn, dq, skd, mask_n, CAUSAL)), qk, out_dtype=tl.float32)
+        qk = tl.dot(
+            _load_tile(qb, offs_m, sqm, dq, sqd, mask_m, True),
+            tl.trans(_load_tile(kb, offs_n, skn, dq, skd, mask_n, CAUSAL)),
+            qk,
+            out_dtype=tl.float32,
+        )
     p = tl.math.exp2(qk * qk_scale - lse[:, None])
     if CAUSAL:
         p = tl.where((offs_m[:, None] >= offs_n[None, :]) & mask_m[:, None] & mask_n[None, :], p, 0.0)
@@ -451,10 +784,44 @@ def _bwd_dq_step(
 )
 @triton.jit
 def _wide_fa_bwd_dq_kernel(
-    Q, K, V, dOut, Lse, Delta, dQ,
-    sqb, sqh, sqm, sqd, skb, skh, skn, skd, svb, svh, svn, svd,
-    sdob, sdom, sdoh, sdod, slb, slh, slm, sdqb, sdqh, sdqm, sdqd,
-    H, S, scale, qk_scale, GQA_GROUP: tl.constexpr, QD: tl.constexpr, BLOCK_M: tl.constexpr, BLOCK_N: tl.constexpr,
+    Q,
+    K,
+    V,
+    dOut,
+    Lse,
+    Delta,
+    dQ,
+    sqb,
+    sqh,
+    sqm,
+    sqd,
+    skb,
+    skh,
+    skn,
+    skd,
+    svb,
+    svh,
+    svn,
+    svd,
+    sdob,
+    sdom,
+    sdoh,
+    sdod,
+    slb,
+    slh,
+    slm,
+    sdqb,
+    sdqh,
+    sdqm,
+    sdqd,
+    H,
+    S,
+    scale,
+    qk_scale,
+    GQA_GROUP: tl.constexpr,
+    QD: tl.constexpr,
+    BLOCK_M: tl.constexpr,
+    BLOCK_N: tl.constexpr,
 ):
     pid_m, pid_bh = tl.num_programs(0) - 1 - tl.program_id(0), tl.program_id(1)
     b, h = pid_bh // H, pid_bh % H
@@ -471,9 +838,67 @@ def _wide_fa_bwd_dq_kernel(
     dq3 = tl.zeros([BLOCK_M, QD], dtype=tl.float32)
     lo_diag, hi = ((pid_m * BLOCK_M) // BLOCK_N) * BLOCK_N, tl.minimum(S, (pid_m + 1) * BLOCK_M)
     for start_n in range(0, lo_diag, BLOCK_N):
-        dq0, dq1, dq2, dq3 = _bwd_dq_step(qb, dob, kb, vb, sqm, sqd, sdom, sdod, skn, skd, svn, svd, lse, di, offs_m, mask_m, start_n, S, qk_scale, d0, dq0, dq1, dq2, dq3, QD, BLOCK_M, BLOCK_N, False)
+        dq0, dq1, dq2, dq3 = _bwd_dq_step(
+            qb,
+            dob,
+            kb,
+            vb,
+            sqm,
+            sqd,
+            sdom,
+            sdod,
+            skn,
+            skd,
+            svn,
+            svd,
+            lse,
+            di,
+            offs_m,
+            mask_m,
+            start_n,
+            S,
+            qk_scale,
+            d0,
+            dq0,
+            dq1,
+            dq2,
+            dq3,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            False,
+        )
     for start_n in range(lo_diag, hi, BLOCK_N):
-        dq0, dq1, dq2, dq3 = _bwd_dq_step(qb, dob, kb, vb, sqm, sqd, sdom, sdod, skn, skd, svn, svd, lse, di, offs_m, mask_m, start_n, S, qk_scale, d0, dq0, dq1, dq2, dq3, QD, BLOCK_M, BLOCK_N, True)
+        dq0, dq1, dq2, dq3 = _bwd_dq_step(
+            qb,
+            dob,
+            kb,
+            vb,
+            sqm,
+            sqd,
+            sdom,
+            sdod,
+            skn,
+            skd,
+            svn,
+            svd,
+            lse,
+            di,
+            offs_m,
+            mask_m,
+            start_n,
+            S,
+            qk_scale,
+            d0,
+            dq0,
+            dq1,
+            dq2,
+            dq3,
+            QD,
+            BLOCK_M,
+            BLOCK_N,
+            True,
+        )
     dqb = dQ + b * sdqb + h * sdqh
     qt = dQ.dtype.element_ty
     tl.store(dqb + offs_m[:, None] * sdqm + d0[None, :] * sdqd, (dq0 * scale).to(qt), mask=mask_m[:, None])

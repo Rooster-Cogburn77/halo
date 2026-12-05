@@ -132,12 +132,16 @@ class GradientClippingMixin:
             # Structural, never grad-presence: the sync and the norm issue collectives.
             if not params:
                 return torch.tensor(0.0, device=current_device())
-            sync(params)
+            deferred = self._grad_scale_deferring_optimizer(params) if defer_to_optimizer else None
+            self._ep_clip_defer_optimizer = deferred
+            try:
+                sync(params)
+            finally:
+                self._ep_clip_defer_optimizer = None
             global_norm = self._compute_global_grad_norm(params)
             # Device-resident: reading the norm back stalls the launch queue.
             if not is_clipping_enabled(max_norm):
                 return global_norm
-            deferred = self._grad_scale_deferring_optimizer(params) if defer_to_optimizer else None
             if deferred is not None:
                 deferred.defer_grad_scale(clip_coefficient(float(max_norm), global_norm))
             else:
@@ -168,8 +172,11 @@ class GradientClippingMixin:
             self._cached_expert_norm_sq = None
         state = getattr(self, "state", None)
         reuse = (
-            cached is not None and state is not None and cached[0][0] is state
-            and cached[0][1] == state.global_step and cached[1] == tuple(id(s) for s in bucketed["expert"])
+            cached is not None
+            and state is not None
+            and cached[0][0] is state
+            and cached[0][1] == state.global_step
+            and cached[1] == tuple(id(s) for s in bucketed["expert"])
         )
         norm_sq = {
             name: (cached[2].to(device) if name == "expert" and reuse else local_grad_norm_sq(shards, device=device))

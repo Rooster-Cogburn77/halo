@@ -20,6 +20,32 @@ _BLOCKS_PER_PROGRAM = 64
 _ROW_NUMEL = tl.constexpr(1)
 _ROW_OFF = tl.constexpr(2)
 _ELIGIBLE_DTYPES = (torch.bfloat16, torch.float16, torch.float32)
+_PINNED_RING_SLOTS = 16
+_pinned_index_rings: dict[int, list[tuple[torch.Tensor, torch.cuda.Event]]] = {}
+_pinned_ring_pos: dict[int, int] = {}
+
+
+def _stage_index_to_device(rows: list[list[int]], device: torch.device) -> torch.Tensor:
+    if device.type != "cuda":
+        return torch.tensor(rows, dtype=torch.int64).pin_memory().to(device, non_blocking=True)
+    idx = device.index if device.index is not None else torch.cuda.current_device()
+    ring = _pinned_index_rings.get(idx)
+    if ring is None:
+        ring = [
+            (torch.empty((3, _MAX_TENSORS_PER_LAUNCH), dtype=torch.int64, pin_memory=True), torch.cuda.Event())
+            for _ in range(_PINNED_RING_SLOTS)
+        ]
+        _pinned_index_rings[idx] = ring
+        _pinned_ring_pos[idx] = 0
+    pos = _pinned_ring_pos[idx]
+    _pinned_ring_pos[idx] = (pos + 1) % _PINNED_RING_SLOTS
+    buf, ev = ring[pos]
+    ev.synchronize()
+    view = buf[:, : len(rows[0])]
+    view.copy_(torch.tensor(rows, dtype=torch.int64))
+    out = view.to(device, non_blocking=True)
+    ev.record(torch.cuda.current_stream(device))
+    return out
 
 
 @triton.constexpr_function
@@ -29,8 +55,15 @@ def _halvings(size: int) -> int:
 
 @triton.jit(do_not_specialize=["num_tensors"])
 def _multi_tensor_l2norm_sq_kernel(
-    base_ptr, index_table, partials_ptr, num_tensors, inv_divisor,
-    DIV_INPLACE: tl.constexpr, TABLE_SIZE: tl.constexpr, BLOCKS_PER_PROGRAM: tl.constexpr, BLOCK_SIZE: tl.constexpr,
+    base_ptr,
+    index_table,
+    partials_ptr,
+    num_tensors,
+    inv_divisor,
+    DIV_INPLACE: tl.constexpr,
+    TABLE_SIZE: tl.constexpr,
+    BLOCKS_PER_PROGRAM: tl.constexpr,
+    BLOCK_SIZE: tl.constexpr,
 ):
     pid = tl.program_id(0).to(tl.int64)
     tensor = tl.zeros((), dtype=tl.int64)
@@ -70,13 +103,20 @@ def _launch_chunk(tensors: Sequence[torch.Tensor], inv_divisor: float, *, div_in
         numels.append(n)
         offsets.append((t.data_ptr() - base_ptr) // elem_size)
         num_progs += (n + per_prog - 1) // per_prog
-    index = torch.tensor([first_progs, numels, offsets], dtype=torch.int64).pin_memory().to(base.device, non_blocking=True)
+    index = _stage_index_to_device([first_progs, numels, offsets], base.device)
     partials = torch.empty((num_progs,), device=base.device, dtype=torch.float32)
     table_size = 1 << (len(tensors) - 1).bit_length()
     _multi_tensor_l2norm_sq_kernel[(num_progs,)](
-        base, index, partials, len(tensors), float(inv_divisor),
-        DIV_INPLACE=div_inplace, TABLE_SIZE=table_size,
-        BLOCKS_PER_PROGRAM=_BLOCKS_PER_PROGRAM, BLOCK_SIZE=_BLOCK_SIZE, num_warps=8,
+        base,
+        index,
+        partials,
+        len(tensors),
+        float(inv_divisor),
+        DIV_INPLACE=div_inplace,
+        TABLE_SIZE=table_size,
+        BLOCKS_PER_PROGRAM=_BLOCKS_PER_PROGRAM,
+        BLOCK_SIZE=_BLOCK_SIZE,
+        num_warps=8,
     )
     return partials.sum(dtype=torch.float32)
 
@@ -88,7 +128,11 @@ def _run_norm_sq(shards: Sequence[torch.Tensor], *, device, divisor: float | Non
         if divisor is not None:
             for t in shards:
                 t.div_(divisor)
-        return torch.linalg.vector_norm(torch.stack(torch._foreach_norm(list(shards), dtype=torch.float32))).pow(2).to(device)
+        return (
+            torch.linalg.vector_norm(torch.stack(torch._foreach_norm(list(shards), dtype=torch.float32)))
+            .pow(2)
+            .to(device)
+        )
     div_inplace = divisor is not None
     inv_div = float(1.0 / divisor) if div_inplace else 1.0
     groups: dict[tuple[torch.device, torch.dtype], list[torch.Tensor]] = defaultdict(list)
@@ -103,13 +147,17 @@ def _run_norm_sq(shards: Sequence[torch.Tensor], *, device, divisor: float | Non
     total: torch.Tensor | None = None
     for tensors in groups.values():
         for start in range(0, len(tensors), _MAX_TENSORS_PER_LAUNCH):
-            part = _launch_chunk(tensors[start : start + _MAX_TENSORS_PER_LAUNCH], inv_div, div_inplace=div_inplace).to(device)
+            part = _launch_chunk(
+                tensors[start : start + _MAX_TENSORS_PER_LAUNCH], inv_div, div_inplace=div_inplace
+            ).to(device)
             total = part if total is None else total + part
     if fallback:
         if div_inplace:
             for t in fallback:
                 t.div_(divisor)
-        fb = torch.linalg.vector_norm(torch.stack(torch._foreach_norm(fallback, dtype=torch.float32))).pow(2).to(device)
+        fb = (
+            torch.linalg.vector_norm(torch.stack(torch._foreach_norm(fallback, dtype=torch.float32))).pow(2).to(device)
+        )
         total = fb if total is None else total + fb
     return torch.zeros((), device=device, dtype=torch.float32) if total is None else total
 

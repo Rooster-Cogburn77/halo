@@ -10,18 +10,99 @@ import transformers.models.gemma4.modeling_gemma4 as gemma4_modeling
 from torch.utils.checkpoint import checkpoint as torch_checkpoint
 
 from halo.distributed.expert_parallel.moe_layer.layer import EPMoELayerBase
-from halo.env import env_flag, env_non_negative_int
+from halo.env import env_flag, env_int, env_non_negative_int
 from halo.kernels.gemma4_rope import apply_gemma4_rope, can_use_gemma4_rope
 from halo.models.gradient_checkpointing import active_recompute_scope, patch_layer_forward, scoped_checkpoint_func
 from halo.models.moe.family_specs import GEMMA4
 from halo.models.upstream.upstream_guard import takes_legacy_cache_names
 
 _GEMMA4_MLP_OVERLAP_ENABLED = env_flag("HALO_GEMMA4_MLP_OVERLAP", True)
-_GEMMA4_AUTO_GC_MIN_TOKENS = env_non_negative_int("HALO_GEMMA4_AUTO_GC_MIN_TOKENS", 8192)
+_GEMMA4_MLP_OVERLAP_MIN_TOKENS = env_non_negative_int("HALO_GEMMA4_MLP_OVERLAP_MIN_TOKENS", 2048)
+_GEMMA4_AUTO_GC_MIN_TOKENS = env_int("HALO_GEMMA4_AUTO_GC_MIN_TOKENS", None)
+_GEMMA4_PARTIAL_GC_MIN_TOKENS = env_int("HALO_GEMMA4_PARTIAL_GC_MIN_TOKENS", None)
+_GEMMA4_PARTIAL_GC_LAYERS = env_non_negative_int("HALO_GEMMA4_PARTIAL_GC_LAYERS", 6)
+_GEMMA4_AUTO_GC_KEEP_LAYERS = env_int("HALO_GEMMA4_AUTO_GC_KEEP_LAYERS", None)
 _SCOPED_AUTO_CKPT = scoped_checkpoint_func(functools.partial(torch_checkpoint, use_reentrant=False))
 _MLP_OVERLAP_ATTR = "_halo_gemma4_mlp_overlap"
 _FUSED_ROPE_ATTR = "_halo_gemma4_fused_rope"
 _gemma4_overlap_streams: dict[int, torch.cuda.Stream] = {}
+_device_total_gib: dict[int, float] = {}
+
+
+def _device_vram_gib(device: torch.device) -> float:
+    if device.type != "cuda":
+        return 0.0
+    idx = device.index if device.index is not None else torch.cuda.current_device()
+    gib = _device_total_gib.get(idx)
+    if gib is None:
+        gib = _device_total_gib[idx] = torch.cuda.get_device_properties(idx).total_memory / float(2**30)
+    return gib
+
+
+def _auto_gc_thresholds(vram_gib: float) -> tuple[int, int]:
+    """Return ``(full_min_tokens, partial_min_tokens)`` scaled to GPU VRAM so B200/B300 never over-checkpoint."""
+    if vram_gib > 220.0:
+        default_full, default_partial = 16384, 0
+    elif vram_gib > 160.0:
+        default_full, default_partial = 8192, 0
+    else:
+        default_full, default_partial = 8192, 4096
+    full_min = default_full if _GEMMA4_AUTO_GC_MIN_TOKENS is None else max(0, _GEMMA4_AUTO_GC_MIN_TOKENS)
+    partial_min = default_partial if _GEMMA4_PARTIAL_GC_MIN_TOKENS is None else max(0, _GEMMA4_PARTIAL_GC_MIN_TOKENS)
+    return full_min, partial_min
+
+
+def _auto_gc_keep_count(total_tokens: int, ep_size: int, vram_gib: float) -> int:
+    """Trailing layers kept un-checkpointed in the full Auto-GC tier when H200-class VRAM has headroom."""
+    if _GEMMA4_AUTO_GC_KEEP_LAYERS is not None:
+        return max(0, _GEMMA4_AUTO_GC_KEEP_LAYERS)
+    if ep_size > 2 or not (120.0 <= vram_gib <= 160.0):
+        return 0
+    return 6 if total_tokens <= 16384 else (2 if total_tokens <= 32768 else 0)
+
+
+def _auto_gc_keep_layer_indices(config, keep_layers: int) -> frozenset[int]:
+    """Select highest-index global ``full_attention`` layers first, then trailing sliding layers."""
+    n_layers = getattr(config, "num_hidden_layers", None)
+    if keep_layers <= 0 or not isinstance(n_layers, int) or n_layers <= keep_layers:
+        return frozenset()
+    layer_types = getattr(config, "layer_types", None)
+    if isinstance(layer_types, (list, tuple)) and len(layer_types) == n_layers:
+        full = [i for i in range(n_layers - 1, -1, -1) if "full" in str(layer_types[i])]
+        other = [i for i in range(n_layers - 1, -1, -1) if "full" not in str(layer_types[i])]
+        return frozenset((full + other)[:keep_layers])
+    return frozenset(range(n_layers - keep_layers, n_layers))
+
+
+def _is_auto_gc_kept_layer(layer: nn.Module, keep_layers: int) -> bool:
+    if keep_layers <= 0:
+        return False
+    attn = getattr(layer, "self_attn", None)
+    layer_idx = getattr(layer, "layer_idx", getattr(attn, "layer_idx", None))
+    cfg = getattr(layer, "config", None) or getattr(attn, "config", None)
+    if not isinstance(layer_idx, int) or cfg is None:
+        return False
+    return layer_idx in _auto_gc_keep_layer_indices(cfg, keep_layers)
+
+
+def _is_partial_gc_sliding_layer(layer: nn.Module) -> bool:
+    """True for the first ``_GEMMA4_PARTIAL_GC_LAYERS`` sliding-attention layers (skips wide global layers)."""
+    if _GEMMA4_PARTIAL_GC_LAYERS <= 0:
+        return False
+    attn = getattr(layer, "self_attn", None)
+    layer_idx = getattr(layer, "layer_idx", getattr(attn, "layer_idx", None))
+    if layer_idx is None:
+        return False
+    layer_types = getattr(getattr(attn, "config", None), "layer_types", None)
+    if layer_types is not None and 0 <= layer_idx < len(layer_types):
+        if "full" in str(layer_types[layer_idx]):
+            return False
+        sliding_rank = sum(1 for lt in layer_types[:layer_idx] if "full" not in str(lt))
+        return sliding_rank < _GEMMA4_PARTIAL_GC_LAYERS
+    layer_type = getattr(layer, "layer_type", getattr(attn, "layer_type", ""))
+    if "full" in str(layer_type):
+        return False
+    return layer_idx < _GEMMA4_PARTIAL_GC_LAYERS
 
 
 def _overlap_stream(device: torch.device) -> torch.cuda.Stream:
@@ -48,7 +129,6 @@ class _SyncSideStreamBwd(torch.autograd.Function):
             lambda s=side, d=device: torch.cuda.current_stream(d).wait_stream(s)
         )
         return grad_output, None
-
 
 
 def patch_gemma4_fused_rope() -> None:
@@ -79,42 +159,80 @@ def patch_gemma4_decoder_mlp_overlap() -> None:
     @takes_legacy_cache_names
     @functools.wraps(original_forward)
     def forward(
-        self, hidden_states: torch.Tensor, per_layer_input: torch.Tensor | None = None,
-        shared_kv_states=None, position_embeddings: torch.Tensor | None = None,
-        attention_mask: torch.Tensor | None = None, position_ids: torch.LongTensor | None = None,
-        cache=None, **kwargs,
+        self,
+        hidden_states: torch.Tensor,
+        per_layer_input: torch.Tensor | None = None,
+        shared_kv_states=None,
+        position_embeddings: torch.Tensor | None = None,
+        attention_mask: torch.Tensor | None = None,
+        position_ids: torch.LongTensor | None = None,
+        cache=None,
+        **kwargs,
     ) -> torch.Tensor:
+        total_tokens = hidden_states.shape[0] * hidden_states.shape[1] if hidden_states.ndim >= 2 else 0
+        ep_size = self.experts.ep_size if isinstance(getattr(self, "experts", None), EPGemma4MoELayer) else 1
+        vram_gib = _device_vram_gib(hidden_states.device)
+        full_min, partial_min = _auto_gc_thresholds(vram_gib)
+        in_full_tier = full_min > 0 and total_tokens > full_min
+        if in_full_tier:
+            keep_n = _auto_gc_keep_count(total_tokens, ep_size, vram_gib)
+            should_auto_gc = not _is_auto_gc_kept_layer(self, keep_n)
+        else:
+            should_auto_gc = (
+                ep_size <= 2 and partial_min > 0 and total_tokens > partial_min and _is_partial_gc_sliding_layer(self)
+            )
         if (
-            _GEMMA4_AUTO_GC_MIN_TOKENS > 0
-            and hidden_states.ndim >= 2
-            and hidden_states.shape[1] > _GEMMA4_AUTO_GC_MIN_TOKENS
+            should_auto_gc
             and self.training
             and torch.is_grad_enabled()
             and not getattr(self, "gradient_checkpointing", False)
             and not getattr(getattr(self.self_attn, "config", None), "num_kv_shared_layers", 0)
             and active_recompute_scope() is None
         ):
+
             def _run_ckpt(h: torch.Tensor) -> torch.Tensor:
                 return original_forward(
-                    self, h, per_layer_input=per_layer_input, shared_kv_states=shared_kv_states,
-                    position_embeddings=position_embeddings, attention_mask=attention_mask,
-                    position_ids=position_ids, cache=cache, **kwargs,
+                    self,
+                    h,
+                    per_layer_input=per_layer_input,
+                    shared_kv_states=shared_kv_states,
+                    position_embeddings=position_embeddings,
+                    attention_mask=attention_mask,
+                    position_ids=position_ids,
+                    cache=cache,
+                    **kwargs,
                 )
+
             return _SCOPED_AUTO_CKPT(_run_ckpt, hidden_states)
         if not (
-            _GEMMA4_MLP_OVERLAP_ENABLED and self.enable_moe_block
-            and isinstance(self.experts, EPGemma4MoELayer) and self.experts.ep_size > 1 and hidden_states.is_cuda
+            _GEMMA4_MLP_OVERLAP_ENABLED
+            and self.enable_moe_block
+            and hidden_states.ndim >= 2
+            and hidden_states.shape[0] * hidden_states.shape[1] >= _GEMMA4_MLP_OVERLAP_MIN_TOKENS
+            and isinstance(self.experts, EPGemma4MoELayer)
+            and self.experts.ep_size > 1
+            and hidden_states.is_cuda
         ):
             return original_forward(
-                self, hidden_states, per_layer_input=per_layer_input, shared_kv_states=shared_kv_states,
-                position_embeddings=position_embeddings, attention_mask=attention_mask,
-                position_ids=position_ids, cache=cache, **kwargs,
+                self,
+                hidden_states,
+                per_layer_input=per_layer_input,
+                shared_kv_states=shared_kv_states,
+                position_embeddings=position_embeddings,
+                attention_mask=attention_mask,
+                position_ids=position_ids,
+                cache=cache,
+                **kwargs,
             )
         residual = hidden_states
         hidden_states, _ = self.self_attn(
-            hidden_states=self.input_layernorm(hidden_states), position_embeddings=position_embeddings,
-            attention_mask=attention_mask, shared_kv_states=shared_kv_states,
-            position_ids=position_ids, cache=cache, **kwargs,
+            hidden_states=self.input_layernorm(hidden_states),
+            position_embeddings=position_embeddings,
+            attention_mask=attention_mask,
+            shared_kv_states=shared_kv_states,
+            position_ids=position_ids,
+            cache=cache,
+            **kwargs,
         )
         residual = residual + self.post_attention_layernorm(hidden_states)
 
@@ -162,7 +280,9 @@ class EPGemma4MoELayer(EPMoELayerBase):
         patch_gemma4_fused_rope()
         patch_gemma4_decoder_mlp_overlap()
 
-    def forward(self, hidden_states: torch.Tensor, top_k_index: torch.Tensor, top_k_weights: torch.Tensor) -> torch.Tensor:
+    def forward(
+        self, hidden_states: torch.Tensor, top_k_index: torch.Tensor, top_k_weights: torch.Tensor
+    ) -> torch.Tensor:
         return self._dispatch_compute_combine(
             hidden_states, top_k_index.long(), top_k_weights.float(), hidden_states.dtype
         )

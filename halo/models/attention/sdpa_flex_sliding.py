@@ -137,6 +137,7 @@ def _flex_sliding_mask(*args, **kwargs):
                 return None
     return sdpa_mask(*args, **kwargs)
 
+
 # A call carrying any of these keeps SDPA.
 _SDPA_ONLY_KWARGS = ("s_aux", "softcap", "position_bias")
 
@@ -566,7 +567,7 @@ def flex_sliding_attention(
         if score_bytes <= MATMUL_GLOBAL_BUDGET_BYTES:
             return _matmul_global_attention(query, key, value, attention_mask, scale, causal), None
         q_c, k_c, v_c = to_autocast_dtype(query, key, value)
-        if query.shape[-2] >= _FA3_SLIDING_MIN_SEQ and _wide_fa_serves(q_c, k_c, v_c, attention_mask, causal):
+        if _wide_fa_serves(q_c, k_c, v_c, attention_mask, causal):
             with torch.autocast(query.device.type, enabled=False):
                 return wide_head_flash_attention(q_c, k_c, v_c, scale), None
     if eligible and _flex_serves(module, query, key, value, attention_mask, sliding_window, scaling):

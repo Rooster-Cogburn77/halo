@@ -47,9 +47,24 @@ def _bf16_rope_neg(a, b, c, d):
 
 @triton.jit
 def _gemma4_rope_kernel(
-    X, Cos, Sin, Out,
-    sxb, sxh, sxs, scb, scs, ssb, sss, sob, soh, sos,
-    H, S, HALF: tl.constexpr, IS_BWD: tl.constexpr,
+    X,
+    Cos,
+    Sin,
+    Out,
+    sxb,
+    sxh,
+    sxs,
+    scb,
+    scs,
+    ssb,
+    sss,
+    sob,
+    soh,
+    sos,
+    H,
+    S,
+    HALF: tl.constexpr,
+    IS_BWD: tl.constexpr,
 ):
     pid = tl.program_id(0)
     b = pid // S
@@ -94,10 +109,25 @@ def _launch_rope(
     scb = 0 if cos.shape[0] == 1 else cos.stride(0)
     ssb = 0 if sin.shape[0] == 1 else sin.stride(0)
     _gemma4_rope_kernel[(b * s,)](
-        x.view(torch.int16), cos.view(torch.int16), sin.view(torch.int16), out.view(torch.int16),
-        sxb, sxh, sxs, scb, cos.stride(1), ssb, sin.stride(1),
-        sob, soh, sos,
-        h, s, HALF=d // 2, IS_BWD=is_bwd, num_warps=4,
+        x.view(torch.int16),
+        cos.view(torch.int16),
+        sin.view(torch.int16),
+        out.view(torch.int16),
+        sxb,
+        sxh,
+        sxs,
+        scb,
+        cos.stride(1),
+        ssb,
+        sin.stride(1),
+        sob,
+        soh,
+        sos,
+        h,
+        s,
+        HALF=d // 2,
+        IS_BWD=is_bwd,
+        num_warps=4,
     )
     return out
 
@@ -121,14 +151,24 @@ def can_use_gemma4_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor, u
     if not (
         GEMMA4_FUSED_ROPE_ENABLED
         and unsqueeze_dim in (1, 2)
-        and x.is_cuda and cos.is_cuda and sin.is_cuda
-        and x.dtype == torch.bfloat16 and cos.dtype == torch.bfloat16 and sin.dtype == torch.bfloat16
+        and x.is_cuda
+        and cos.is_cuda
+        and sin.is_cuda
+        and x.dtype == torch.bfloat16
+        and cos.dtype == torch.bfloat16
+        and sin.dtype == torch.bfloat16
         and _is_sm90(x.device)
-        and not cos.requires_grad and not sin.requires_grad
-        and x.ndim == 4 and cos.ndim == 3 and sin.ndim == 3
+        and not cos.requires_grad
+        and not sin.requires_grad
+        and x.ndim == 4
+        and cos.ndim == 3
+        and sin.ndim == 3
         and x.shape[-1] in _VALID_DIMS
-        and x.stride(-1) == 1 and cos.stride(-1) == 1 and sin.stride(-1) == 1
-        and cos.shape[0] in (1, x.shape[0]) and sin.shape[0] in (1, x.shape[0])
+        and x.stride(-1) == 1
+        and cos.stride(-1) == 1
+        and sin.stride(-1) == 1
+        and cos.shape[0] in (1, x.shape[0])
+        and sin.shape[0] in (1, x.shape[0])
     ):
         return False
     seq_dim = 2 if unsqueeze_dim == 1 else 1
@@ -140,7 +180,5 @@ def can_use_gemma4_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor, u
     )
 
 
-def apply_gemma4_rope(
-    x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor, unsqueeze_dim: int = 1
-) -> torch.Tensor:
+def apply_gemma4_rope(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor, unsqueeze_dim: int = 1) -> torch.Tensor:
     return _Gemma4FusedRoPE.apply(x, cos, sin, unsqueeze_dim)
