@@ -57,10 +57,9 @@ def run(ctx):
         hasattr(layer, "gate_up_proj_gmm") for layer in ep_layers
     )
 
-    forward_calls = {"n": 0}
-    ep_layers[0].register_forward_pre_hook(
-        lambda _module, _args: forward_calls.__setitem__("n", forward_calls["n"] + 1)
-    )
+    fwd_counts = [0] * len(ep_layers)
+    for idx, layer in enumerate(ep_layers):
+        layer.register_forward_pre_hook(lambda _m, _a, i=idx: fwd_counts.__setitem__(i, fwd_counts[i] + 1))
 
     gen = torch.Generator().manual_seed(SEED + ctx.rank)
     ids_long = torch.randint(0, model.config.vocab_size, (2, 64), generator=gen).to(ctx.device)
@@ -71,7 +70,7 @@ def run(ctx):
     ids_bmax = torch.randint(0, model.config.vocab_size, (4, 32), generator=gen).to(ctx.device)
     batch_bmax = {"input_ids": ids_bmax, "labels": ids_bmax, "use_cache": False}
 
-    def step_router_grad(batch, coef: float, auto_gc_min: int):
+    def step_router_grad(batch, coef: float, auto_gc_min: int, keep_layers: int = 0):
         flce_hits = []
         real_flce = liger_ce._gptoss_flce_loss
 
@@ -79,34 +78,35 @@ def run(ctx):
             flce_hits.append(1)
             return real_flce(*a, **kw)
 
-        forward_calls["n"] = 0
+        fwd_counts[:] = [0] * len(ep_layers)
         model.zero_grad(set_to_none=True)
         model.router_aux_loss_coef = coef
         with (
             patch.object(gpt_oss_ep, "_GPTOSS_AUTO_GC_MIN_TOKENS", auto_gc_min),
+            patch.object(gpt_oss_ep, "_GPTOSS_AUTO_GC_KEEP_LAYERS", keep_layers),
             patch.object(liger_ce, "_gptoss_flce_loss", spy_flce),
         ):
             out = model(**batch)
             out.loss.backward()
         rgrad = torch.cat([r.module.weight.grad.float().flatten() for r in declared_routers(model)])
-        return rgrad, out, forward_calls["n"], len(flce_hits)
+        return rgrad, out, list(fwd_counts), len(flce_hits)
 
     # 1. Uncheckpointed EP2 + 2-GEMM + Liger FLCE reference.
     plain, out_plain, fwd_plain, flce_plain = step_router_grad(batch_long, COEF, 0)
     plain0, _, _, _ = step_router_grad(batch_long, 0.0, 0)
     plain_aux = plain - plain0
     checks["flce_hit_on_ep2"] = flce_plain == 1 and out_plain.logits is None
-    checks["unchecked_single_forward"] = fwd_plain == 1
+    checks["unchecked_single_forward"] = all(c == 1 for c in fwd_plain)
 
     # 2. batch: max guard on EP2: B=4, S=32 -> B*S=128 > 32, but S=32 <= 32 -> must NOT checkpoint!
     _, _, fwd_bmax, flce_bmax = step_router_grad(batch_bmax, COEF, 32)
-    checks["ep2_batch_max_skips_auto_gc"] = fwd_bmax == 1 and flce_bmax == 1
+    checks["ep2_batch_max_skips_auto_gc"] = all(c == 1 for c in fwd_bmax) and flce_bmax == 1
 
     # 3. Auto-GC on EP2 with gradient_checkpointing=False and S=64 > 32: recompute MUST run & aux grad MUST match!
     ckpt, out_ckpt, fwd_ckpt, flce_ckpt = step_router_grad(batch_long, COEF, 32)
     ckpt0, _, _, _ = step_router_grad(batch_long, 0.0, 32)
     ckpt_aux = ckpt - ckpt0
-    checks["ep2_auto_gc_recompute_ran"] = fwd_ckpt == 2 and flce_ckpt == 1 and out_ckpt.logits is None
+    checks["ep2_auto_gc_recompute_ran"] = all(c == 2 for c in fwd_ckpt) and flce_ckpt == 1 and out_ckpt.logits is None
 
     rel = float((ckpt_aux - plain_aux).norm() / max(plain_aux.norm().item(), 1e-12))
     metrics["aux_share_of_router_grad"] = float(plain_aux.norm() / max(plain.norm().item(), 1e-12))
@@ -119,6 +119,16 @@ def run(ctx):
         f"[rank {ctx.rank}] ep2_opt_auto_gc: aux_share={metrics['aux_share_of_router_grad']:.3f} "
         f"rel={rel:.2e} loss_diff={metrics['loss_diff']:.2e} fwd_bmax={fwd_bmax} fwd_ckpt={fwd_ckpt}"
     )
+    # 4. Mixed-layer selective Auto-GC (keep_layers=3 on 8-layer EP2: 5 ckpt + 3 latest full_attention kept).
+    mx, out_mx, fwd_mx, flce_mx = step_router_grad(batch_long, COEF, 32, keep_layers=3)
+    mx0, _, _, _ = step_router_grad(batch_long, 0.0, 32, keep_layers=3)
+    mx_rel = float(((mx - mx0) - plain_aux).norm() / max(plain_aux.norm().item(), 1e-12))
+    mx_ld = abs(float(out_mx.loss.item()) - float(out_plain.loss.item()))
+    metrics["mixed_auto_gc_aux_rel_err"] = mx_rel
+    metrics["mixed_auto_gc_loss_diff"] = mx_ld
+    checks["ep2_mixed_auto_gc_split_exact"] = fwd_mx == [2, 2, 2, 1, 2, 1, 2, 1] and flce_mx == 1
+    checks["ep2_mixed_auto_gc_aux_zero_err"] = mx_rel == 0.0 and mx_ld == 0.0
+    log(f"[rank {ctx.rank}] ep2_mixed_auto_gc: fwd={fwd_mx} rel={mx_rel:.2e} loss_diff={mx_ld:.2e}")
     return {"checks": checks, "metrics": metrics}
 
 

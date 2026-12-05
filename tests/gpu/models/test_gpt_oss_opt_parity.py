@@ -25,9 +25,10 @@ from halo.kernels.grouped_mm import grouped_mm
 from halo.kernels.moe_expert_bias import (
     add_expert_bias_inplace,
     fused_packed_gptoss_glu_bias,
+    fused_unpermute_with_expert_bias,
     reduce_expert_bias_grad,
 )
-from halo.kernels.moe_permute import MoEExpertBiasGather
+from halo.kernels.moe_permute import MoEExpertBiasGather, MoEWeightedUnpermute, build_inv_map
 from halo.model_loading.liger import cross_entropy as liger_ce
 from halo.model_loading.liger import dispatch as liger_dispatch
 from halo.model_loading.liger.family_specs import LIGER_FAMILY_SPECS
@@ -149,6 +150,17 @@ def test_gpt_oss_auto_gc_parity_hits_and_aux_loss():
         float((g_gc[n].float() - g_ref[n].float()).norm() / max(g_ref[n].float().norm().item(), 1e-6)) for n in g_ref
     )
     assert max_param_rel < 5e-2, f"auto-GC param grad diverged: max_rel={max_param_rel:.3e}"
+    with patch.object(gpt_oss_ep, "_GPTOSS_AUTO_GC_KEEP_LAYERS", 1):
+        loss_mx, r_mx, _, h_mx = run_step(ids_b2, 0.5, 32)
+        _, r_mx0, _, _ = run_step(ids_b2, 0.0, 32)
+        assert h_mx == 1 and abs(loss_mx - loss_ref) < 1e-4
+        assert float(((r_mx - r_mx0) - plain_aux).norm() / max(plain_aux.norm().item(), 1e-12)) < 5e-2
+        model.model.layers[1].mlp.ep_size = 4
+        try:
+            _, _, _, h_ep4 = run_step(ids_b2, 0.5, 32)
+        finally:
+            delattr(model.model.layers[1].mlp, "ep_size")
+        assert h_ep4 == 2, f"ep_size=4 guard failed: {h_ep4}"
     print(
         f"  [AUTO-GC REAL-GPTOSS] hits_on={hits_on}/2 hits_below={hits_below} hits_bmax={hits_batch_max} "
         f"hits_cache={hits_cache} loss_diff={loss_diff:.2e} aux_share={aux_share:.3f} aux_rel={aux_rel:.2e} "
@@ -364,6 +376,69 @@ def test_fused_packed_gptoss_glu_bias_and_down_bias_parity_and_bench():
         flush=True,
     )
 
+    # 4. Fused down_proj_bias + weighted unpermute GPU parity (incl. router grad_w, empty expert, fp32 bias) + bench.
+    n_tok_u = 512
+    stok_u = torch.randint(0, n_tok_u, (n_eff,), generator=gen, device="cuda")
+    w_u_in = (torch.randn(n_eff, generator=gen, device="cuda") * 0.5).bfloat16()
+    inv_u = build_inv_map(stok_u, n_tok_u, int(torch.bincount(stok_u, minlength=n_tok_u).max().item()))
+    dy_u = (torch.randn(n_tok_u, H, generator=gen, device="cuda") * 0.2).bfloat16()
+    for b_dt in (torch.bfloat16, torch.float32):
+        xu_r, bu_r, wu_r = (
+            x0.clone().requires_grad_(True),
+            b_d0.to(b_dt).clone().requires_grad_(True),
+            w_u_in.clone().requires_grad_(True),
+        )
+        yu_r = MoEWeightedUnpermute.apply(add_expert_bias_inplace(xu_r, bu_r, eids, offs), wu_r, stok_u, inv_u)
+        (yu_r * dy_u).sum().backward()
+        xu_f, bu_f, wu_f = (
+            x0.clone().requires_grad_(True),
+            b_d0.to(b_dt).clone().requires_grad_(True),
+            w_u_in.clone().requires_grad_(True),
+        )
+        yu_f = fused_unpermute_with_expert_bias(xu_f, bu_f, wu_f, stok_u, inv_u, eids, offs)
+        (yu_f * dy_u).sum().backward()
+        assert bu_f.grad.dtype == b_dt and bu_f.grad[empty_e].abs().max().item() == 0.0
+        for a, b, nm in (
+            (yu_f, yu_r, "y"),
+            (xu_f.grad, xu_r.grad, "dx"),
+            (wu_f.grad, wu_r.grad, "dw"),
+            (bu_f.grad, bu_r.grad, "db"),
+        ):
+            assert max_abs_rel_err(a, b) < 3e-2, f"fused_unpermute_bias {b_dt} {nm}: {max_abs_rel_err(a, b):.2e}"
+    stok_b = torch.arange(Nb // 4, device="cuda").repeat_interleave(4)
+    inv_b = build_inv_map(stok_b, Nb // 4, 4)
+    wb_u = torch.randn(Nb, device="cuda", dtype=torch.bfloat16)
+    dyu_b = torch.randn(Nb // 4, Hb, device="cuda", dtype=torch.bfloat16)
+    m_ub_ref = triton.testing.do_bench(
+        lambda: MoEWeightedUnpermute.apply(
+            add_expert_bias_inplace(
+                xb.detach().requires_grad_(True) * 1.0, bd_b.detach().requires_grad_(True), eids_b, offs_b
+            ),
+            wb_u.detach().requires_grad_(True),
+            stok_b,
+            inv_b,
+        ).backward(dyu_b),
+        warmup=5,
+        rep=20,
+    )
+    m_ub_fus = triton.testing.do_bench(
+        lambda: fused_unpermute_with_expert_bias(
+            xb.detach().requires_grad_(True) * 1.0,
+            bd_b.detach().requires_grad_(True),
+            wb_u.detach().requires_grad_(True),
+            stok_b,
+            inv_b,
+            eids_b,
+            offs_b,
+        ).backward(dyu_b),
+        warmup=5,
+        rep=20,
+    )
+    print(
+        f"  [FUSED-UNPERM-BIAS] 16k ref={m_ub_ref:.3f}ms -> fused={m_ub_fus:.3f}ms ({m_ub_ref / m_ub_fus:.2f}x)",
+        flush=True,
+    )
+
 
 def test_gpt_oss_flce_parity_hits_and_edge_cases():
     """Real tiny GptOssForCausalLM wired through Halo Liger FLCE: shift-then-filter -100, num_items_in_batch
@@ -540,9 +615,10 @@ def test_ep_gpt_oss_2gemm_real_layer_parity_and_export():
     labels = input_ids.clone()
     labels[:, :16] = -100
 
-    glu_hits, bias_hits = [], []
+    glu_hits, bias_hits, unperm_hits = [], [], []
     real_glu = gpt_oss_ep.fused_packed_gptoss_glu_bias
     real_bias = gpt_oss_ep.add_expert_bias_inplace
+    real_unperm = gpt_oss_ep.fused_unpermute_with_expert_bias
 
     def spy_glu(*a, **kw):
         glu_hits.append(1)
@@ -551,6 +627,10 @@ def test_ep_gpt_oss_2gemm_real_layer_parity_and_export():
     def spy_bias(*a, **kw):
         bias_hits.append(1)
         return real_bias(*a, **kw)
+
+    def spy_unperm(*a, **kw):
+        unperm_hits.append(1)
+        return real_unperm(*a, **kw)
 
     # Warm kernels once before capturing routing / spying hits so warmup launches don't inflate hit counts.
     with torch.no_grad():
@@ -562,6 +642,7 @@ def test_ep_gpt_oss_2gemm_real_layer_parity_and_export():
         capturing_routed_forwards(ep_model, routed),
         patch.object(gpt_oss_ep, "fused_packed_gptoss_glu_bias", spy_glu),
         patch.object(gpt_oss_ep, "add_expert_bias_inplace", spy_bias),
+        patch.object(gpt_oss_ep, "fused_unpermute_with_expert_bias", spy_unperm),
     ):
         out_ep = ep_model(input_ids=input_ids, labels=labels, use_cache=False, output_router_logits=True)
         out_ep.loss.backward()
@@ -576,7 +657,11 @@ def test_ep_gpt_oss_2gemm_real_layer_parity_and_export():
     assert len(pinned.regrets) == 2 and not any(pinned.unconsumed.values()), (pinned.regrets, pinned.unconsumed)
     assert regret <= TOL.router_near_tie_logit_abs, f"EP picks exceeded near-tie regret: {regret:.3e}"
     assert routed.duplicate_pick_tokens() == 0
-    assert len(glu_hits) == 2 and len(bias_hits) == 2, (len(glu_hits), len(bias_hits))
+    assert len(glu_hits) == 2 and len(unperm_hits) == 2 and len(bias_hits) == 0, (
+        len(glu_hits),
+        len(unperm_hits),
+        len(bias_hits),
+    )
     loss_diff = abs(float(out_ep.loss.item()) - float(out_ref.loss.item()))
     assert loss_diff < 5e-2, f"EP 2-GEMM loss diverged from stock GptOssMLP: {loss_diff:.3e}"
     emb_rel = max_abs_rel_err(ep_model.model.embed_tokens.weight.grad, ref_model.model.embed_tokens.weight.grad)
@@ -584,8 +669,13 @@ def test_ep_gpt_oss_2gemm_real_layer_parity_and_export():
     assert emb_rel < 5e-2 and emb_cos > 0.99, (
         f"EP 2-GEMM embed grad diverged under pinned routing: rel={emb_rel:.3e} cos={emb_cos:.6f}"
     )
+    r_cos = min(
+        cos_sim(ep_l.router.weight.grad, rf_l.mlp.router.weight.grad, label="router")
+        for ep_l, rf_l in zip(ep_layers, ref_model.model.layers, strict=True)
+    )
+    assert r_cos > 0.999, f"router grad drifted: {r_cos:.6f}"
     print(
-        f"  [EP-LAYER REAL-GPTOSS] glu_hits={len(glu_hits)}/2 bias_hits={len(bias_hits)}/2 "
+        f"  [EP-LAYER REAL-GPTOSS] glu_hits={len(glu_hits)}/2 unperm_hits={len(unperm_hits)}/2 bias_hits={len(bias_hits)} r_cos={r_cos:.6f} "
         f"export=BIT_EXACT regret={regret:.2e} loss_diff={loss_diff:.2e} emb_rel={emb_rel:.2e} emb_cos={emb_cos:.6f}",
         flush=True,
     )

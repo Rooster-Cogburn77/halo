@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from unittest.mock import patch
+
 import pytest
 import torch
 
+from halo.distributed.expert_parallel.families import gpt_oss as gpt_oss_ep
 from halo.kernels.fused_glu import gptoss_glu_eager
 from halo.kernels.moe_expert_bias import (
     add_expert_bias_inplace,
     fused_packed_gptoss_glu_bias,
+    fused_unpermute_with_expert_bias,
     reduce_expert_bias_grad,
 )
+from halo.kernels.moe_permute import MoEWeightedUnpermute, build_inv_map
 from halo.models.moe.expert_layout import (
     ExpertLayout,
     ExpertLayoutKind,
@@ -146,6 +152,67 @@ def test_interleaved_glu_packed_gmm_hub_roundtrip_and_lora_coverage():
     assert w_name == "w13_weight"
     expected_b = interleave_gate_up(*lora_b.chunk(2, dim=-1)).transpose(1, 2).contiguous()
     assert torch.equal(exported_b, expected_b)
+
+
+def test_fused_unpermute_with_expert_bias_cpu_parity():
+    e, n_tok, top_k, h, empty_e = 4, 16, 2, 12, 2
+    eids, offs = _sorted_routing(e, n_tok * top_k, empty_expert=empty_e, seed=9)
+    n_s = eids.shape[0]
+    stok = torch.arange(n_s) % n_tok
+    inv = build_inv_map(stok, n_tok, int(torch.bincount(stok, minlength=n_tok).max().item()))
+    x0, b0, w0, dy = torch.randn(n_s, h), torch.randn(e, h), torch.randn(n_s), torch.randn(n_tok, h)
+    xr, br, wr = x0.clone().requires_grad_(True), b0.clone().requires_grad_(True), w0.clone().requires_grad_(True)
+    yr = MoEWeightedUnpermute.apply(xr + br.index_select(0, eids), wr, stok, inv)
+    (yr * dy).sum().backward()
+    xf, bf, wf = x0.clone().requires_grad_(True), b0.clone().requires_grad_(True), w0.clone().requires_grad_(True)
+    yf = fused_unpermute_with_expert_bias(xf, bf, wf, stok, inv, eids, offs)
+    (yf * dy).sum().backward()
+    for a, b in ((yf, yr), (xf.grad, xr.grad), (wf.grad, wr.grad), (bf.grad, br.grad)):
+        assert torch.allclose(a, b, atol=1e-5, rtol=1e-5)
+    assert bf.grad[empty_e].abs().max().item() == 0.0
+
+
+def test_gpt_oss_auto_gc_vram_and_token_guards():
+    g = gpt_oss_ep
+    with patch.object(g, "_GPTOSS_AUTO_GC_MIN_TOKENS", None):
+        assert g._resolved_auto_gc_min_tokens(268.0, 8) == 32768
+        assert g._resolved_auto_gc_min_tokens(268.0, 2) == 32768
+        assert g._resolved_auto_gc_min_tokens(180.0, 8) == 32768
+        assert g._resolved_auto_gc_min_tokens(180.0, 4) == 32768
+        assert g._resolved_auto_gc_min_tokens(180.0, 2) == 16384
+        assert g._resolved_auto_gc_min_tokens(180.0, None) == 16384
+        assert g._resolved_auto_gc_min_tokens(140.4, 2) == 16384
+        assert g._resolved_auto_gc_min_tokens(79.2, 8) == 16384
+    with patch.object(g, "_GPTOSS_AUTO_GC_MIN_TOKENS", 0):
+        assert g._resolved_auto_gc_min_tokens(140.4, 2) == 0
+    with patch.object(g, "_GPTOSS_AUTO_GC_MIN_TOKENS", 4096):
+        assert g._resolved_auto_gc_min_tokens(268.0, 8) == 4096
+
+    cfg24 = SimpleNamespace(num_hidden_layers=24, layer_types=["sliding_attention", "full_attention"] * 12)
+    with patch.object(g, "_GPTOSS_AUTO_GC_KEEP_LAYERS", None):
+        assert g._resolved_auto_gc_keep_layers(140.4, 2, 32768) == 8
+        assert g._resolved_auto_gc_keep_layers(140.4, 1, 32768) == 8
+        assert g._resolved_auto_gc_keep_layers(140.4, 2, 65536) == 0
+        assert g._resolved_auto_gc_keep_layers(79.2, 2, 32768) == 0
+        assert g._resolved_auto_gc_keep_layers(140.4, 4, 32768) == 0
+        assert g._resolved_auto_gc_keep_layers(268.0, 8, 32768) == 0
+        skipped = {
+            i
+            for i in range(24)
+            if g._should_skip_auto_gc_layer(
+                SimpleNamespace(self_attn=SimpleNamespace(layer_idx=i, config=cfg24)), 140.4, 2, 32768
+            )
+        }
+        assert skipped == {23, 21, 19, 17, 15, 13, 11, 9}
+        assert not g._should_skip_auto_gc_layer(
+            SimpleNamespace(self_attn=SimpleNamespace(layer_idx=23, config=cfg24)), 140.4, 2, 65536
+        )
+        assert not g._should_skip_auto_gc_layer(
+            SimpleNamespace(self_attn=SimpleNamespace(layer_idx=23, config=cfg24)), 79.2, 2, 32768
+        )
+    with patch.object(g, "_GPTOSS_AUTO_GC_KEEP_LAYERS", 6):
+        assert g._resolved_auto_gc_keep_layers(79.2, 2, 65536) == 6
+        assert g._resolved_auto_gc_keep_layers(140.4, 4, 32768) == 0
 
 
 if __name__ == "__main__":

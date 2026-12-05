@@ -11,12 +11,14 @@ import transformers.models.gpt_oss.modeling_gpt_oss as gpt_oss_modeling
 from torch.utils.checkpoint import checkpoint as torch_checkpoint
 
 from halo.distributed.expert_parallel.moe_layer.layer import EPMoELayerBase
-from halo.env import env_non_negative_int
+from halo.env import env_int
 from halo.kernels.fused_glu import GluCombine, fused_glu_enabled
 from halo.kernels.moe_expert_bias import (
     add_expert_bias_inplace,
     fused_packed_gptoss_glu_bias,
+    fused_unpermute_with_expert_bias,
     gptoss_fused_moe_enabled,
+    warm_fused_unpermute_bias,
 )
 from halo.kernels.moe_permute import MoEExpertBiasGather
 from halo.models.gradient_checkpointing import active_recompute_scope, patch_layer_forward, scoped_checkpoint_func
@@ -24,15 +26,82 @@ from halo.models.moe.balancing import BALANCING_BIASES_ATTR
 from halo.models.moe.expert_layout import split_interleaved_gate_up
 from halo.models.moe.family_specs import GPT_OSS
 
+
+def _opt_non_negative_env(name: str) -> int | None:
+    value = env_int(name, None)
+    return value if value is not None and value >= 0 else None
+
+
 # Gate on per-sequence length S (hidden_states.shape[1]), NOT B*S, so batch: max at <=16k stays GC-free.
-_GPTOSS_AUTO_GC_MIN_TOKENS = env_non_negative_int("HALO_GPTOSS_AUTO_GC_MIN_TOKENS", 16384)
+# None = VRAM-aware auto default; non-negative int = explicit override (0 disables).
+_GPTOSS_AUTO_GC_DEFAULT_KEEP_LAYERS = 8
+_GPTOSS_AUTO_GC_MIN_TOKENS: int | None = _opt_non_negative_env("HALO_GPTOSS_AUTO_GC_MIN_TOKENS")
+_GPTOSS_AUTO_GC_KEEP_LAYERS: int | None = _opt_non_negative_env("HALO_GPTOSS_AUTO_GC_KEEP_LAYERS")
 # Reentrant matches Halo's non-PP EP MoE + aux_loss router-gradient routing contract.
 _SCOPED_AUTO_CKPT = scoped_checkpoint_func(functools.partial(torch_checkpoint, use_reentrant=True))
 _AUTO_GC_ATTR = "_halo_gptoss_auto_gc"
+_device_vram_gib: dict[int, float] = {}
+
+
+def _gpu_vram_gib(device: torch.device) -> float:
+    if device.type != "cuda":
+        return 0.0
+    idx = device.index if device.index is not None else torch.cuda.current_device()
+    vram = _device_vram_gib.get(idx)
+    if vram is None:
+        vram = torch.cuda.get_device_properties(idx).total_memory / (1024**3)
+        _device_vram_gib[idx] = vram
+    return vram
+
+
+def _resolved_auto_gc_min_tokens(vram_gib: float, ep_size: int | None) -> int:
+    if _GPTOSS_AUTO_GC_MIN_TOKENS is not None:
+        return _GPTOSS_AUTO_GC_MIN_TOKENS
+    if vram_gib > 220.0:
+        return 32768
+    if vram_gib > 160.0 and ep_size is not None and ep_size >= 4:
+        return 32768
+    return 16384
+
+
+def _resolved_auto_gc_keep_layers(vram_gib: float, ep_size: int | None, total_tokens: int) -> int:
+    if ep_size is not None and ep_size > 2:
+        return 0
+    if _GPTOSS_AUTO_GC_KEEP_LAYERS is not None:
+        return _GPTOSS_AUTO_GC_KEEP_LAYERS
+    if vram_gib < 120.0 or total_tokens > 32768:
+        return 0
+    return _GPTOSS_AUTO_GC_DEFAULT_KEEP_LAYERS
+
+
+def _auto_gc_skip_layer_indices(config, keep_layers: int) -> frozenset[int]:
+    n_layers = getattr(config, "num_hidden_layers", None)
+    if keep_layers <= 0 or not isinstance(n_layers, int) or n_layers <= keep_layers:
+        return frozenset()
+    layer_types = getattr(config, "layer_types", None)
+    if isinstance(layer_types, (list, tuple)) and len(layer_types) == n_layers:
+        full = [i for i in range(n_layers - 1, -1, -1) if layer_types[i] == "full_attention"]
+        other = [i for i in range(n_layers - 1, -1, -1) if layer_types[i] != "full_attention"]
+        return frozenset((full + other)[:keep_layers])
+    return frozenset(range(n_layers - keep_layers, n_layers))
+
+
+def _should_skip_auto_gc_layer(layer: nn.Module, vram_gib: float, ep_size: int | None, total_tokens: int) -> bool:
+    keep = _resolved_auto_gc_keep_layers(vram_gib, ep_size, total_tokens)
+    if keep <= 0:
+        return False
+    attn = getattr(layer, "self_attn", None)
+    layer_idx = getattr(layer, "layer_idx", None)
+    if layer_idx is None:
+        layer_idx = getattr(attn, "layer_idx", None)
+    cfg = getattr(layer, "config", None) or getattr(attn, "config", None)
+    if not isinstance(layer_idx, int) or cfg is None:
+        return False
+    return layer_idx in _auto_gc_skip_layer_indices(cfg, keep)
 
 
 def patch_gpt_oss_auto_gc() -> None:
-    """Wrap ``GptOssDecoderLayer.forward`` with RecomputeScope auto-GC when ``S > HALO_GPTOSS_AUTO_GC_MIN_TOKENS``."""
+    """Wrap ``GptOssDecoderLayer.forward`` with VRAM-aware RecomputeScope auto-GC when ``S > min_tokens``."""
     layer_cls = gpt_oss_modeling.GptOssDecoderLayer
     if getattr(layer_cls.forward, _AUTO_GC_ATTR, False):
         return
@@ -41,9 +110,7 @@ def patch_gpt_oss_auto_gc() -> None:
     @functools.wraps(original_forward)
     def forward(self, hidden_states: torch.Tensor, *args, **kwargs):
         if (
-            _GPTOSS_AUTO_GC_MIN_TOKENS > 0
-            and hidden_states.ndim >= 2
-            and hidden_states.shape[1] > _GPTOSS_AUTO_GC_MIN_TOKENS
+            hidden_states.ndim >= 2
             and self.training
             and torch.is_grad_enabled()
             and not getattr(self, "gradient_checkpointing", False)
@@ -53,16 +120,25 @@ def patch_gpt_oss_auto_gc() -> None:
             and kwargs.get("cache_params") is None
             and not any(hasattr(v, "get_seq_length") for v in args)
         ):
+            ep_size = getattr(getattr(self, "mlp", None), "ep_size", None)
+            vram_gib = _gpu_vram_gib(hidden_states.device)
+            min_tokens = _resolved_auto_gc_min_tokens(vram_gib, ep_size)
+            total_tokens = int(hidden_states.shape[0] * hidden_states.shape[1])
+            if (
+                min_tokens > 0
+                and hidden_states.shape[1] > min_tokens
+                and not _should_skip_auto_gc_layer(self, vram_gib, ep_size, total_tokens)
+            ):
 
-            def _run_ckpt(h: torch.Tensor):
-                return original_forward(self, h, *args, **kwargs)
+                def _run_ckpt(h: torch.Tensor):
+                    return original_forward(self, h, *args, **kwargs)
 
-            ckpt_in = (
-                hidden_states
-                if hidden_states.requires_grad or not any(p.requires_grad for p in self.parameters())
-                else hidden_states.detach().requires_grad_()
-            )
-            return _SCOPED_AUTO_CKPT(_run_ckpt, ckpt_in)
+                ckpt_in = (
+                    hidden_states
+                    if hidden_states.requires_grad or not any(p.requires_grad for p in self.parameters())
+                    else hidden_states.detach().requires_grad_()
+                )
+                return _SCOPED_AUTO_CKPT(_run_ckpt, ckpt_in)
         return original_forward(self, hidden_states, *args, **kwargs)
 
     setattr(forward, _AUTO_GC_ATTR, True)
@@ -198,12 +274,49 @@ class EPGptOssMoELayer(EPMoELayerBase):
     def _deinterleaved_gate_up_attrs(self) -> tuple[str, str]:
         return ("gate_proj_gmm", "up_proj_gmm") if hasattr(self, "gate_proj_gmm") else ("gate_proj", "up_proj")
 
+    def _warm_expert_kernels(self, device: torch.device, dtype: torch.dtype, hidden: int, top_k: int) -> None:
+        was_warmed = self._expert_kernels_warmed
+        super()._warm_expert_kernels(device, dtype, hidden, top_k)
+        if was_warmed or not self._use_grouped_mm:
+            return
+        down_bias = getattr(self, "down_proj_bias", None)
+        if hasattr(self, "gate_up_proj_gmm") and down_bias is not None:
+            with (
+                torch.inference_mode(False),
+                torch.enable_grad(),
+                torch.autograd.graph.saved_tensors_hooks(lambda t: t, lambda t: t),
+            ):
+                warm_fused_unpermute_bias(hidden, top_k, self.experts_per_rank, device, dtype, down_bias.dtype)
+
+    def _compute_experts_grouped(self, tokens, experts, weights, output_dtype, *, recv_counts):
+        down_bias = getattr(self, "down_proj_bias", None)
+        if not (hasattr(self, "gate_up_proj_gmm") and down_bias is not None):
+            return super()._compute_experts_grouped(tokens, experts, weights, output_dtype, recv_counts=recv_counts)
+        sorted_tokens, offs, sorted_token_idx, sorted_weights, sorted_expert_ids, inv_map = (
+            self._sort_tokens_for_grouped_mm(tokens, experts, weights, recv_counts=recv_counts)
+        )
+        with torch.amp.autocast("cuda", dtype=output_dtype):
+            expert_out = self._grouped_expert_ffn(
+                sorted_tokens, offs, sorted_expert_ids, output_dtype, apply_down_bias=False
+            )
+        return fused_unpermute_with_expert_bias(
+            expert_out.to(output_dtype).contiguous(),
+            down_bias,
+            sorted_weights.to(output_dtype),
+            sorted_token_idx,
+            inv_map,
+            sorted_expert_ids,
+            offs,
+        )
+
     def _grouped_expert_ffn(
         self,
         sorted_tokens: torch.Tensor,
         offs: torch.Tensor,
         sorted_expert_ids: torch.Tensor,
         output_dtype: torch.dtype,
+        *,
+        apply_down_bias: bool = True,
     ) -> torch.Tensor:
         """Two grouped GEMMs (packed ``[gate | up]``, ``down``) + zero-alloc fused bias, or legacy 3-GEMM split."""
         if hasattr(self, "gate_up_proj_gmm"):
@@ -218,6 +331,8 @@ class EPGptOssMoELayer(EPMoELayerBase):
                 self._gptoss_glu.limit,
             )
             down = self._expert_proj(gated.to(output_dtype), "down_proj", offs, output_dtype)
+            if not apply_down_bias:
+                return down
             down_bias = getattr(self, "down_proj_bias", None)
             return add_expert_bias_inplace(down, down_bias, sorted_expert_ids, offs)
 

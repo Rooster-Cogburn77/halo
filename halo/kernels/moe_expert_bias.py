@@ -10,6 +10,7 @@ import triton.language as tl
 
 from halo.env import env_flag
 from halo.kernels.fused_glu import GluCombine, fused_glu_enabled, gptoss_glu_eager
+from halo.kernels.moe_permute import _BLOCK_H, MoEWeightedUnpermute, build_inv_map, padded_gather_reduce
 
 # ``HALO_GPTOSS_FUSED_MOE=0`` restores the legacy 3-GEMM split + MoEExpertBiasGather path on EPGptOssMoELayer.
 _GPTOSS_FUSED_MOE_ENABLED = env_flag("HALO_GPTOSS_FUSED_MOE", True)
@@ -372,3 +373,185 @@ def add_expert_bias_inplace(
     if (x.is_leaf and x.requires_grad) or (x._base is not None and x.requires_grad) or not x.is_contiguous():
         x = x.clone().contiguous()
     return _InplaceExpertBiasAdd.apply(x, bias, eids, offs)
+
+
+@triton.jit(do_not_specialize=["n_src"])
+def _gather_reduce_bias_kernel(
+    src_ptr,
+    bias_ptr,
+    eids_ptr,
+    weight_ptr,
+    inv_map_ptr,
+    out_ptr,
+    n_src,
+    hidden,
+    bias_stride,
+    TOP_K: tl.constexpr,
+    BLOCK_H: tl.constexpr,
+):
+    row = tl.program_id(0).to(tl.int64)
+    cols = tl.program_id(1) * BLOCK_H + tl.arange(0, BLOCK_H)
+    col_mask = cols < hidden
+    acc = tl.zeros((BLOCK_H,), dtype=tl.float32)
+    for k in tl.static_range(TOP_K):
+        src_row = tl.load(inv_map_ptr + row * TOP_K + k).to(tl.int64)
+        valid = src_row < n_src
+        mask = col_mask & valid
+        vals = tl.load(src_ptr + src_row * hidden + cols, mask=mask, other=0.0).to(tl.float32)
+        e = tl.load(eids_ptr + src_row, mask=valid, other=0).to(tl.int64)
+        b = tl.load(bias_ptr + e * bias_stride + cols, mask=mask, other=0.0).to(tl.float32)
+        w = tl.load(weight_ptr + src_row, mask=valid, other=0.0).to(tl.float32)
+        acc += (vals + b) * w
+    tl.store(out_ptr + row * hidden + cols, acc, mask=col_mask)
+
+
+@triton.jit(do_not_specialize=["grad_out_stride", "weight_grad"])
+def _weighted_unpermute_bias_bwd_kernel(
+    grad_out_ptr,
+    expert_out_ptr,
+    bias_ptr,
+    eids_ptr,
+    weight_ptr,
+    token_idx_ptr,
+    grad_expert_ptr,
+    grad_weight_ptr,
+    hidden,
+    grad_out_stride,
+    bias_stride,
+    weight_grad,
+    BLOCK_H: tl.constexpr,
+):
+    row = tl.program_id(0).to(tl.int64)
+    token = tl.load(token_idx_ptr + row).to(tl.int64)
+    weight = tl.load(weight_ptr + row).to(tl.float32)
+    e = tl.load(eids_ptr + row).to(tl.int64)
+    dot = tl.zeros((BLOCK_H,), dtype=tl.float32)
+    for start in range(0, hidden, BLOCK_H):
+        cols = start + tl.arange(0, BLOCK_H)
+        mask = cols < hidden
+        grad = tl.load(grad_out_ptr + token * grad_out_stride + cols, mask=mask, other=0.0).to(tl.float32)
+        tl.store(grad_expert_ptr + row * hidden + cols, grad * weight, mask=mask)
+        if weight_grad:
+            y = tl.load(expert_out_ptr + row * hidden + cols, mask=mask, other=0.0).to(tl.float32)
+            b = tl.load(bias_ptr + e * bias_stride + cols, mask=mask, other=0.0).to(tl.float32)
+            dot += grad * (y + b)
+    if weight_grad:
+        tl.store(grad_weight_ptr + row, tl.sum(dot, axis=0))
+
+
+class _MoEWeightedUnpermuteWithBias(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, expert_out, bias, weights, sorted_token_idx, inv_map, eids, offs):
+        expert_out, bias_c, weights_c = expert_out.contiguous(), bias.contiguous(), weights.contiguous()
+        sorted_tok_c, inv_map_c, eids_c = sorted_token_idx.contiguous(), inv_map.contiguous(), eids.contiguous()
+        offs_i32 = offs.to(device=expert_out.device, dtype=torch.int32).contiguous()
+        ctx.weight_grad = ctx.needs_input_grad[2]
+        ctx.num_experts = bias_c.shape[0]
+        ctx.bias_dtype = bias_c.dtype
+        ctx.save_for_backward(
+            expert_out if ctx.weight_grad else None, bias_c, weights_c, sorted_tok_c, eids_c, offs_i32
+        )
+        if not expert_out.is_cuda:
+            biased = expert_out + bias_c.index_select(0, eids_c).to(expert_out.dtype)
+            return padded_gather_reduce(biased, inv_map_c, weights_c)
+        n_out, top_k = inv_map_c.shape
+        hidden = expert_out.shape[-1]
+        out = torch.empty((n_out, hidden), device=expert_out.device, dtype=expert_out.dtype)
+        if n_out > 0:
+            _gather_reduce_bias_kernel[(n_out, triton.cdiv(hidden, _BLOCK_H))](
+                expert_out,
+                bias_c,
+                eids_c,
+                weights_c,
+                inv_map_c,
+                out,
+                expert_out.shape[0],
+                hidden,
+                bias_c.stride(0),
+                TOP_K=top_k,
+                BLOCK_H=_BLOCK_H,
+            )
+        return out
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        expert_out, bias_c, weights_c, sorted_tok_c, eids_c, offs_i32 = ctx.saved_tensors
+        need_x, need_b, need_w = ctx.needs_input_grad[0], ctx.needs_input_grad[1], ctx.needs_input_grad[2]
+        if not (need_x or need_b or need_w):
+            return None, None, None, None, None, None, None
+        if not grad_out.is_cuda:
+            gathered = grad_out.index_select(0, sorted_tok_c)
+            grad_expert = gathered * weights_c.unsqueeze(-1).to(gathered.dtype)
+            grad_bias = (
+                reduce_expert_bias_grad(grad_expert, offs_i32, ctx.num_experts, out_dtype=ctx.bias_dtype)
+                if need_b
+                else None
+            )
+            if not need_w:
+                return grad_expert if need_x else None, grad_bias, None, None, None, None, None
+            acc = torch.promote_types(expert_out.dtype, torch.float32)
+            grad_w = (gathered.to(acc) * (expert_out.to(acc) + bias_c.index_select(0, eids_c).to(acc))).sum(-1)
+            return grad_expert if need_x else None, grad_bias, grad_w.to(weights_c.dtype), None, None, None, None
+        n_sorted, hidden = sorted_tok_c.shape[0], grad_out.shape[-1]
+        if grad_out.stride(-1) != 1:
+            grad_out = grad_out.contiguous()
+        grad_expert = torch.empty((n_sorted, hidden), device=grad_out.device, dtype=grad_out.dtype)
+        grad_weights = torch.empty(n_sorted if need_w else 0, device=grad_out.device, dtype=torch.float32)
+        if n_sorted > 0:
+            _weighted_unpermute_bias_bwd_kernel[(n_sorted,)](
+                grad_out,
+                expert_out if need_w else grad_expert,
+                bias_c,
+                eids_c,
+                weights_c,
+                sorted_tok_c,
+                grad_expert,
+                grad_weights,
+                hidden,
+                grad_out.stride(0),
+                bias_c.stride(0),
+                int(need_w),
+                BLOCK_H=_BLOCK_H,
+            )
+        grad_bias = (
+            reduce_expert_bias_grad(grad_expert, offs_i32, ctx.num_experts, out_dtype=ctx.bias_dtype)
+            if need_b
+            else None
+        )
+        return (
+            grad_expert if need_x else None,
+            grad_bias,
+            grad_weights.to(weights_c.dtype) if need_w else None,
+            None,
+            None,
+            None,
+            None,
+        )
+
+
+def fused_unpermute_with_expert_bias(expert_out, bias, weights, sorted_token_idx, inv_map, eids, offs):
+    """Fused ``sum_k w[j] * (expert_out[j] + bias[eids[j]])`` unpermute with exact bias-inclusive router ``grad_w``."""
+    if bias is None:
+        return MoEWeightedUnpermute.apply(expert_out, weights, sorted_token_idx, inv_map)
+    return _MoEWeightedUnpermuteWithBias.apply(expert_out, bias, weights, sorted_token_idx, inv_map, eids, offs)
+
+
+def warm_fused_unpermute_bias(
+    hidden: int,
+    top_k: int,
+    num_experts: int,
+    device: torch.device,
+    dtype: torch.dtype,
+    bias_dtype: torch.dtype,
+    num_tokens: int = 16,
+) -> None:
+    """Warm fused bias-unpermute fwd+bwd kernels with zeros (zero RNG draw) before the first DeepEP dispatch."""
+    sorted_tok = torch.arange(num_tokens, device=device).repeat_interleave(top_k)
+    inv_map = build_inv_map(sorted_tok, num_tokens, top_k)
+    n_sorted = sorted_tok.numel()
+    eids = (torch.arange(n_sorted, device=device) % num_experts).sort().values
+    offs = torch.bincount(eids, minlength=num_experts).cumsum(0, dtype=torch.int32)
+    x = torch.zeros((n_sorted, hidden), device=device, dtype=dtype, requires_grad=True)
+    b = torch.zeros((num_experts, hidden), device=device, dtype=bias_dtype, requires_grad=True)
+    w = torch.zeros((n_sorted,), device=device, dtype=dtype, requires_grad=True)
+    torch.autograd.grad(fused_unpermute_with_expert_bias(x, b, w, sorted_tok, inv_map, eids, offs).sum(), (x, b, w))
