@@ -235,7 +235,7 @@ def test_grouped_gemm_outside_etp_reads_the_gmm_pair():
     block = _block()
     for rank in range(LAYOUTS["ep2"][0]):
         layer = _rank_layer(block, "ep2", rank, grouped_at_build=True)
-        assert layer.expert_tp_size == 1 and hasattr(layer, "gate_proj_gmm")
+        assert layer.expert_tp_size == 1 and (hasattr(layer, "gate_up_proj_gmm") or hasattr(layer, "gate_proj_gmm"))
         tokens, experts, weights = _dispatched_view(layer, padded=False, seed=20 + rank)
         cotangent = torch.randn(tokens.shape, generator=torch.Generator().manual_seed(20 + rank))
         reference_block = copy.deepcopy(block)
@@ -253,8 +253,11 @@ def test_grouped_gemm_outside_etp_reads_the_gmm_pair():
         _assert_close(weight_grad, reference_weights.grad, f"{label} routing-weight grad")
         upstream = reference_block.experts.gate_up_proj.grad[layer.expert_start : layer.expert_end]
         gate, up = split_interleaved_gate_up(upstream)
-        _assert_close(grads["gate_proj_gmm"], gate, f"{label} gate_proj_gmm grad")
-        _assert_close(grads["up_proj_gmm"], up, f"{label} up_proj_gmm grad")
+        if hasattr(layer, "gate_up_proj_gmm"):
+            _assert_close(grads["gate_up_proj_gmm"], torch.cat([gate, up], dim=-1), f"{label} gate_up_proj_gmm grad")
+        else:
+            _assert_close(grads["gate_proj_gmm"], gate, f"{label} gate_proj_gmm grad")
+            _assert_close(grads["up_proj_gmm"], up, f"{label} up_proj_gmm grad")
 
 
 if __name__ == "__main__":

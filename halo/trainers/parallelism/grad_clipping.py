@@ -13,6 +13,7 @@ from torch.distributed.tensor import DTensor
 
 from halo.distributed.mesh import MeshDim, dp_group, mesh_dim_names, tp_group
 from halo.hardware import current_device
+from halo.kernels.grad_norm import fused_l2_norm_sq
 from halo.trainers.parallelism.ep_layers import require_ep_config
 
 
@@ -50,8 +51,7 @@ def local_grad_norm_sq(shards: list[torch.Tensor], *, device) -> torch.Tensor:
     empty list returns a zero, since every caller reduces the result across ranks."""
     if not shards:
         return torch.zeros((), device=device, dtype=torch.float32)
-    norms = torch._foreach_norm(shards, dtype=torch.float32)
-    return torch.linalg.vector_norm(torch.stack(norms)).pow(2).to(device)
+    return fused_l2_norm_sq(shards, device=device)
 
 
 def clip_coefficient(max_norm: float | torch.Tensor, total_norm: torch.Tensor) -> torch.Tensor:
@@ -162,9 +162,21 @@ class GradientClippingMixin:
         """COLLECTIVE. Each bucket reduces over the group that tiles its shards once. Every reduce is gated on config,
         never on which grads exist; under PP each is stage-scoped and the chain sum adds the disjoint stages."""
         device = current_device()
+        bucketed = self._bucket_grad_shards(params)
+        cached = getattr(self, "_cached_expert_norm_sq", None)
+        if cached is not None:
+            self._cached_expert_norm_sq = None
+        state = getattr(self, "state", None)
+        reuse = (
+            cached is not None
+            and state is not None
+            and cached[0][0] is state
+            and cached[0][1] == state.global_step
+            and cached[1] == tuple(id(s) for s in bucketed["expert"])
+        )
         norm_sq = {
-            name: local_grad_norm_sq(shards, device=device)
-            for name, shards in self._bucket_grad_shards(params).items()
+            name: (cached[2].to(device) if name == "expert" and reuse else local_grad_norm_sq(shards, device=device))
+            for name, shards in bucketed.items()
         }
         total_norm_sq = norm_sq["other"]
         if self._device_mesh is not None:

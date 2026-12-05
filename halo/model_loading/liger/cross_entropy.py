@@ -231,6 +231,253 @@ def build_lce_forward(router_aux_loss_in_head: bool = False, fp32_logits: bool =
     return lce_forward
 
 
+# ~1.56 GiB transient logits -> chunk_rows=4096 at V=201088 bf16 (1 chunk @ 1k/4k, 2 @ 8k, 3 @ 16k, 6 @ 32k).
+_GPTOSS_FLCE_TARGET_BYTES = 1600 << 20
+
+
+def _gptoss_flce_chunk_rows(n_tokens: int, vocab_size: int, elem_bytes: int) -> int:
+    """Power-of-two token chunk keeping transient logits within ``_GPTOSS_FLCE_TARGET_BYTES``."""
+    if n_tokens <= 0 or vocab_size <= 0:
+        return 1
+    max_rows = max(1, _GPTOSS_FLCE_TARGET_BYTES // max(vocab_size * elem_bytes, 1))
+    return min(n_tokens, 1 << (max_rows.bit_length() - 1))
+
+
+class _ChunkedGptOssFusedCE(torch.autograd.Function):
+    """Chunked lm_head + LigerCrossEntropyLoss over pre-filtered valid tokens: single bf16 GEMM at 1k/4k,
+    in-place bf16 addmm_ across 2-6 chunks at 8k-32k, zero fp32 dW copy, and single backward grad scaling."""
+
+    @staticmethod
+    def forward(
+        ctx,
+        hidden: torch.Tensor,
+        weight: torch.Tensor,
+        targets: torch.Tensor,
+        ignore_index: int,
+        inv_norm: torch.Tensor,
+        chunk_rows: int,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        n_tokens = hidden.shape[0]
+        total_loss = torch.zeros((), device=hidden.device, dtype=torch.float32)
+        correct = torch.zeros((), device=hidden.device, dtype=torch.long)
+        need_h, need_w = ctx.needs_input_grad[0], ctx.needs_input_grad[1]
+        w_mat = weight.detach() if weight.dtype == hidden.dtype else weight.detach().to(hidden.dtype)
+        grad_h = torch.empty_like(hidden) if need_h else None
+        grad_w = torch.empty_like(w_mat) if need_w else None
+        ce_fn = LigerCrossEntropyLoss(ignore_index=ignore_index, reduction="none")
+
+        for start in range(0, n_tokens, chunk_rows):
+            end = min(start + chunk_rows, n_tokens)
+            h_c, t_c = hidden[start:end].detach(), targets[start:end]
+            with torch.enable_grad():
+                logits = F.linear(h_c, w_mat)
+                with torch.no_grad():
+                    # Pre-filtered valid tokens: no mask indexing / aten::nonzero host sync.
+                    correct.add_((logits.detach().argmax(dim=-1) == t_c).sum())
+                logits.requires_grad_(need_h or need_w)
+                chunk_loss = ce_fn(logits, t_c).float().sum()
+                if need_h or need_w:
+                    g_logits = torch.autograd.grad(chunk_loss, logits)[0]
+                    if g_logits.dtype != hidden.dtype:
+                        g_logits = g_logits.to(hidden.dtype)
+                    del logits
+                    if need_h:
+                        torch.mm(g_logits, w_mat, out=grad_h[start:end])
+                    if need_w:
+                        if start == 0:
+                            torch.mm(g_logits.T, h_c, out=grad_w)
+                        else:
+                            grad_w.addmm_(g_logits.T, h_c)
+                    del g_logits
+                else:
+                    del logits
+            total_loss.add_(chunk_loss.detach().float())
+            del chunk_loss
+
+        loss_out = total_loss * inv_norm
+        token_acc = correct.float() / float(n_tokens)
+        grad_w_out = grad_w if (grad_w is None or grad_w.dtype == weight.dtype) else grad_w.to(weight.dtype)
+        ctx.save_for_backward(grad_h, grad_w_out, inv_norm)
+        return loss_out, token_acc
+
+    @staticmethod
+    def backward(ctx, grad_loss: torch.Tensor, _grad_acc):
+        grad_h, grad_w, inv_norm = ctx.saved_tensors
+        scale = grad_loss.float() * inv_norm
+        if grad_h is not None:
+            grad_h.mul_(scale.to(grad_h.dtype))
+        if grad_w is not None:
+            grad_w.mul_(scale.to(grad_w.dtype))
+        return grad_h, grad_w, None, None, None, None
+
+
+def _gptoss_flce_loss(
+    hidden_states: torch.Tensor,
+    lm_head_weight: torch.Tensor,
+    labels: torch.Tensor | None,
+    shift_labels: torch.Tensor | None,
+    num_items_in_batch: torch.Tensor | int | None,
+    ignore_index: int,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Shift-then-filter valid-token chunked Liger CE matching ``ForCausalLMLoss`` denominator and graph connectivity."""
+    hidden_size = hidden_states.shape[-1]
+    if shift_labels is None:
+        flat_hidden = hidden_states[..., :-1, :].reshape(-1, hidden_size)
+        flat_labels = labels[..., 1:].reshape(-1)
+    else:
+        flat_hidden = hidden_states.reshape(-1, hidden_size)
+        flat_labels = shift_labels.reshape(-1)
+
+    valid_idx = (flat_labels != ignore_index).nonzero(as_tuple=False).squeeze(-1)
+    valid_count = int(valid_idx.shape[0])
+    if valid_count == 0:
+        zero_loss = (hidden_states.sum() * 0.0).float() + (lm_head_weight.sum() * 0.0).float()
+        zero_acc = torch.zeros((), device=hidden_states.device, dtype=torch.float32)
+        return zero_loss, zero_acc
+
+    valid_labels = flat_labels.index_select(0, valid_idx).contiguous()
+    valid_hidden = flat_hidden.index_select(0, valid_idx).contiguous()
+    if torch.is_autocast_enabled("cuda"):
+        cast_dtype = torch.get_autocast_dtype("cuda")
+        if valid_hidden.dtype != cast_dtype:
+            valid_hidden = valid_hidden.to(cast_dtype)
+    elif valid_hidden.dtype != lm_head_weight.dtype:
+        valid_hidden = valid_hidden.to(lm_head_weight.dtype)
+
+    if num_items_in_batch is not None:
+        denom = (
+            num_items_in_batch.to(device=valid_hidden.device, dtype=torch.float32)
+            if torch.is_tensor(num_items_in_batch)
+            else torch.tensor(float(num_items_in_batch), device=valid_hidden.device, dtype=torch.float32)
+        )
+        inv_norm = torch.where(denom > 0, 1.0 / denom.clamp_min(1.0), torch.zeros_like(denom))
+    else:
+        inv_norm = torch.tensor(1.0 / float(valid_count), device=valid_hidden.device, dtype=torch.float32)
+
+    chunk_rows = _gptoss_flce_chunk_rows(valid_count, lm_head_weight.shape[0], valid_hidden.element_size())
+    return _ChunkedGptOssFusedCE.apply(valid_hidden, lm_head_weight, valid_labels, ignore_index, inv_norm, chunk_rows)
+
+
+def build_aux_loss_lce_forward(load_balancing_loss_fn: Callable) -> Callable:
+    """Fused-loss forward for MoE heads that add ``router_aux_loss_coef * load_balancing_loss_func(...)`` (GptOss).
+    Declares ``output_router_logits`` (keeping ``honors_router_logits_flag`` True) and ``skip_logits``, translates
+    legacy ``past_key_values``/``cache_params`` via ``@takes_legacy_cache_names``, and pre-filters ignored ``-100``
+    targets after shifting on CUDA training forwards."""
+
+    @takes_legacy_cache_names
+    def aux_loss_lce_forward(
+        self,
+        input_ids: torch.LongTensor | None = None,
+        attention_mask: torch.Tensor | None = None,
+        position_ids: torch.LongTensor | None = None,
+        cache=None,
+        inputs_embeds: torch.Tensor | None = None,
+        labels: torch.LongTensor | None = None,
+        use_cache: bool | None = None,
+        output_router_logits: bool | None = None,
+        logits_to_keep: int | torch.Tensor = 0,
+        skip_logits: bool | None = None,
+        **kwargs,
+    ) -> LigerMoeCausalLMOutputWithPast:
+        shift_labels = kwargs.pop("shift_labels", None)
+        has_labels = labels is not None or shift_labels is not None
+        skip_logits, transform = _resolve_fused_scoring(self, skip_logits, has_labels)
+        resolved_router_logits = (
+            output_router_logits
+            if output_router_logits is not None
+            else get_config_field(self.config, "output_router_logits", False)
+        )
+
+        loss_kwargs: dict = {}
+        for key in ("num_items_in_batch", "ignore_index", "label_smoothing", "return_z_loss", "use_token_scaling"):
+            if key in kwargs:
+                loss_kwargs[key] = kwargs.pop(key)
+        kwargs.pop("return_token_accuracy", None)
+
+        cache_name = resolve_cache_name(self.model.forward)
+        outputs = self.model(
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            inputs_embeds=inputs_embeds,
+            use_cache=use_cache,
+            output_router_logits=resolved_router_logits,
+            **{cache_name: cache},
+            **kwargs,
+        )
+
+        slice_indices = slice(-logits_to_keep, None) if isinstance(logits_to_keep, int) else logits_to_keep
+        kept_hidden_states = outputs.last_hidden_state[:, slice_indices, :]
+        logits = loss = token_accuracy = None
+        if skip_logits:
+            head = self.lm_head
+            can_fast_flce = (
+                kept_hidden_states.is_cuda
+                and isinstance(head, nn.Linear)
+                and type(head).forward is nn.Linear.forward
+                and head.bias is None
+                and type(head.weight.data) is torch.Tensor
+                and not hasattr(head.weight, "_local_tensor")
+                and transform.hidden_scale is None
+                and transform.logit_scale is None
+                and transform.softcap is None
+                and transform.vocab_size is None
+                and not loss_kwargs.get("use_token_scaling", False)
+                and loss_kwargs.get("label_smoothing", 0.0) == 0.0
+                and not loss_kwargs.get("return_z_loss", False)
+            )
+            if can_fast_flce:
+                loss, token_accuracy = _gptoss_flce_loss(
+                    kept_hidden_states,
+                    head.weight,
+                    labels,
+                    shift_labels,
+                    loss_kwargs.get("num_items_in_batch"),
+                    loss_kwargs.get("ignore_index", LABEL_IGNORE_INDEX),
+                )
+            else:
+                loss, token_accuracy = _fused_causal_lm_loss(
+                    self, transform, kept_hidden_states, labels, shift_labels, loss_kwargs
+                )
+        else:
+            logits = transform.project(self.lm_head, kept_hidden_states)
+            if has_labels:
+                unfused_loss_kwargs = {
+                    k: v for k, v in loss_kwargs.items() if k not in ("use_token_scaling", "return_z_loss")
+                }
+                loss = self.loss_function(
+                    logits=logits,
+                    labels=labels,
+                    shift_labels=shift_labels,
+                    vocab_size=logits.shape[-1],
+                    **unfused_loss_kwargs,
+                )
+
+        aux_loss = None
+        if resolved_router_logits:
+            aux_loss = load_balancing_loss_fn(
+                outputs.router_logits,
+                self.num_experts,
+                self.num_experts_per_tok,
+                attention_mask,
+            )
+            if loss is not None:
+                loss = loss + self.router_aux_loss_coef * aux_loss.to(loss.device)
+
+        return LigerMoeCausalLMOutputWithPast(
+            loss=loss,
+            aux_loss=aux_loss,
+            token_accuracy=token_accuracy,
+            logits=logits,
+            cache=getattr(outputs, cache_name),
+            hidden_states=outputs.hidden_states,
+            attentions=outputs.attentions,
+            router_logits=outputs.router_logits,
+        )
+
+    return aux_loss_lce_forward
+
+
 class FusedHeadLossUnavailable(ValueError):
     """Liger's fused linear cross-entropy cannot reproduce a model's head path; the message says why."""
 

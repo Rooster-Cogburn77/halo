@@ -7,8 +7,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, get_args
 
+from halo.env import env_flag
+
 # Upstream flags a delegating spec may withhold, each mapped to the spec field that must then be non-empty.
-_WITHHOLDABLE_UPSTREAM_ROLES = {"rms_norm": "rms_norm", "swiglu": "glu_mlp", "geglu": "glu_mlp"}
+_WITHHOLDABLE_UPSTREAM_ROLES = {
+    "rms_norm": "rms_norm",
+    "swiglu": "glu_mlp",
+    "geglu": "glu_mlp",
+    "fused_linear_cross_entropy": "causal_lm",
+}
 
 _RMS_NORM_CASTING_MODES = ("llama", "gemma")
 
@@ -47,6 +54,9 @@ class LigerFamilySpec:
     # The head adds the router aux loss after the projection the fused loss replaces, so the fused forward refuses
     # `output_router_logits`; a head that only forwards the flag passes it through.
     router_aux_loss_in_head: bool = False
+    # The toolkit fused head itself computes `load_balancing_loss_func` and adds `router_aux_loss_coef * aux_loss`
+    # (declaring `output_router_logits` on its signature so `honors_router_logits_flag` stays True).
+    aux_loss_in_fused_head: bool = False
     # Whether Liger's generic rotary computes this family's `apply_rotary_pos_emb`. False for every
     # partial, interleaved, mrope, YARN or per-layer-type rotary.
     rope: bool = False
@@ -81,6 +91,10 @@ class LigerFamilySpec:
             raise ValueError(f"LigerFamilySpec for {self.model_types} declares an in-head aux loss but no causal_lm")
         if self.fp32_logits and not self.causal_lm:
             raise ValueError(f"LigerFamilySpec for {self.model_types} declares fp32 logits but no causal_lm")
+        if self.aux_loss_in_fused_head and not self.causal_lm:
+            raise ValueError(
+                f"LigerFamilySpec for {self.model_types} declares aux_loss_in_fused_head but no causal_lm"
+            )
         if self.rms_norm_casting_mode not in _RMS_NORM_CASTING_MODES:
             raise ValueError(
                 f"LigerFamilySpec for {self.model_types} sets rms_norm_casting_mode="
@@ -254,8 +268,11 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
         rms_norm=("GptOssRMSNorm",),
         rms_norm_casting_mode="gemma",
         rms_norm_kernel="native",
+        causal_lm=("GptOssForCausalLM",),
+        aux_loss_in_fused_head=True,
+        flce_default=env_flag("HALO_GPTOSS_FLCE", True),
         delegates_to_upstream=True,
-        upstream_off=("rms_norm",),
+        upstream_off=("rms_norm", "fused_linear_cross_entropy"),
     ),
     # Gemma 4: the norms (fp32 normalize and weight multiply, some weightless) take torch's fused kernel.
     # Upstream owns the rotary (off) and the head. `geglu` is taken over for `Gemma4TextMLP`, the dense
