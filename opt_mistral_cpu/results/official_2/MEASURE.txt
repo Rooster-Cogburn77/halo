@@ -1,0 +1,6 @@
+sandbox seconds 1421; list cost $2.72 at $6.89/h
+MEASURE side=head row=mistral-small-4-data-processing-cpu16 rc=0 wall_s=113
+MEASURE side=head row=mistral-small-4-tokenization-cpu16 rc=0 wall_s=111
+MEASURE side=base row=mistral-small-4-data-processing-cpu16 rc=0 wall_s=143
+MEASURE side=base row=mistral-small-4-tokenization-cpu16 rc=0 wall_s=142
+digests match on base and head: mistral-small-4-data-processing-cpu16: True (d3ff5e013d17733f17fa); mistral-small-4-tokenization-cpu16: True (e9d042ae40e72f0aa2ef)

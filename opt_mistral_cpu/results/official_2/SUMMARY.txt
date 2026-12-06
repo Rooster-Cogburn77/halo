@@ -1,0 +1,10 @@
+[accept] mistral-small-4-data-processing-cpu16: gain 4.673997631534427 | points outside noise 1/1 | pass True | failed []
+[accept] mistral-small-4-data-processing-cpu16: base 3619.5164326046042 -> head 16917.61123329386 rows/s | noise margin 0.04028029689294095
+[accept] mistral-small-4-data-processing-cpu16: batch_digests True | inputs True | cold_launches True | whole_launch True
+[accept] mistral-small-4-data-processing-cpu16: head commit dcc80600465383bdc7172d2d106f593eab6ec7a4 modified=False | kit_modified False | changed during run False | pinned 16 CPUs | gpu None
+[accept] mistral-small-4-data-processing-cpu16: PASS
+[accept] mistral-small-4-tokenization-cpu16: gain 5.145339808148659 | points outside noise 1/1 | pass True | failed []
+[accept] mistral-small-4-tokenization-cpu16: base 4089224.008980916 -> head 21040447.077846754 text-tokens/s | noise margin 0.03853201912630251
+[accept] mistral-small-4-tokenization-cpu16: batch_digests True | inputs True | cold_launches True | whole_launch True
+[accept] mistral-small-4-tokenization-cpu16: head commit dcc80600465383bdc7172d2d106f593eab6ec7a4 modified=False | kit_modified False | changed during run False | pinned 16 CPUs | gpu None
+[accept] mistral-small-4-tokenization-cpu16: PASS

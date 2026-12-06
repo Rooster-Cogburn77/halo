@@ -1,0 +1,3 @@
+sandbox seconds 1421; list cost $2.72 at $6.89/h
+mistral-small-4-data-processing-cpu16: rc=0
+mistral-small-4-tokenization-cpu16: rc=0
