@@ -151,7 +151,7 @@ class _ChunkedSoftcapFusedCE(torch.autograd.Function):
                     t_c = t_c.contiguous()
                 n_rows = end - start
                 logits = F.linear(h_c, w_mat)
-                loss_1d = torch.zeros(n_rows, dtype=logits.dtype, device=logits.device)
+                loss_1d = torch.zeros(n_rows, dtype=torch.float32, device=logits.device)
                 acc_1d = torch.zeros(n_rows, dtype=torch.float32, device=logits.device)
                 ce_kernel[(n_rows,)](
                     X_ptr=logits,
@@ -245,9 +245,9 @@ class _ChunkedSoftcapFusedCE(torch.autograd.Function):
         grad_h, grad_w = ctx.saved_tensors
         scale = grad_loss.float() * ctx.inv_norm
         if grad_h is not None:
-            grad_h.mul_(scale.to(grad_h.dtype))
+            grad_h.mul_(scale)
         if grad_w is not None:
-            grad_w.mul_(scale.to(grad_w.dtype))
+            grad_w.mul_(scale)
         return (grad_h, grad_w, None, None, None, None, None, None)
 
 
@@ -326,6 +326,8 @@ def _fused_causal_lm_loss(
         if num_items is not None:
             norm = float(num_items.item() if torch.is_tensor(num_items) else num_items)
         else:
+            norm = float(valid_count)
+        if norm <= 0.0:
             norm = float(valid_count)
         return _ChunkedSoftcapFusedCE.apply(
             h_valid,

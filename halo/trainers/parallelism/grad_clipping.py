@@ -191,15 +191,24 @@ class GradientClippingMixin:
             # Off the first non-expert DTensor *parameter*, which exists in identical order on every rank
             # (unlike the first non-None grad); without one, the stage group, never a cross-stage reduce.
             expert_ids = self._get_sharded_expert_param_ids()
-            sharded = next(
-                (
-                    p
-                    for p in self._top_level_model().parameters()
-                    if id(p) not in expert_ids and isinstance(p, DTensor)
-                ),
-                None,
-            )
-            group = self._pp_stage_group if sharded is None else self._fsdp_shard_group(sharded.device_mesh)
+            top_model = self._top_level_model()
+            cached_grp = getattr(self, "_cached_fsdp_shard_group", None)
+            if (
+                cached_grp is not None
+                and cached_grp[0] is top_model
+                and cached_grp[1] is expert_ids
+                and isinstance(cached_grp[2], DTensor)
+                and cached_grp[2].device_mesh is cached_grp[3]
+            ):
+                group = cached_grp[4]
+            else:
+                sharded = next(
+                    (p for p in top_model.parameters() if id(p) not in expert_ids and isinstance(p, DTensor)),
+                    None,
+                )
+                group = self._pp_stage_group if sharded is None else self._fsdp_shard_group(sharded.device_mesh)
+                if sharded is not None:
+                    self._cached_fsdp_shard_group = (top_model, expert_ids, sharded, sharded.device_mesh, group)
             dist.all_reduce(norm_sq["fsdp_full"], op=dist.ReduceOp.SUM, group=group)
             total_norm_sq = total_norm_sq + norm_sq["fsdp_full"]
 

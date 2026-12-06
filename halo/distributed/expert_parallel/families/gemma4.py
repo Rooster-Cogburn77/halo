@@ -12,6 +12,7 @@ from torch.utils.checkpoint import checkpoint as torch_checkpoint
 from halo.distributed.expert_parallel.moe_layer.layer import EPMoELayerBase
 from halo.env import env_flag, env_int, env_non_negative_int
 from halo.kernels.gemma4_rope import apply_gemma4_rope, can_use_gemma4_rope
+from halo.kernels.gemma4_router_scale import GEMMA4_FAST_ROUTER_SCALE_ENABLED, indexed_expert_scale
 from halo.models.gradient_checkpointing import active_recompute_scope, patch_layer_forward, scoped_checkpoint_func
 from halo.models.moe.family_specs import GEMMA4
 from halo.models.upstream.upstream_guard import takes_legacy_cache_names
@@ -25,6 +26,7 @@ _GEMMA4_AUTO_GC_KEEP_LAYERS = env_int("HALO_GEMMA4_AUTO_GC_KEEP_LAYERS", None)
 _SCOPED_AUTO_CKPT = scoped_checkpoint_func(functools.partial(torch_checkpoint, use_reentrant=False))
 _MLP_OVERLAP_ATTR = "_halo_gemma4_mlp_overlap"
 _FUSED_ROPE_ATTR = "_halo_gemma4_fused_rope"
+_FAST_ROUTER_SCALE_ATTR = "_halo_gemma4_fast_router_scale"
 _gemma4_overlap_streams: dict[int, torch.cuda.Stream] = {}
 _device_total_gib: dict[int, float] = {}
 
@@ -39,14 +41,15 @@ def _device_vram_gib(device: torch.device) -> float:
     return gib
 
 
-def _auto_gc_thresholds(vram_gib: float) -> tuple[int, int]:
-    """Return ``(full_min_tokens, partial_min_tokens)`` scaled to GPU VRAM so B200/B300 never over-checkpoint."""
+def _auto_gc_thresholds(vram_gib: float, ep_size: int = 2) -> tuple[int, int]:
+    """Return ``(full_min_tokens, partial_min_tokens)`` scaled to GPU VRAM and EP width so B200/B300/EP8 never over-checkpoint."""
     if vram_gib > 220.0:
         default_full, default_partial = 16384, 0
     elif vram_gib > 160.0:
         default_full, default_partial = 8192, 0
     else:
-        default_full, default_partial = 8192, 4096
+        default_full = 8192 if ep_size <= 2 else 16384
+        default_partial = 5120 if ep_size <= 2 else 0
     full_min = default_full if _GEMMA4_AUTO_GC_MIN_TOKENS is None else max(0, _GEMMA4_AUTO_GC_MIN_TOKENS)
     partial_min = default_partial if _GEMMA4_PARTIAL_GC_MIN_TOKENS is None else max(0, _GEMMA4_PARTIAL_GC_MIN_TOKENS)
     return full_min, partial_min
@@ -149,10 +152,38 @@ def patch_gemma4_fused_rope() -> None:
     gemma4_modeling.apply_rotary_pos_emb = fused_apply_rotary_pos_emb
 
 
+def patch_gemma4_fast_router_scale() -> None:
+    """Replace Gemma4TextRouter's bf16 atomicAdd indexing backward with deterministic fp32 Triton accumulation."""
+    router_cls = getattr(gemma4_modeling, "Gemma4TextRouter", None)
+    if (
+        router_cls is None
+        or not GEMMA4_FAST_ROUTER_SCALE_ENABLED
+        or getattr(router_cls, _FAST_ROUTER_SCALE_ATTR, False)
+    ):
+        return
+    orig = router_cls.forward
+
+    @functools.wraps(orig)
+    def forward(self, hidden_states: torch.Tensor):
+        if not hidden_states.is_cuda or not hasattr(self, "per_expert_scale"):
+            return orig(self, hidden_states)
+        hidden_states = self.norm(hidden_states)
+        hidden_states = hidden_states * self.scale * self.scalar_root_size
+        expert_scores = self.proj(hidden_states)
+        router_probabilities = nn.functional.softmax(expert_scores, dim=-1, dtype=torch.float32)
+        top_k_weights, top_k_index = torch.topk(router_probabilities, k=self.config.top_k_experts, dim=-1)
+        top_k_weights = top_k_weights / top_k_weights.sum(dim=-1, keepdim=True)
+        top_k_weights = top_k_weights * indexed_expert_scale(self.per_expert_scale, top_k_index)
+        return router_probabilities, top_k_weights, top_k_index
+
+    patch_layer_forward(router_cls, forward)
+    setattr(router_cls, _FAST_ROUTER_SCALE_ATTR, True)
+
+
 def patch_gemma4_decoder_mlp_overlap() -> None:
     """Overlap ``Gemma4TextDecoderLayer``'s sibling dense MLP with routed DeepEP experts on a CUDA side stream."""
     layer_cls = gemma4_modeling.Gemma4TextDecoderLayer
-    if getattr(layer_cls.forward, _MLP_OVERLAP_ATTR, False):
+    if getattr(layer_cls, _MLP_OVERLAP_ATTR, False):
         return
     original_forward = layer_cls.forward
 
@@ -172,7 +203,7 @@ def patch_gemma4_decoder_mlp_overlap() -> None:
         total_tokens = hidden_states.shape[0] * hidden_states.shape[1] if hidden_states.ndim >= 2 else 0
         ep_size = self.experts.ep_size if isinstance(getattr(self, "experts", None), EPGemma4MoELayer) else 1
         vram_gib = _device_vram_gib(hidden_states.device)
-        full_min, partial_min = _auto_gc_thresholds(vram_gib)
+        full_min, partial_min = _auto_gc_thresholds(vram_gib, ep_size)
         in_full_tier = full_min > 0 and total_tokens > full_min
         if in_full_tier:
             keep_n = _auto_gc_keep_count(total_tokens, ep_size, vram_gib)
@@ -187,6 +218,7 @@ def patch_gemma4_decoder_mlp_overlap() -> None:
             and torch.is_grad_enabled()
             and not getattr(self, "gradient_checkpointing", False)
             and not getattr(getattr(self.self_attn, "config", None), "num_kv_shared_layers", 0)
+            and cache is None
             and active_recompute_scope() is None
         ):
 
@@ -261,8 +293,8 @@ def patch_gemma4_decoder_mlp_overlap() -> None:
         hidden_states *= self.layer_scalar
         return hidden_states
 
-    setattr(forward, _MLP_OVERLAP_ATTR, True)
     patch_layer_forward(layer_cls, forward)
+    setattr(layer_cls, _MLP_OVERLAP_ATTR, True)
 
 
 class EPGemma4MoELayer(EPMoELayerBase):
@@ -278,6 +310,7 @@ class EPGemma4MoELayer(EPMoELayerBase):
 
     def _adopt_routing(self, original_layer: nn.Module) -> None:
         patch_gemma4_fused_rope()
+        patch_gemma4_fast_router_scale()
         patch_gemma4_decoder_mlp_overlap()
 
     def forward(

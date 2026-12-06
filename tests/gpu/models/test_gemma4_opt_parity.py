@@ -10,12 +10,13 @@ import torch
 import torch.nn.functional as F
 import triton
 from torch.nn.attention import SDPBackend, sdpa_kernel
-from transformers import Gemma4Config, Gemma4ForConditionalGeneration
+from transformers import Gemma4Config, Gemma4ForCausalLM, Gemma4ForConditionalGeneration
 from transformers.models.gemma4 import modeling_gemma4
 from transformers.models.gemma4.modeling_gemma4 import Gemma4TextDecoderLayer
 
 from halo.distributed.expert_parallel.families import gemma4 as gemma4_ep
 from halo.kernels.gemma4_rope import apply_gemma4_rope
+from halo.kernels.gemma4_router_scale import indexed_expert_scale
 from halo.kernels.grad_norm import fused_div_and_l2_norm_sq_, fused_l2_norm_sq
 from halo.kernels.wide_head_attention import (
     _wide_fa_bwd_dk_kernel,
@@ -517,6 +518,9 @@ def test_gemma4_mlp_overlap_bit_exact():
     ).text_config
     cfg._attn_implementation = "sdpa"
     gemma4_ep.patch_gemma4_decoder_mlp_overlap()
+    fwd_once = Gemma4TextDecoderLayer.forward
+    gemma4_ep.patch_gemma4_decoder_mlp_overlap()
+    assert Gemma4TextDecoderLayer.forward is fwd_once, "patch_gemma4_decoder_mlp_overlap not idempotent"
 
     class _MockEP(gemma4_ep.EPGemma4MoELayer):
         def __init__(self, orig):
@@ -527,9 +531,11 @@ def test_gemma4_mlp_overlap_bit_exact():
             return self.orig(h, idx, w)
 
     torch.manual_seed(11)
-    layer = Gemma4TextDecoderLayer(cfg, layer_idx=0).cuda().bfloat16().train()
+    ov_model = Gemma4ForCausalLM(cfg).cuda().bfloat16().train()
+    assert all(torch.isfinite(p).all() for p in ov_model.parameters()), "non-finite init weight"
+    layer, layer_global = ov_model.model.layers[0], ov_model.model.layers[1]
+    assert layer.experts.gate_up_proj.abs().max().item() > 0, "vacuous zero experts"
     layer.experts = _MockEP(layer.experts)
-    layer_global = Gemma4TextDecoderLayer(cfg, layer_idx=1).cuda().bfloat16().train()
     layer_global.experts = _MockEP(layer_global.experts)
     x0 = torch.randn(2, 64, 256, device="cuda", dtype=torch.bfloat16)
     th = torch.linspace(0.0, 1.5, 64, device="cuda")[:, None] * torch.linspace(0.1, 1.0, 64, device="cuda")[None, :]
@@ -561,6 +567,9 @@ def test_gemma4_mlp_overlap_bit_exact():
     with patch.object(gemma4_ep, "_overlap_stream", lambda d: (ov_on.append(1), real_st(d))[1]):
         o1, dx1, g_1 = run_once(True, min_tok=128)
     assert len(ov_on) == 1, f"expected 1 overlap hit at min_tok=128, got {len(ov_on)}"
+    assert torch.isfinite(o0).all() and torch.isfinite(o1).all(), (
+        f"non-finite overlap output: o0={torch.isfinite(o0).all().item()} o1={torch.isfinite(o1).all().item()}"
+    )
     assert torch.equal(o0, o1), f"overlap fwd diverged: rel={fro_rel_err(o0, o1):.2e}"
     assert g_0.keys() == g_1.keys()
     # Post-residual params (MLP, experts, router, FF norms, scalar) never see fan-out accumulation order -> BIT-EXACT.
@@ -683,7 +692,8 @@ def test_gemma4_mlp_overlap_bit_exact():
         patch.object(gemma4_ep, "_GEMMA4_PARTIAL_GC_MIN_TOKENS", None),
         patch.object(gemma4_ep, "_GEMMA4_AUTO_GC_KEEP_LAYERS", None),
     ):
-        assert gemma4_ep._auto_gc_thresholds(140.4) == (8192, 4096)
+        assert gemma4_ep._auto_gc_thresholds(140.4) == (8192, 5120)
+        assert gemma4_ep._auto_gc_thresholds(140.4, 8) == (16384, 0)
         assert gemma4_ep._auto_gc_thresholds(180.0) == (8192, 0)
         assert gemma4_ep._auto_gc_thresholds(288.0) == (16384, 0)
         assert gemma4_ep._auto_gc_keep_count(16384, 2, 140.4) == 6
@@ -740,6 +750,14 @@ def test_fused_grad_norm_parity_and_bench():
     ge = fused_div_and_l2_norm_sq_(eg, 2, device=eg[0].device)
     for a, b in zip(eg, er, strict=True):
         assert torch.equal(a, b)
+    e3r, e3g = [t.clone() for t in exp0[:4]], [t.clone() for t in exp0[:4]]
+    for t in e3r:
+        t.div_(3)
+    n3g = fused_div_and_l2_norm_sq_(e3g, 3, device=e3g[0].device)
+    n3r = torch.linalg.vector_norm(torch.stack(torch._foreach_norm(e3r, dtype=torch.float32))).pow(2)
+    assert abs(n3g.item() - n3r.item()) / max(n3r.item(), 1e-12) < 1e-3
+    for a, b in zip(e3g, e3r, strict=True):
+        assert fro_rel_err(a, b) < 1e-3
     rel_e = abs(ge.item() - re.item()) / max(re.item(), 1e-12)
     rf = torch.linalg.vector_norm(torch.stack(torch._foreach_norm(fsdp0, dtype=torch.float32))).pow(2)
     gf = fused_l2_norm_sq(fsdp0, device=fsdp0[0].device)
@@ -898,6 +916,160 @@ def test_gemma4_rope_bit_exact():
     print(f"  [ROPE REAL-GEMMA4 BIT-EXACT] hits={len(hits)} logits=EXACT params={len(g_ref)}/EXACT", flush=True)
 
 
+def test_wave5_bit_exact_levers():
+    torch.manual_seed(51)
+    for B, S, sc in ((1, 1024, 0.0442), (4, 1024, 1.0), (2, 2048, 1.0), (1, 4096, 1.0)):
+        gen = torch.Generator(device="cuda").manual_seed(B * 10000 + S)
+        qg = _rms_normed(B, 16, S, 512, generator=gen)
+        kg = _rms_normed(B, 2, S, 512, generator=gen)
+        vg = _rms_normed(B, 2, S, 512, generator=gen)
+        gg = torch.randn(B, S, 16, 512, device="cuda", dtype=torch.bfloat16, generator=gen)
+        with patch.object(sdpa_flex_sliding, "FUSED_CAUSAL_SOFTMAX_ENABLED", False):
+            oe = sdpa_flex_sliding._matmul_global_attention(qg, kg, vg, None, sc, True)
+            oe.backward(gg)
+            re_g = (oe.detach().clone(), qg.grad.detach().clone(), kg.grad.detach().clone(), vg.grad.detach().clone())
+        qg.grad = kg.grad = vg.grad = None
+        of = sdpa_flex_sliding._matmul_global_attention(qg, kg, vg, None, sc, True)
+        of.backward(gg)
+        for nm, a, b in zip(("out", "dq", "dk", "dv"), (of.detach(), qg.grad, kg.grad, vg.grad), re_g, strict=True):
+            assert torch.equal(a, b), f"W5-B-EXACT {B}x{S} sc={sc} {nm} rel={fro_rel_err(a, b):.2e}"
+        if B == 1 and S == 1024:
+            vg.grad = None
+            sdpa_flex_sliding._matmul_global_attention(qg.detach(), kg.detach(), vg, None, sc, True).backward(gg)
+            assert torch.equal(vg.grad, re_g[3]), "W5-B-EXACT dv-only diverged"
+            qg.grad = None
+            sdpa_flex_sliding._matmul_global_attention(qg, kg.detach(), vg.detach(), None, sc, True).backward(gg)
+            assert torch.equal(qg.grad, re_g[1]), "W5-B-EXACT dq-only diverged"
+            with torch.no_grad():
+                ong = sdpa_flex_sliding._matmul_global_attention(qg, kg, vg, None, sc, True)
+            assert torch.equal(ong, re_g[0]), "W5-B-EXACT no_grad diverged"
+            qg.grad = kg.grad = vg.grad = None
+            org = sdpa_flex_sliding._matmul_global_attention(qg, kg, vg, None, sc, True)
+            org.backward(gg, retain_graph=True)
+            org.backward(gg)
+            assert torch.equal(qg.grad, re_g[1] + re_g[1]) and torch.equal(kg.grad, re_g[2] + re_g[2]), (
+                f"W5-B-EXACT retain_graph dq_eq={torch.equal(qg.grad, re_g[1] + re_g[1])} "
+                f"dk_eq={torch.equal(kg.grad, re_g[2] + re_g[2])}"
+            )
+            saved_bytes: dict[int, int] = {}
+
+            def _pack_saved(t: torch.Tensor) -> torch.Tensor:
+                saved_bytes[t.untyped_storage().data_ptr()] = t.untyped_storage().nbytes()
+                return t
+
+            with torch.autograd.graph.saved_tensors_hooks(_pack_saved, lambda t: t):
+                sdpa_flex_sliding._matmul_global_attention(qg, kg, vg, None, sc, True)
+            sc_tot = 16 * S * S
+            sc_saved = sum(b for b in saved_bytes.values() if b > qg.nbytes)
+            assert sc_saved == 6 * sc_tot, f"W5-B-EXACT saved={sc_saved / sc_tot:.1f}B/score != 6"
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                qf = qg.float().detach().requires_grad_()
+                kf = kg.float().detach().requires_grad_()
+                vf = vg.float().detach().requires_grad_()
+                oa = sdpa_flex_sliding._matmul_global_attention(qf, kf, vf, None, sc, True)
+                oa.backward(gg.float())
+            assert torch.isfinite(oa).all() and torch.isfinite(qf.grad).all() and torch.isfinite(kf.grad).all(), (
+                f"W5-B-EXACT autocast non-finite: oa={torch.isfinite(oa).all().item()} "
+                f"qf={torch.isfinite(qf.grad).all().item()} kf={torch.isfinite(kf.grad).all().item()}"
+            )
+            vi_e, vi_f = vg.detach().clone().requires_grad_(), vg.detach().clone().requires_grad_()
+            with torch.no_grad():
+                vi_e[:, :, -1, :] = float("inf")
+                vi_f[:, :, -1, :] = float("inf")
+            qi_e, ki_e = qg.detach().clone().requires_grad_(), kg.detach().clone().requires_grad_()
+            qi_f, ki_f = qg.detach().clone().requires_grad_(), kg.detach().clone().requires_grad_()
+            with patch.object(sdpa_flex_sliding, "FUSED_CAUSAL_SOFTMAX_ENABLED", False):
+                sdpa_flex_sliding._matmul_global_attention(qi_e, ki_e, vi_e, None, sc, True).backward(gg)
+            sdpa_flex_sliding._matmul_global_attention(qi_f, ki_f, vi_f, None, sc, True).backward(gg)
+            en, fn = torch.isnan(qi_e.grad).any().item(), torch.isnan(qi_f.grad).any().item()
+            print(
+                f"  [W5-B-EXACT ADVERSARIAL] no_grad=EXACT retain_graph=EXACT saved=6B/score "
+                f"autocast=OK inf_dq_nan(eager={en}, inplace={fn})",
+                flush=True,
+            )
+        if B == 1 and S == 4096:
+
+            def rb(en):
+                qg.grad = kg.grad = vg.grad = None
+                with patch.object(sdpa_flex_sliding, "FUSED_CAUSAL_SOFTMAX_ENABLED", en):
+                    sdpa_flex_sliding._matmul_global_attention(qg, kg, vg, None, sc, True).backward(gg)
+
+            me = triton.testing.do_bench(lambda: rb(False), warmup=3, rep=15)
+            mf = triton.testing.do_bench(lambda: rb(True), warmup=3, rep=15)
+            print(
+                f"  [W5-B-EXACT 4096x1 1L] BIT_EXACT=4/4 eager={me:.2f}ms -> exact={mf:.2f}ms "
+                f"(save_5L={(me - mf) * 5:.2f}ms)",
+                flush=True,
+            )
+
+    sc_w = torch.randn(128, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    idx = torch.randint(0, 128, (4096, 8), device="cuda", dtype=torch.long)
+    gr = torch.randn(4096, 8, device="cuda", dtype=torch.bfloat16)
+    y0 = sc_w[idx]
+    y0.backward(gr)
+    g0 = sc_w.grad.detach().clone()
+    sc_w.grad = None
+    torch.use_deterministic_algorithms(True)
+    try:
+        y1 = indexed_expert_scale(sc_w, idx)
+        y1.backward(gr)
+    finally:
+        torch.use_deterministic_algorithms(False)
+    assert torch.equal(y1, y0)
+    g_fp32 = (
+        torch.zeros(128, device="cuda", dtype=torch.float32)
+        .index_add_(0, idx.reshape(-1), gr.reshape(-1).float())
+        .bfloat16()
+    )
+    assert fro_rel_err(sc_w.grad, g_fp32) < 1e-3 and fro_rel_err(sc_w.grad, g0) < 2e-2
+    rcfg = Gemma4Config(
+        text_config={
+            "hidden_size": 64,
+            "num_experts": 16,
+            "top_k_experts": 4,
+            "enable_moe_block": True,
+            "num_hidden_layers": 1,
+        }
+    ).text_config
+    router = modeling_gemma4.Gemma4TextRouter(rcfg).cuda().bfloat16().train()
+    with torch.no_grad():
+        torch.nn.init.normal_(router.per_expert_scale, mean=1.0, std=0.1)
+    assert all(torch.isfinite(p).all() for p in router.parameters()), "non-finite router weight"
+    xr_in = torch.randn(64, 64, device="cuda", dtype=torch.bfloat16, requires_grad=True)
+    r_probs0, r_w0, r_i0 = router(xr_in)
+    r_w0.sum().backward()
+    rg0 = router.per_expert_scale.grad.detach().clone()
+    gemma4_ep.patch_gemma4_fast_router_scale()
+    rfwd_once = modeling_gemma4.Gemma4TextRouter.forward
+    gemma4_ep.patch_gemma4_fast_router_scale()
+    assert modeling_gemma4.Gemma4TextRouter.forward is rfwd_once, "patch_gemma4_fast_router_scale not idempotent"
+    r_hits, real_ies = [], gemma4_ep.indexed_expert_scale
+    router.zero_grad(set_to_none=True)
+    xr_in.grad = None
+    with patch.object(gemma4_ep, "indexed_expert_scale", lambda s, i: (r_hits.append(1), real_ies(s, i))[1]):
+        r_probs1, r_w1, r_i1 = router(xr_in)
+        r_w1.sum().backward()
+    assert len(r_hits) == 1 and torch.equal(r_probs1, r_probs0)
+    assert torch.equal(r_w1, r_w0) and torch.equal(r_i1, r_i0)
+    assert fro_rel_err(router.per_expert_scale.grad, rg0) < 2e-2
+
+    qw = (torch.randn(1, 2048, 16, 512, device="cuda", dtype=torch.bfloat16) * 0.2).transpose(1, 2).requires_grad_()
+    kw = (torch.randn(1, 2048, 2, 512, device="cuda", dtype=torch.bfloat16) * 0.2).transpose(1, 2).requires_grad_()
+    vw = (torch.randn(1, 2048, 2, 512, device="cuda", dtype=torch.bfloat16) * 0.2).transpose(1, 2).requires_grad_()
+    gw = torch.randn(1, 2048, 16, 512, device="cuda", dtype=torch.bfloat16)
+    o_v = wide_head_flash_attention(qw, kw, vw, 1.0)
+    o_v.backward(gw)
+    qc, kc, vc = (t.detach().contiguous().requires_grad_() for t in (qw, kw, vw))
+    o_c = wide_head_flash_attention(qc, kc, vc, 1.0)
+    o_c.backward(gw)
+    assert (
+        torch.equal(o_v, o_c)
+        and torch.equal(qw.grad, qc.grad)
+        and torch.equal(kw.grad, kc.grad)
+        and torch.equal(vw.grad, vc.grad)
+    )
+
+
 @gpu_test_main(exact_world_size=1, prefix="gemma4_opt_parity")
 def run(ctx) -> dict:
     checks: dict[str, bool] = {}
@@ -908,6 +1080,7 @@ def run(ctx) -> dict:
     record_check(checks, "gemma4_mlp_overlap_bit_exact", test_gemma4_mlp_overlap_bit_exact)
     record_check(checks, "fused_grad_norm_parity_and_bench", test_fused_grad_norm_parity_and_bench)
     record_check(checks, "gemma4_rope_bit_exact", test_gemma4_rope_bit_exact)
+    record_check(checks, "wave5_bit_exact_levers", test_wave5_bit_exact_levers)
     return {"checks": checks}
 
 

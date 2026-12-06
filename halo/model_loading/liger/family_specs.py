@@ -258,8 +258,8 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
         upstream_off=("rms_norm",),
     ),
     # Gemma 4: the norms (fp32 normalize and weight multiply, some weightless) take torch's fused kernel.
-    # Upstream owns the rotary (off) and the head. `geglu` is taken over for `Gemma4TextMLP`, the dense
-    # MLP beside every layer's experts: upstream's swap never checks the activation.
+    # `Gemma4TextMLP` (dense MLP beside experts) takes the activation-verified fused GLU,
+    # and both causal-LM wrappers take chunk-tuned softcap FLCE by default (`flce_default=True`).
     LigerFamilySpec(
         model_types=("gemma4_text", "gemma4"),
         modeling_module="transformers.models.gemma4.modeling_gemma4",

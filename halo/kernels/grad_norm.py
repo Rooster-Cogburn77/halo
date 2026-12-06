@@ -60,7 +60,9 @@ def _multi_tensor_l2norm_sq_kernel(
     partials_ptr,
     num_tensors,
     inv_divisor,
+    divisor,
     DIV_INPLACE: tl.constexpr,
+    DIV_IS_POW2: tl.constexpr,
     TABLE_SIZE: tl.constexpr,
     BLOCKS_PER_PROGRAM: tl.constexpr,
     BLOCK_SIZE: tl.constexpr,
@@ -84,7 +86,11 @@ def _multi_tensor_l2norm_sq_kernel(
         ptrs = base_ptr + elem_off + offs
         x = tl.load(ptrs, mask=mask, other=0.0)
         if DIV_INPLACE:
-            x_s = (x.to(tl.float32) * inv_divisor).to(x.dtype)
+            xf_in = x.to(tl.float32)
+            if DIV_IS_POW2:  # noqa: SIM108
+                x_s = (xf_in * inv_divisor).to(x.dtype)
+            else:
+                x_s = (xf_in / divisor).to(x.dtype)
             tl.store(ptrs, x_s, mask=mask)
             xf = x_s.to(tl.float32)
         else:
@@ -93,7 +99,9 @@ def _multi_tensor_l2norm_sq_kernel(
     tl.store(partials_ptr + pid, tl.sum(acc, axis=0))
 
 
-def _launch_chunk(tensors: Sequence[torch.Tensor], inv_divisor: float, *, div_inplace: bool) -> torch.Tensor:
+def _launch_chunk(
+    tensors: Sequence[torch.Tensor], inv_divisor: float, divisor: float, *, div_inplace: bool, div_is_pow2: bool
+) -> torch.Tensor:
     base = tensors[0]
     base_ptr, elem_size, per_prog = base.data_ptr(), base.element_size(), _BLOCK_SIZE * _BLOCKS_PER_PROGRAM
     first_progs, numels, offsets, num_progs = [], [], [], 0
@@ -112,7 +120,9 @@ def _launch_chunk(tensors: Sequence[torch.Tensor], inv_divisor: float, *, div_in
         partials,
         len(tensors),
         float(inv_divisor),
+        float(divisor),
         DIV_INPLACE=div_inplace,
+        DIV_IS_POW2=div_is_pow2,
         TABLE_SIZE=table_size,
         BLOCKS_PER_PROGRAM=_BLOCKS_PER_PROGRAM,
         BLOCK_SIZE=_BLOCK_SIZE,
@@ -134,7 +144,10 @@ def _run_norm_sq(shards: Sequence[torch.Tensor], *, device, divisor: float | Non
             .to(device)
         )
     div_inplace = divisor is not None
-    inv_div = float(1.0 / divisor) if div_inplace else 1.0
+    div_val = float(divisor) if div_inplace else 1.0
+    inv_div = 1.0 / div_val if div_inplace else 1.0
+    div_int = int(div_val) if div_inplace and div_val > 0.0 and div_val.is_integer() else 0
+    div_is_pow2 = div_int > 0 and (div_int & (div_int - 1)) == 0
     groups: dict[tuple[torch.device, torch.dtype], list[torch.Tensor]] = defaultdict(list)
     fallback: list[torch.Tensor] = []
     for t in shards:
@@ -148,7 +161,11 @@ def _run_norm_sq(shards: Sequence[torch.Tensor], *, device, divisor: float | Non
     for tensors in groups.values():
         for start in range(0, len(tensors), _MAX_TENSORS_PER_LAUNCH):
             part = _launch_chunk(
-                tensors[start : start + _MAX_TENSORS_PER_LAUNCH], inv_div, div_inplace=div_inplace
+                tensors[start : start + _MAX_TENSORS_PER_LAUNCH],
+                inv_div,
+                div_val,
+                div_inplace=div_inplace,
+                div_is_pow2=div_is_pow2,
             ).to(device)
             total = part if total is None else total + part
     if fallback:

@@ -910,7 +910,9 @@ def _wide_fa_bwd_dq_kernel(
 class _WideHeadFlashAttention(torch.autograd.Function):
     @staticmethod
     def forward(ctx, query: torch.Tensor, key: torch.Tensor, value: torch.Tensor, scale: float) -> torch.Tensor:
-        q, k, v = query.contiguous(), key.contiguous(), value.contiguous()
+        q = query if (query.is_contiguous() or query.transpose(1, 2).is_contiguous()) else query.contiguous()
+        k = key if (key.is_contiguous() or key.transpose(1, 2).is_contiguous()) else key.contiguous()
+        v = value if (value.is_contiguous() or value.transpose(1, 2).is_contiguous()) else value.contiguous()
         batch, heads, seq_len, dim = q.shape
         kv_heads = k.shape[1]
         if dim != WIDE_HEAD_DIM:

@@ -13,6 +13,7 @@ from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
 
 from halo.env import env_flag
 from halo.hardware import is_blackwell_gpu, is_hopper_gpu
+from halo.kernels.causal_softmax import FUSED_CAUSAL_SOFTMAX_ENABLED, fill_upper_tri_
 from halo.kernels.fp32_matmul import bmm_fp32, to_autocast_dtype
 from halo.kernels.wide_head_attention import WIDE_FA_ENABLED, WIDE_HEAD_DIM, wide_head_flash_attention
 from halo.log import warn_once
@@ -32,6 +33,7 @@ logger = logging.getLogger(__name__)
 SDPA_FLEX_SLIDING = "sdpa_flex_sliding"
 _FA3_SLIDING_ENABLED = env_flag("HALO_GEMMA4_FA3_SLIDING", True)
 _FA3_SLIDING_MIN_SEQ = 4097
+_FA3_VIEW_ENABLED = env_flag("HALO_GEMMA4_FA3_VIEW", True)
 _fa3_fn_cache = None
 _fa3_probed = False
 
@@ -62,11 +64,18 @@ def _fa3_sliding_attention(
     query, key, value = to_autocast_dtype(query, key, value)
     fn = _fa3_sliding_fn()
     assert fn is not None
+    qt, kt, vt = query.transpose(1, 2), key.transpose(1, 2), value.transpose(1, 2)
+    if not _FA3_VIEW_ENABLED:
+        qt, kt, vt = qt.contiguous(), kt.contiguous(), vt.contiguous()
+    else:
+        qt = qt if qt.stride(-1) == 1 else qt.contiguous()
+        kt = kt if kt.stride(-1) == 1 else kt.contiguous()
+        vt = vt if vt.stride(-1) == 1 else vt.contiguous()
     with torch.autocast(query.device.type, enabled=False):
         out = fn(
-            query.transpose(1, 2).contiguous(),
-            key.transpose(1, 2).contiguous(),
-            value.transpose(1, 2).contiguous(),
+            qt,
+            kt,
+            vt,
             softmax_scale=scale,
             causal=True,
             window_size=(sliding_window - 1, 0),
@@ -119,12 +128,13 @@ def _sliding_head_dim(cfg) -> int | None:
 
 def _flex_sliding_mask(*args, **kwargs):
     """Skip building a dense ``[B, 1, S, S]`` sliding mask when Hopper FA3 serves unpadded single-doc causal rows."""
+    q_len = kwargs.get("q_length") or 0
     if (
-        _fa3_sliding_fn() is not None
+        q_len >= _FA3_SLIDING_MIN_SEQ
+        and _fa3_sliding_fn() is not None
         and kwargs.get("allow_is_causal_skip") is True
         and kwargs.get("local_size") is not None
-        and kwargs.get("q_length") == kwargs.get("kv_length")
-        and (kwargs.get("q_length") or 0) >= _FA3_SLIDING_MIN_SEQ
+        and q_len == kwargs.get("kv_length")
         and kwargs.get("q_offset", 0) == 0
         and kwargs.get("kv_offset", 0) == 0
         and kwargs.get("dtype") in (torch.bfloat16, torch.float16)
@@ -143,7 +153,7 @@ _SDPA_ONLY_KWARGS = ("s_aux", "softcap", "position_bias")
 
 # Saved for backward per score: the fp32 softmax output and the 16-bit weights.
 _SAVED_BYTES_PER_SCORE = 6
-# 16 heads at 4,096 tokens per row; past it a global layer moves to mem-efficient SDPA.
+# 16 heads at 4,096 tokens per row (1.5 GiB saved); past it moves to WideFA or per-document mem-efficient SDPA.
 MATMUL_GLOBAL_BUDGET_BYTES = 2 * 2**30
 
 # Tuned on Gemma 4's head_dim-256 sliding layers on SM100+. A length-dependent choice would be a guard the compiled
@@ -331,7 +341,8 @@ class _Fp32ScoreMatmul(torch.autograd.Function):
 
     @staticmethod
     def forward(ctx, query: torch.Tensor, key_t: torch.Tensor) -> torch.Tensor:
-        ctx.save_for_backward(query, key_t)
+        if any(ctx.needs_input_grad):
+            ctx.save_for_backward(query, key_t)
         return bmm_fp32(query, key_t)
 
     @staticmethod
@@ -366,23 +377,51 @@ def _matmul_global_attention(
     scores = _Fp32ScoreMatmul.apply(q, k.transpose(1, 2))
     if scaling != 1.0:
         scores.mul_(scaling)
-    scores = scores.view(batch, kv_heads, group, q_len, kv_len)
-    if causal:
-        allowed = torch.ones(q_len, kv_len, dtype=torch.bool, device=query.device).tril()
-    elif attention_mask is not None:
-        allowed = (
-            attention_mask[:, :, None]
-            if attention_mask.shape[1] == 1
-            else attention_mask.view(batch, kv_heads, group, q_len, kv_len)
-        )
+    if (
+        causal
+        and FUSED_CAUSAL_SOFTMAX_ENABLED
+        and q_len == kv_len
+        and scores.is_cuda
+        and scores.dtype == torch.float32
+        and scores.is_contiguous()
+    ):
+        if scores.requires_grad:
+            scores = _InplaceCausalMask.apply(scores, q_len)
+        else:
+            fill_upper_tri_(scores.view(-1, q_len), q_len)
+        scores = scores.view(batch, kv_heads, group, q_len, kv_len)
     else:
-        allowed = None
-    if allowed is not None:
-        scores = scores.masked_fill(~allowed, torch.finfo(scores.dtype).min)
+        scores = scores.view(batch, kv_heads, group, q_len, kv_len)
+        if causal:
+            allowed = torch.ones(q_len, kv_len, dtype=torch.bool, device=query.device).tril()
+        elif attention_mask is not None:
+            allowed = (
+                attention_mask[:, :, None]
+                if attention_mask.shape[1] == 1
+                else attention_mask.view(batch, kv_heads, group, q_len, kv_len)
+            )
+        else:
+            allowed = None
+        if allowed is not None:
+            scores = scores.masked_fill(~allowed, torch.finfo(scores.dtype).min)
     # Rebound, so the fp32 logits are freed before the 16-bit copy of the weights is made.
     scores = torch.softmax(scores, dim=-1)
     out = torch.matmul(scores.to(query.dtype).view(batch, kv_heads, group * q_len, kv_len), value)
     return out.view(batch, heads, q_len, dim).transpose(1, 2).contiguous()
+
+
+class _InplaceCausalMask(torch.autograd.Function):
+    """In-place upper-triangle causal mask fill (0-ULP vs ``masked_fill``; zero saved tensors or extra buffer)."""
+
+    @staticmethod
+    def forward(ctx, scores: torch.Tensor, seq_len: int) -> torch.Tensor:
+        fill_upper_tri_(scores.view(-1, seq_len), seq_len)
+        ctx.mark_dirty(scores)
+        return scores
+
+    @staticmethod
+    def backward(ctx, grad_out: torch.Tensor) -> tuple[torch.Tensor, None]:
+        return grad_out, None
 
 
 class _VarlenCausalAttention(torch.autograd.Function):
@@ -554,8 +593,8 @@ def flex_sliding_attention(
         and sliding_window is not None
         and attention_mask is None
         and causal
-        and query.shape[-2] == key.shape[-2]
         and query.shape[-2] >= _FA3_SLIDING_MIN_SEQ
+        and query.shape[-2] == key.shape[-2]
         and query.shape[-1] == value.shape[-1]
         and query.shape[-1] <= FLASH_MAX_HEAD_DIM
         and query.dtype in (torch.bfloat16, torch.float16)
