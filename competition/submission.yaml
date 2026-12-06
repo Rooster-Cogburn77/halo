@@ -14,7 +14,7 @@ description: 'Optimizes single-GPU LoRA SFT of thinkingmachines/Inkling-2-Mini i
   vs fec27f0e3fcc, 3 interleaved repeats/side): 2,415.8 -> 3,913.0 tok/s/GPU geometric mean (1.6198x / +61.98%, 8/9 paired
   points outside noise, peak 2.151x at 1k x 16 and -54.5 GiB at 4k x 5), plus seq 32k batch 1 unlocked at 4,881.7 tok/s/GPU
   (102.0 GiB) where base OOMs.'
-base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
+base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 run:
   command: python scripts/benchmarks/reference/compare.py measure inkling2-mini-sft-lora-1gpu --point 8192x1
   config: scripts/benchmarks/reference/configs/inkling2-mini-sft-lora-1gpu.yaml
@@ -138,5 +138,5 @@ limitations: Measured on 1x NVIDIA H200 (SM90) for single-GPU LoRA r16 SFT of th
   layers with relative extent 1024; seq 1k batch 1 (+8.7%) falls within kit measurement noise and counts as 1.000x in the
   geometric mean. Multi-GPU Inkling-2-Small EP4 and Blackwell B200/B300 were not measured.
 extra:
-  model: thinkingmachines/Inkling-2-Mini
-  reference_row: inkling2-mini-sft-lora-1gpu
+  model: "thinkingmachines/Inkling-2-Mini"
+  reference_row: "inkling2-mini-sft-lora-1gpu"
