@@ -7,6 +7,8 @@ import numpy as np
 import pyarrow as pa
 from trl.data_utils import _pack_bfd
 
+from halo.data.pipeline.native_text_ops import pack_bfd_table_c11
+
 
 def _is_packable_list_column(column: pa.ChunkedArray) -> bool:
     kind = column.type
@@ -191,3 +193,30 @@ def pack_table_in_batches(
         return packer(table, seq_length)
     parts = [packer(table.slice(start, batch_rows), seq_length) for start in range(0, table.num_rows, batch_rows)]
     return pa.concat_tables(parts)
+
+
+def pack_bfd_batches(
+    table: pa.Table,
+    seq_length: int,
+    *,
+    on_seq_length_overflow: str = "truncate",
+    batch_rows: int = 1000,
+    num_proc: int = 1,
+) -> pa.Table:
+    """Pack ``table`` in contiguous ``batch_rows`` slices using parallel C11 BFD when supported, else Python BFD."""
+    if on_seq_length_overflow in ("truncate", "split"):
+        native = pack_bfd_table_c11(
+            table,
+            seq_length,
+            split_overflow=on_seq_length_overflow == "split",
+            batch_rows=batch_rows,
+            workers=num_proc,
+        )
+        if native is not None:
+            return native
+    return pack_table_in_batches(
+        table,
+        seq_length,
+        lambda batch, length: pack_bfd_table(batch, length, on_seq_length_overflow=on_seq_length_overflow),
+        batch_rows,
+    )

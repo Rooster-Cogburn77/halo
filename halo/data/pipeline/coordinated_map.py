@@ -21,7 +21,7 @@ from datasets import fingerprint as hf_fingerprint
 from multiprocess.reduction import ForkingPickler
 from trl.data_utils import _pack_wrapped
 
-from halo.data.pipeline.bfd_packing import pack_bfd_table, pack_table_in_batches
+from halo.data.pipeline.bfd_packing import pack_bfd_batches, pack_bfd_table, pack_table_in_batches
 from halo.data.pipeline.map_cache_key import (
     map_cache_file_name,
     packed_cache_file_name,
@@ -456,7 +456,17 @@ def coordinated_pack(
         rank = get_global_rank()
         logger.info(f"[{operation_name}] Main (rank {rank})...")
         source_table = documents.data.table if documents._indices is None else documents.with_format("arrow")[:]
-        packed = Dataset(pack_table_in_batches(source_table, seq_length, _TRL_PACKERS[strategy], _PACK_BATCH_ROWS))
+        if strategy in ("bfd", "bfd_split"):
+            packed_table = pack_bfd_batches(
+                source_table,
+                seq_length,
+                on_seq_length_overflow="split" if strategy == "bfd_split" else "truncate",
+                batch_rows=_PACK_BATCH_ROWS,
+                num_proc=resolve_map_num_proc(num_proc),
+            )
+        else:
+            packed_table = pack_table_in_batches(source_table, seq_length, _TRL_PACKERS[strategy], _PACK_BATCH_ROWS)
+        packed = Dataset(packed_table)
         logger.info(f"[{operation_name}] Main (rank {rank}) completed")
         source_format = documents.format
         added = [name for name in packed.column_names if name not in documents.column_names]

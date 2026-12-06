@@ -10,6 +10,7 @@ import pyarrow as pa
 from datasets import Dataset
 
 from halo.data.pipeline.coordinated_map import is_scratch_dataset_maps_active, resolve_map_num_proc
+from halo.data.pipeline.native_text_ops import tokenize_arrow_tekken_c11
 from halo.data.pipeline.rejected_rows import report_rejected_rows
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy
@@ -138,7 +139,18 @@ def tokenize_text_dataset_batched(
     backend.no_truncation()
     backend.no_padding()
     try:
-        if workers <= 1 or len(starts) <= 1:
+        native_result = tokenize_arrow_tekken_c11(
+            text_column,
+            backend,
+            eos_id=eos_id,
+            append_eos=config.append_eos,
+            truncate=truncate,
+            max_length=config.max_length,
+            workers=workers,
+        )
+        if native_result is not None:
+            raw_chunks = [native_result[0]] if native_result[1] > 0 else []
+        elif workers <= 1 or len(starts) <= 1:
             raw_chunks = [
                 _encode_text_chunk(
                     text_column,

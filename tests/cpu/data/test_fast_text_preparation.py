@@ -2,16 +2,22 @@
 """Bit-exact parity and edge-case tests for fast raw-text tokenization, BFD packing and local parquet loading."""
 
 import os
+import shutil
+import sys
 
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 from datasets import Dataset
+from tokenizers import AddedToken, Regex, Tokenizer, models, pre_tokenizers
+from transformers import PreTrainedTokenizerFast
 from trl.data_utils import _pack_bfd
 
-from halo.data.pipeline.bfd_packing import pack_bfd_table, pack_table_in_batches
+from halo.data.pipeline import native_text_ops
+from halo.data.pipeline.bfd_packing import pack_bfd_batches, pack_bfd_table, pack_table_in_batches
 from halo.data.pipeline.coordinated_map import coordinated_pack, scratch_dataset_maps
+from halo.data.pipeline.native_text_ops import _TEKKEN_REGEX, _byte_level_u2b_trans
 from halo.data.pipeline.text_batch import supports_batched_text_tokenization, tokenize_text_dataset_batched
 from halo.data.pipeline.text_rows import build_text_row_processor
 from halo.data.preprocessed.metadata import PreprocessingConfig
@@ -218,6 +224,187 @@ def test_scratch_preprocess_and_local_parquet_round_trip(tmp_path, monkeypatch):
         pytest.raises(ValueError, match="Cannot pack the eval split"),
     ):
         coordinated_pack(empty, 16, "bfd", split="eval", num_proc=2)
+
+
+def _tekken_bpe_tokenizer(*, ignore_merges: bool = True):
+    """Synthetic Tekken ByteLevel BPE tokenizer matching Mistral Small 4's exact pre-tokenizer contract."""
+    b2u = {ord(v): chr(k) for k, v in _byte_level_u2b_trans().items()}
+    vocab: dict[str, int] = {b2u[byte_val]: byte_val for byte_val in range(256)}
+    merges: list[tuple[str, str]] = []
+    next_id = 256
+    for left, right in (
+        ("h", "e"),
+        ("he", "l"),
+        ("hel", "l"),
+        ("hell", "o"),
+        (b2u[0x20], "w"),
+        (b2u[0x20] + "w", "o"),
+        (b2u[0x20] + "wo", "r"),
+        (b2u[0x20] + "wor", "l"),
+        (b2u[0x20] + "worl", "d"),
+    ):
+        vocab[left + right] = next_id
+        merges.append((left, right))
+        next_id += 1
+    backend = Tokenizer(models.BPE(vocab=vocab, merges=merges, ignore_merges=ignore_merges))
+    backend.pre_tokenizer = pre_tokenizers.Sequence(
+        [
+            pre_tokenizers.Split(Regex(_TEKKEN_REGEX), behavior="isolated", invert=False),
+            pre_tokenizers.ByteLevel(add_prefix_space=False, trim_offsets=True, use_regex=False),
+        ]
+    )
+    backend.add_special_tokens(
+        [
+            AddedToken("<eos>", special=True),
+            AddedToken("[INST]", special=True),
+            AddedToken("<SPECIAL_1>", special=True),
+        ]
+    )
+    return PreTrainedTokenizerFast(tokenizer_object=backend, eos_token="<eos>")
+
+
+@pytest.mark.parametrize("ignore_merges", [True, False])
+@pytest.mark.parametrize("pack_sequences", [True, False])
+@pytest.mark.parametrize("append_eos", [True, False])
+def test_native_c11_tekken_matches_hf_row_processor(tmp_path, ignore_merges, pack_sequences, append_eos):
+    """C11 Tekken BPE matches ``build_text_row_processor`` across ASCII, BMP Unicode, fallbacks, nulls and truncation."""
+    tokenizer = _tekken_bpe_tokenizer(ignore_merges=ignore_merges)
+    texts = [
+        "hello world 12345!!",
+        "  leading   spaces\r\n\ttrailing   ",
+        "Café naïve — “quoted” text… a\u00a0b",
+        "A\u4e00B A\u4e00b AB ab/cd /ef //\n/z",
+        "\u0301A \u0301a \u0301\u0302A \u0301",
+        " !!\r\n/x",
+        " //\r\n",
+        " \u0301A !\u0301A A\u0301B",
+        "  !  \r\n  x",
+        "\u2003\u2003x \u00a0a \t!",
+        "bracket [1] and x < y",
+        "contains [INST] token",
+        "contains <SPECIAL_1> tag",
+        "emoji 🚀 fallback",
+        "",
+        None,
+        "hello world " * 8,
+    ]
+    dataset = Dataset.from_dict({"text": texts})
+    config = PreprocessingConfig(
+        model_name_or_path="synthetic-tekken",
+        mode="text",
+        text_field="text",
+        max_length=10,
+        pack_sequences=pack_sequences,
+        append_eos=append_eos,
+        num_proc=4,
+    )
+    row_processor = build_text_row_processor(
+        tokenizer=tokenizer,
+        max_length=config.max_length,
+        text_field=config.text_field,
+        append_eos=config.append_eos,
+        truncate=not config.pack_sequences,
+    )
+    expected = [row for row in (row_processor({"text": t}) for t in texts) if row["attention_mask"] != [0]]
+    if sys.platform.startswith("linux") and shutil.which("gcc"):
+        assert native_text_ops.load_native_lib() is not None
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        actual = tokenize_text_dataset_batched(dataset, tokenizer, config, "train")
+    assert actual["input_ids"] == [row["input_ids"] for row in expected]
+    if pack_sequences:
+        assert "attention_mask" not in actual.column_names
+    else:
+        assert actual["attention_mask"] == [row["attention_mask"] for row in expected]
+
+
+@pytest.mark.parametrize("overflow", ["truncate", "split"])
+@pytest.mark.parametrize("value_type", [pa.int32(), pa.int64()])
+@pytest.mark.parametrize("with_labels", [False, True])
+def test_native_c11_bfd_batches_match_trl_exactly(overflow, value_type, with_labels):
+    """Parallel C11 BFD matches TRL's ``_pack_bfd`` schema and values bit for bit across dtypes and overflows."""
+    rng = np.random.default_rng(19)
+    lengths = np.where(rng.random(2_300) < 0.14, rng.integers(32, 105, 2_300), rng.integers(0, 29, 2_300))
+    ids = [rng.integers(1, 500, int(n)).tolist() for n in lengths]
+    cols = {"input_ids": pa.array(ids, type=pa.list_(value_type))}
+    if with_labels:
+        cols["labels"] = pa.array(
+            [[-100 if i % 2 == 0 else tok for i, tok in enumerate(row)] for row in ids], type=pa.list_(value_type)
+        )
+    table = pa.table(cols)
+    expected = pack_table_in_batches(
+        table, 32, lambda batch, seq: _pack_bfd(batch, seq, on_seq_length_overflow=overflow), batch_rows=500
+    )
+    actual = pack_bfd_batches(table, 32, on_seq_length_overflow=overflow, batch_rows=500, num_proc=4)
+    assert actual.schema == expected.schema
+    assert actual.equals(expected)
+    if sys.platform.startswith("linux") and shutil.which("gcc"):
+        direct = native_text_ops.pack_bfd_table_c11(
+            table, 32, split_overflow=overflow == "split", batch_rows=500, workers=4
+        )
+        assert direct is not None
+        assert direct.equals(expected)
+
+
+def test_native_c11_gracefully_falls_back_when_gcc_unavailable(tmp_path, monkeypatch):
+    """Missing ``gcc`` falls back seamlessly to the Wave-1 threaded HF tokenizer and Python BFD."""
+    monkeypatch.setattr(native_text_ops, "load_native_lib", lambda: None)
+    tokenizer = _tekken_bpe_tokenizer(ignore_merges=True)
+    dataset = Dataset.from_dict({"text": ["hello world", "foo bar 123"]})
+    config = PreprocessingConfig(
+        model_name_or_path="synthetic-tekken",
+        mode="text",
+        text_field="text",
+        max_length=32,
+        pack_sequences=True,
+        append_eos=True,
+        num_proc=2,
+    )
+    with scratch_dataset_maps(str(tmp_path / "maps")):
+        tok_ds = tokenize_text_dataset_batched(dataset, tokenizer, config, "train")
+    packed = pack_bfd_batches(tok_ds.data.table, 32, on_seq_length_overflow="truncate", batch_rows=10, num_proc=2)
+    assert packed.num_rows == 1
+    assert packed.column("seq_lengths").type == pa.list_(pa.int32())
+
+
+def test_native_c11_tekken_executes_without_hf_fallback(monkeypatch):
+    """Pure-BMP rows with no added tokens execute 100% inside C11 without invoking HF fallback."""
+    if not (sys.platform.startswith("linux") and shutil.which("gcc")):
+        pytest.skip("C11 native kernel requires Linux + gcc")
+
+    def _forbid_fallback(*_args, **_kwargs):
+        raise AssertionError("pure-BMP Tekken batch unexpectedly fell back to HF")
+
+    monkeypatch.setattr(native_text_ops, "_encode_fallback_rows", _forbid_fallback)
+    tokenizer = _tekken_bpe_tokenizer(ignore_merges=True)
+    texts = [
+        "hello world 12345!!",
+        "  leading   spaces\r\n\ttrailing   ",
+        "Café naïve — “quoted” text… a\u00a0b",
+        "A\u4e00B A\u4e00b AB ab/cd /ef //\n/z",
+        "\u0301A \u0301a \u0301\u0302A \u0301",
+        " !!\r\n/x",
+        " //\r\n",
+        " \u0301A !\u0301A A\u0301B",
+        "  !  \r\n  x",
+        "\u2003\u2003x \u00a0a \t!",
+    ]
+    row_processor = build_text_row_processor(
+        tokenizer=tokenizer, max_length=64, text_field="text", append_eos=True, truncate=False
+    )
+    expected = [row_processor({"text": t})["input_ids"] for t in texts]
+    result = native_text_ops.tokenize_arrow_tekken_c11(
+        pa.chunked_array([pa.array(texts, type=pa.string())]),
+        tokenizer.backend_tokenizer,
+        eos_id=tokenizer.eos_token_id,
+        append_eos=True,
+        truncate=False,
+        max_length=64,
+        workers=4,
+    )
+    assert result is not None
+    arr, kept = result
+    assert kept == len(texts)
+    assert arr.to_pylist() == expected
 
 
 if __name__ == "__main__":
