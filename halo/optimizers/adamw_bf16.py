@@ -14,6 +14,7 @@ import triton
 import triton.language as tl
 from torch import Tensor
 
+from halo.env import env_flag
 from halo.optimizers.param_groups import decay_groups
 from halo.optimizers.step_skip import DeviceStepSkipMixin, write_unless_skipped
 from halo.optimizers.stochastic_rounding import (
@@ -59,6 +60,12 @@ _MAX_TENSORS_PER_LAUNCH = 256
 # B200 and B300, where the multi-tensor launch is measured. Elsewhere each launch steps one tensor at TABLE_SIZE 1,
 # which compiles to a lone tensor's per-element code.
 _MULTI_TENSOR_LAUNCH_CAPABILITIES = frozenset({(10, 0), (10, 3)})
+# opt-meta lever: H100/H200 (SM90) join the set, where the fused launch's compiled dataflow matches a lone tensor's
+# (test_compiled_kernel_matches_a_lone_tensor_launch, sm90 target), so a LoRA step's hundreds of small adapters ride
+# launches of up to _MAX_TENSORS_PER_LAUNCH tensors. HALO_ADAMW_BF16_SM90_MULTITENSOR=0 keeps the base
+# one-tensor-per-launch behavior. Read once at import.
+if env_flag("HALO_ADAMW_BF16_SM90_MULTITENSOR", True):
+    _MULTI_TENSOR_LAUNCH_CAPABILITIES = _MULTI_TENSOR_LAUNCH_CAPABILITIES | {(9, 0)}
 # A program's lookup and table reads run once for all its blocks (the two 1 - beta reads run per block), so a block
 # costs about what a lone launch's program does; more would leave a launch of small tensors too few programs to fill
 # the GPU.

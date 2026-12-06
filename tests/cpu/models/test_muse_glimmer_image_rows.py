@@ -15,6 +15,7 @@ from datasets import Dataset, DatasetDict, Sequence
 from datasets import Image as HFImage
 from peft import get_peft_model
 from PIL import Image
+from transformers.models.muse_glimmer import modeling_muse_glimmer
 from trl import SFTConfig
 
 from halo.configs.script_arguments import ModelArguments
@@ -36,6 +37,22 @@ MARKER = "<|start|>assistant"
 # The template's own markers, which a word-level tokenizer would split.
 TEMPLATE_TOKENS = ["<|begin_of_text|>", "<|start|>", "<|message|>", "<|eot|>", "<|eom|>"]
 MEDIA_MODULES = ["model.vision_tower", "model.vision_adapter", "model.vision_projection"]
+
+
+@pytest.fixture(autouse=True)
+def _restore_composite_class_state():
+    """The opt-meta lane arms the composite class and the rotary function at load (``apply_family_patches``
+    dispatches on ``muse_glimmer``, default on), and ``_prepared`` below triggers it. An xdist worker shares
+    one process across test files, so hand both attributes back after every test — a later file's tests must
+    not inherit an armed class they never asked for."""
+    composite = modeling_muse_glimmer.MuseGlimmerForConditionalGeneration
+    forward_before = composite.forward
+    rope_before = modeling_muse_glimmer.apply_rotary_pos_emb
+    yield
+    composite.forward = forward_before
+    modeling_muse_glimmer.apply_rotary_pos_emb = rope_before
+
+
 # (width, height) per image: one at the tower's 56-pixel window, then a second of another shape beside it.
 ROWS = {
     "one": ([{"type": "image"}, {"type": "text", "text": "Describe the image ."}], "A square of noise .", [(56, 56)]),
