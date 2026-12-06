@@ -9,7 +9,7 @@ description: 'Halo''s offline bake always ran a second sharded pass after tokeni
   before. _drop_rejected_rows (halo/data/preprocessed/tokenization.py) returns the map''s own table when nothing can be rejected. Outputs are unchanged by construction and the kit''s batch_digests agree.
   Reference kit, base 2e91de0e3aab against 66cdbdf770dd, one H200-class node with 16 pinned CPUs, 3 launches a side: qwen3-4b-tokenization-cpu16 3,545,057 -> 4,042,776 text-tokens/s, gain 1.140; qwen3-4b-data-processing-cpu16
   3,272 -> 3,734 rows/s, gain 1.141.'
-base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
+base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 run:
   command: python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16
   config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
@@ -77,5 +77,5 @@ limitations: 'CPU-side only: the removed pass costs CPU time and disk writes tha
   takes the unchanged filter. Measured on one node type (an H200-class host, 16 pinned CPUs) on the kit''s 100,000-row FineWeb-Edu sample with Qwen3-4B-Instruct-2507''s tokenizer; the gain on other tokenizers,
   corpus sizes and worker counts was not measured.'
 extra:
-  model: Qwen/Qwen3-4B-Instruct-2507
-  reference_row: qwen3-4b-tokenization-cpu16
+  model: "Qwen/Qwen3-4B-Instruct-2507"
+  reference_row: "qwen3-4b-tokenization-cpu16"
