@@ -59,7 +59,7 @@ def _force_release_state() -> None:
     decoder = modeling_muse_glimmer.MuseGlimmerTextDecoderLayer
     if "_halo_muse_glimmer_selective_gc" in decoder.__dict__:
         delattr(decoder, "_halo_muse_glimmer_selective_gc")
-    families_muse_glimmer._gc_state.update(decided=False, gc_off=False, flipped=0)
+    families_muse_glimmer._gc_state.update(decided=False, gc_off=False, budget=0, flipped=0)
     families_muse_glimmer._mlp_combine.update(resolved=False, combine=None)
 
 
@@ -319,6 +319,61 @@ def test_the_gc_decision_ignores_eval_and_nograd_forwards(restore_arming):
         model.train()
         model(input_ids=input_ids, labels=labels)
     assert families_muse_glimmer._gc_state["decided"], "the training forward did not latch the decision"
+
+
+def test_the_gc_budget_matches_the_measured_table(restore_arming):
+    """The VRAM budget against the H200 numbers it was derived from: every layer at 4,096 tokens
+    (128.78 GiB measured), then the trailing count the measured head line leaves beside the 20 GiB
+    reserve, and nothing above the upper bound — the 32k unlock stays on checkpointing."""
+    budget = families_muse_glimmer.gc_off_layer_budget
+    total = 139.81
+    assert budget(1024, total, 52) == 52 and budget(4096, total, 52) == 52
+    assert budget(8192, total, 52) == 20
+    assert budget(16384, total, 52) == 8
+    assert budget(20480, total, 52) == 6
+    assert budget(24576, total, 52) == 4
+    assert budget(28672, total, 52) == 3
+    assert budget(28673, total, 52) == 0 and budget(32768, total, 52) == 0
+    assert budget(0, total, 52) == 0
+    # A total that leaves no room beside the reserve yields no layer, never a negative count, and a
+    # smaller stack clamps to its own size.
+    assert budget(8192, 80.0, 52) == 0
+    assert budget(8192, total, 4) == 4
+    # Self-contained on an 80 GiB card: the memory floor holds at the full-flip count too, without the
+    # caller's help, and a malformed (NaN) reserve fails closed.
+    assert budget(4096, 80.0, 52) == 0 and budget(1024, 80.0, 52) == 0
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_GC_OFF_RESERVE_GIB", float("nan"))
+        assert budget(8192, total, 52) == 0
+
+
+def test_the_gc_budget_flips_exactly_the_budgeted_trailing_layers(restore_arming):
+    """End to end on the tiny stack: between the full-flip threshold and the upper bound the policy
+    flips exactly the layers the budget allows, trailing first, and nothing else."""
+    model = _tiny_model()
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    layers = sorted(
+        (m for m in model.modules() if isinstance(m, modeling_muse_glimmer.MuseGlimmerTextDecoderLayer)),
+        key=lambda m: m.self_attn.layer_idx,
+    )
+    assert len(layers) >= 4, "the budget test needs at least four layers"
+    input_ids, labels = _batch(model)  # B*S = 24
+    ktok = 24 / 1024
+    head_gib = families_muse_glimmer._GC_ON_STATIC_GIB + families_muse_glimmer._GC_ON_SLOPE_GIB_PER_KTOK * ktok
+    cost_gib = families_muse_glimmer._GC_OFF_COST_GIB_PER_KTOK_LAYER * ktok
+    # A reserve that leaves room for exactly three layers' saves on the 140 GiB test stand-in.
+    reserve_gib = families_muse_glimmer._gc_off_cpu_total_gib - head_gib - 3.5 * cost_gib
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_FUSED_ROPE_ENABLED", False)
+        mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_FUSED_NORM_ENABLED", False)
+        mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_FUSED_MLP_ENABLED", False)
+        mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_GC_OFF_FULL_TOKENS", 16)  # 24 tokens take the budget path
+        mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_GC_OFF_RESERVE_GIB", reserve_gib)
+        families_muse_glimmer.apply_muse_glimmer_patches()
+        model(input_ids=input_ids, labels=labels)
+    assert families_muse_glimmer._gc_state["budget"] == 3
+    flipped = [not layer.gradient_checkpointing for layer in layers]
+    assert flipped == [False] * (len(layers) - 3) + [True] * 3
 
 
 if __name__ == "__main__":

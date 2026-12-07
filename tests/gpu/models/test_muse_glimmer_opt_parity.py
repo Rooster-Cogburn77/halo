@@ -18,7 +18,8 @@ The levers, and how each is proven here:
   and the bound isolates norm+MLP together), then synthetic bounded + benched against the eager forms
   at realistic widths.
 - Wave-2B's selective GC-off: recompute is the identity, so the armed run's loss and every gradient are
-  ``torch.equal`` to the checkpointed run's, and the policy provably drops the layer flags.
+  ``torch.equal`` to the checkpointed run's, and the policy provably drops the layer flags — every
+  layer at the full-flip token count, and only the trailing layers under a cap.
 
 The AdamW SM90 multi-tensor launch is proven at the PTX level by
 ``tests/cpu/optimizers/test_adamw_bf16_fused_launch.py`` (compiled dataflow equality, sm90 target) and on
@@ -582,7 +583,7 @@ def run(ctx) -> dict:
 
         # Negative control: above the threshold the flags stay as configured — the policy is not a
         # blanket GC-off. Reset the latch, restore the flags, drop the threshold below B*S = 24.
-        families_muse_glimmer._gc_state.update(decided=False, gc_off=False, flipped=0)
+        families_muse_glimmer._gc_state.update(decided=False, gc_off=False, budget=0, flipped=0)
         for layer in layers:
             layer.gradient_checkpointing = True
         with pytest.MonkeyPatch.context() as mp:
@@ -590,6 +591,27 @@ def run(ctx) -> dict:
             model.zero_grad(set_to_none=True)
             model(input_ids=input_ids, labels=labels)
         assert all(layer.gradient_checkpointing for layer in layers), "the policy fired above the threshold"
+
+        # The taper regime Wave-2.2 ships: a cap flips only the trailing layers, and the partial
+        # GC-off run is still bit-exact — recompute is the identity layer by layer. Reset the latch
+        # and the flags, cap the flips at three of the stack's eight.
+        families_muse_glimmer._gc_state.update(decided=False, gc_off=False, budget=0, flipped=0)
+        for layer in layers:
+            layer.gradient_checkpointing = True
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr(families_muse_glimmer, "MUSE_GLIMMER_GC_OFF_MAX_LAYERS", 3)
+            model.zero_grad(set_to_none=True)
+            model(input_ids=input_ids, labels=labels)  # decides, then flips the trailing three
+        ordered = sorted(layers, key=lambda m: m.self_attn.layer_idx)
+        flipped = [not layer.gradient_checkpointing for layer in ordered]
+        assert flipped == [False] * (len(ordered) - 3) + [True] * 3, "the cap did not take the trailing three"
+        model.zero_grad(set_to_none=True)
+        out_capped = model(input_ids=input_ids, labels=labels)
+        out_capped.loss.backward()
+        assert torch.equal(out_capped.loss.detach(), loss_on), "the capped GC-off changed the loss"
+        grads_capped = _grads(model)
+        for name in grads_on:
+            assert torch.equal(grads_on[name], grads_capped[name]), f"{name}: the capped GC-off changed the gradient"
 
     record_check(checks, "rope_synthetic_bit_exact", rope_synthetic)
     record_check(checks, "rope_real_model_hits_and_equality", rope_real_model)

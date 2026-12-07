@@ -1,17 +1,18 @@
 """Muse Glimmer's load-time levers, each behind its own toggle: the 0-ULP Triton rotary
 (``HALO_MUSE_GLIMMER_FUSED_ROPE``), the fused centered RMSNorm + SwiGLU MLP (``..._FUSED_NORM`` /
-``..._FUSED_MLP``), and VRAM-aware selective GC-off (``..._GC_OFF_MAX_TOKENS`` / ``..._GC_OFF_LAYERS``).
+``..._FUSED_MLP``), and VRAM-budgeted selective GC-off (``..._GC_OFF_*``).
 The chunked fused head loss lives in ``halo/model_loading/liger/muse_glimmer_flce.py`` — this package
 sits below ``model_loading``; attention and the non-centered norms stay as the release.
 """
 
 import functools
 import logging
+import math
 
 import torch
 from transformers.models.muse_glimmer import modeling_muse_glimmer
 
-from halo.env import env_flag, env_non_negative_int
+from halo.env import env_flag, env_non_negative_int, env_positive_float
 from halo.kernels.fused_glu import resolve_fused_glu_mul
 from halo.kernels.muse_glimmer_rope import apply_muse_glimmer_rope, can_use_muse_glimmer_rope
 from halo.models.gradient_checkpointing import patch_layer_forward
@@ -19,13 +20,23 @@ from halo.models.gradient_checkpointing import patch_layer_forward
 MUSE_GLIMMER_FUSED_ROPE_ENABLED = env_flag("HALO_MUSE_GLIMMER_FUSED_ROPE", True)
 MUSE_GLIMMER_FUSED_NORM_ENABLED = env_flag("HALO_MUSE_GLIMMER_FUSED_NORM", True)
 MUSE_GLIMMER_FUSED_MLP_ENABLED = env_flag("HALO_MUSE_GLIMMER_FUSED_MLP", True)
-MUSE_GLIMMER_GC_OFF_MAX_TOKENS = env_non_negative_int("HALO_MUSE_GLIMMER_GC_OFF_MAX_TOKENS", 4096)
+MUSE_GLIMMER_GC_OFF_MAX_TOKENS = env_non_negative_int("HALO_MUSE_GLIMMER_GC_OFF_MAX_TOKENS", 28672)
+MUSE_GLIMMER_GC_OFF_FULL_TOKENS = env_non_negative_int("HALO_MUSE_GLIMMER_GC_OFF_FULL_TOKENS", 4096)
 MUSE_GLIMMER_GC_OFF_MAX_LAYERS = env_non_negative_int("HALO_MUSE_GLIMMER_GC_OFF_LAYERS", 0)
+MUSE_GLIMMER_GC_OFF_RESERVE_GIB = env_positive_float("HALO_MUSE_GLIMMER_GC_OFF_RESERVE_GIB", 20.0)
+# Measured on one H200 for the row (bf16 weights, r64 LoRA, AdamWBF16): the head's peak with
+# checkpointing on is ``_GC_ON_STATIC_GIB + _GC_ON_SLOPE_GIB_PER_KTOK`` per 1,024 tokens — 66.23,
+# 74.79 and 91.91 GiB at 8,192, 16,384 and 32,768 tokens — and one layer without checkpointing adds
+# ``_GC_OFF_COST_GIB_PER_KTOK_LAYER`` per 1,024 tokens (128.78 GiB at 4,096 with all 52 off).
+_GC_ON_STATIC_GIB = 57.67
+_GC_ON_SLOPE_GIB_PER_KTOK = 1.070
+_GC_OFF_COST_GIB_PER_KTOK_LAYER = 0.321
 # A full GC-off's saved activations do not fit an 80 GiB card even at short sequences (the four norm
-# saves alone run ~8 GiB at 4096 tokens in the bf16 form and ~17 GiB in the old fp32-cast form, before
-# attention/MLP/LoRA saves), so the decision additionally requires this total memory. CPU runs (the
-# lane's tests) skip the check.
+# saves alone run ~8 GiB at 4096 tokens in the bf16 form, before attention/MLP/LoRA saves), so the
+# decision additionally requires this total memory. CPU runs (the lane's tests) skip the check and
+# budget against ``_gc_off_cpu_total_gib`` instead.
 _GC_OFF_MIN_TOTAL_BYTES = 120 << 30
+_gc_off_cpu_total_gib = 140.0
 
 logger = logging.getLogger(__name__)
 _ROPE_ATTR = "_halo_muse_glimmer_fused_rope"
@@ -37,14 +48,37 @@ _GC_ATTR = "_halo_muse_glimmer_selective_gc"
 _rope_stats: dict[str, int] = {"hits": 0, "fallbacks": 0}
 # The MLP's combine, probed once from the first layer's own activation; None (eager) when the probe rejects.
 _mlp_combine: dict = {"resolved": False, "combine": None}
-# The selective-GC decision, made once from the first forward's B*S — recompute is the identity, so a
-# flag flip mid-run changes no value: step 1 runs as configured, the policy applies from step 2.
-_gc_state: dict = {"decided": False, "gc_off": False, "flipped": 0}
+# The selective-GC decision, made once from the first training forward's B*S: how many trailing layers
+# the VRAM budget allows. Recompute is the identity, so a flag flip mid-run changes no value — step 1
+# runs as configured, the policy applies from step 2.
+_gc_state: dict = {"decided": False, "gc_off": False, "budget": 0, "flipped": 0}
 
 
 def rope_stats() -> dict[str, int]:
     """The live per-process rotary kernel-vs-eager counts."""
     return _rope_stats
+
+
+def gc_off_layer_budget(tokens: int, total_gib: float, layers: int) -> int:
+    """How many trailing layers may drop checkpointing at ``tokens`` on a GPU with ``total_gib``:
+    none below ``_GC_OFF_MIN_TOTAL_BYTES`` of memory, every layer at or below
+    ``HALO_MUSE_GLIMMER_GC_OFF_FULL_TOKENS`` (measured to fit), none above
+    ``HALO_MUSE_GLIMMER_GC_OFF_MAX_TOKENS``, and in between as many as the measured head line leaves
+    beside ``HALO_MUSE_GLIMMER_GC_OFF_RESERVE_GIB``. The upper bound wins over the full-flip threshold
+    if the two are set the wrong way round, and a free budget that is negative or not finite (a
+    malformed reserve) fails closed. Recompute is the identity, so this trades VRAM for time and
+    changes no value."""
+    if tokens <= 0 or tokens > MUSE_GLIMMER_GC_OFF_MAX_TOKENS or total_gib * 2**30 < _GC_OFF_MIN_TOTAL_BYTES:
+        return 0
+    if tokens <= MUSE_GLIMMER_GC_OFF_FULL_TOKENS:
+        return layers
+    ktok = tokens / 1024
+    head_gib = _GC_ON_STATIC_GIB + _GC_ON_SLOPE_GIB_PER_KTOK * ktok
+    cost_gib = _GC_OFF_COST_GIB_PER_KTOK_LAYER * ktok
+    free_gib = total_gib - MUSE_GLIMMER_GC_OFF_RESERVE_GIB - head_gib
+    if free_gib < 0 or not math.isfinite(free_gib):
+        return 0
+    return min(layers, int(free_gib // cost_gib))
 
 
 def _install_fused_rope() -> None:
@@ -122,16 +156,16 @@ def _install_selective_gc() -> None:
     """Idempotent — the marker lives on the class itself, so the guarantee does not rest on how
     ``patch_layer_forward``'s checkpoint wrapper propagates function attributes. The decoder-layer
     forward carries the policy prologue: the first TRAINING forward's ``B*S`` decides, once per
-    process, whether the text layers drop their checkpointing flag within ``HALO_MUSE_GLIMMER_GC_OFF_MAX_TOKENS``,
-    on a GPU with at least ``_GC_OFF_MIN_TOTAL_BYTES`` total. The decision latches only on a training
-    forward — ``self.training``, grad enabled, no KV cache — so an eval or generation forward can never
-    decide on a non-training shape. ``HALO_MUSE_GLIMMER_GC_OFF_LAYERS`` caps the flips at the trailing
-    layers (highest ``layer_idx`` first): backward frees their saved activations before the first
-    checkpointed layer recomputes, so the recompute temporaries never coexist with them — strictly more
-    peak headroom per flipped layer than forward order. Recompute is the identity, so the flip changes
-    no value — step 1 runs as configured and the policy applies from step 2, which is what the measured
-    steps see. ``patch_layer_forward`` re-wraps the replacement in transformers' checkpoint wrapper, as
-    it must for a ``GradientCheckpointingLayer``."""
+    process, how many trailing text layers drop their checkpointing flag — ``gc_off_layer_budget``
+    against the GPU's total memory, which must be at least ``_GC_OFF_MIN_TOTAL_BYTES``. The decision
+    latches only on a training forward — ``self.training``, grad enabled, no KV cache — so an eval or
+    generation forward can never decide on a non-training shape. ``HALO_MUSE_GLIMMER_GC_OFF_LAYERS``
+    caps the flips further. The flips take the trailing layers (highest ``layer_idx`` first): backward
+    frees their saved activations before the first checkpointed layer recomputes, so the recompute
+    temporaries never coexist with them — strictly more peak headroom per flipped layer than forward
+    order. Recompute is the identity, so the flip changes no value — step 1 runs as configured and the
+    policy applies from step 2, which is what the measured steps see. ``patch_layer_forward`` re-wraps
+    the replacement in transformers' checkpoint wrapper, as it must for a ``GradientCheckpointingLayer``."""
     cls = modeling_muse_glimmer.MuseGlimmerTextDecoderLayer
     if getattr(cls, _GC_ATTR, False):
         return
@@ -150,26 +184,31 @@ def _install_selective_gc() -> None:
         )
         if not _gc_state["decided"] and training_forward:
             tokens = hidden_states.shape[0] * hidden_states.shape[1] if hidden_states.ndim >= 2 else -1
-            enough_vram = (
-                not hidden_states.is_cuda
-                or torch.cuda.get_device_properties(hidden_states.device).total_memory >= _GC_OFF_MIN_TOTAL_BYTES
-            )
-            _gc_state["gc_off"] = 0 < tokens <= MUSE_GLIMMER_GC_OFF_MAX_TOKENS and enough_vram
-            _gc_state["decided"] = True
-            logger.info(
-                "MuseGlimmerGC-OFF: first training forward B*S=%d vs %d, vram_ok=%s -> %s",
-                tokens,
-                MUSE_GLIMMER_GC_OFF_MAX_TOKENS,
-                enough_vram,
-                "checkpointing drops from the next step" if _gc_state["gc_off"] else "stays as configured",
-            )
-        if _gc_state["gc_off"] and self.gradient_checkpointing:
+            if hidden_states.is_cuda:
+                total_gib = torch.cuda.get_device_properties(hidden_states.device).total_memory / 2**30
+            else:
+                total_gib = _gc_off_cpu_total_gib
+            budget = gc_off_layer_budget(tokens, total_gib, self.config.num_hidden_layers)
             cap = MUSE_GLIMMER_GC_OFF_MAX_LAYERS
-            # The layer does not keep its index — its attention does (``MuseGlimmerTextAttention``
-            # stores ``layer_idx``; the decoder-layer __init__ passes it through without saving).
-            if cap <= 0 or self.self_attn.layer_idx >= self.config.num_hidden_layers - cap:
-                self.gradient_checkpointing = False
-                _gc_state["flipped"] += 1
+            if cap > 0:
+                budget = min(cap, budget)
+            # The cap is folded before the count is stored and logged, so the log names the real flips.
+            _gc_state.update(budget=budget, gc_off=budget > 0, decided=True)
+            logger.info(
+                "MuseGlimmerGC-OFF: first training forward B*S=%d on %.1f GiB -> %s",
+                tokens,
+                total_gib,
+                f"{budget} trailing layers drop checkpointing from the next step" if budget else "stays as configured",
+            )
+        # The layer does not keep its index — its attention does (``MuseGlimmerTextAttention``
+        # stores ``layer_idx``; the decoder-layer __init__ passes it through without saving).
+        if (
+            _gc_state["gc_off"]
+            and self.gradient_checkpointing
+            and self.self_attn.layer_idx >= self.config.num_hidden_layers - _gc_state["budget"]
+        ):
+            self.gradient_checkpointing = False
+            _gc_state["flipped"] += 1
         return original(
             self,
             hidden_states,
