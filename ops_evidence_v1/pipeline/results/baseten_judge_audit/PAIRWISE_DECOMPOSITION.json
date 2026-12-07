@@ -1,0 +1,223 @@
+{
+ "DeepSeek-V4-Pro-0813": {
+  "canary100": {
+   "both correct": {
+    "tie": 66,
+    "inconsistent": 6,
+    "base": 2
+   },
+   "only v3 correct": {
+    "v3": 3,
+    "tie": 1
+   },
+   "neither": {
+    "tie": 12,
+    "base": 4,
+    "inconsistent": 1,
+    "v3": 1
+   },
+   "only base correct": {
+    "base": 4
+   }
+  },
+  "cf40": {
+   "only v3 correct": {
+    "v3": 16
+   },
+   "both correct": {
+    "base": 19,
+    "tie": 3,
+    "v3": 6,
+    "inconsistent": 11
+   },
+   "only base correct": {
+    "base": 6,
+    "inconsistent": 2
+   },
+   "neither": {
+    "tie": 3,
+    "base": 1,
+    "v3": 1
+   }
+  },
+  "id120": {
+   "both correct": {
+    "base": 52,
+    "tie": 6,
+    "v3": 10,
+    "inconsistent": 8
+   },
+   "only v3 correct": {
+    "v3": 27
+   },
+   "neither": {
+    "v3": 3
+   }
+  },
+  "ood120": {
+   "only v3 correct": {
+    "v3": 26,
+    "inconsistent": 1
+   },
+   "both correct": {
+    "base": 32,
+    "inconsistent": 14,
+    "tie": 6,
+    "v3": 20
+   },
+   "neither": {
+    "inconsistent": 2,
+    "tie": 2,
+    "v3": 6,
+    "base": 1
+   },
+   "only base correct": {
+    "base": 2
+   }
+  },
+  "pert60": {
+   "only v3 correct": {
+    "v3": 11,
+    "inconsistent": 1
+   },
+   "neither": {
+    "v3": 1,
+    "inconsistent": 1,
+    "base": 2
+   },
+   "both correct": {
+    "base": 15,
+    "inconsistent": 7,
+    "tie": 2,
+    "v3": 6
+   },
+   "only base correct": {
+    "base": 1
+   }
+  },
+  "real30": {
+   "both correct": {
+    "base": 2,
+    "inconsistent": 5,
+    "tie": 8,
+    "v3": 2
+   },
+   "only v3 correct": {
+    "v3": 10,
+    "base": 1
+   }
+  }
+ },
+ "DeepSeek-V4.1-Flash": {
+  "canary100": {
+   "both correct": {
+    "tie": 68,
+    "inconsistent": 2,
+    "base": 5
+   },
+   "only v3 correct": {
+    "v3": 4
+   },
+   "neither": {
+    "tie": 9,
+    "base": 1,
+    "v3": 1,
+    "inconsistent": 1
+   },
+   "only base correct": {
+    "base": 9
+   }
+  },
+  "cf40": {
+   "only v3 correct": {
+    "v3": 19,
+    "base": 1,
+    "inconsistent": 2
+   },
+   "both correct": {
+    "base": 33,
+    "inconsistent": 7,
+    "v3": 3
+   },
+   "only base correct": {
+    "base": 6,
+    "inconsistent": 2,
+    "v3": 1
+   },
+   "neither": {
+    "inconsistent": 1,
+    "tie": 1,
+    "v3": 4
+   }
+  },
+  "id120": {
+   "both correct": {
+    "base": 65,
+    "inconsistent": 3,
+    "v3": 8
+   },
+   "only v3 correct": {
+    "v3": 35
+   },
+   "neither": {
+    "v3": 5,
+    "base": 3
+   },
+   "only base correct": {
+    "base": 1
+   }
+  },
+  "ood120": {
+   "only v3 correct": {
+    "v3": 28,
+    "base": 2,
+    "inconsistent": 3
+   },
+   "both correct": {
+    "base": 52,
+    "tie": 1,
+    "v3": 16,
+    "inconsistent": 4
+   },
+   "neither": {
+    "v3": 5,
+    "inconsistent": 3,
+    "tie": 1,
+    "base": 2
+   },
+   "only base correct": {
+    "base": 3
+   }
+  },
+  "pert60": {
+   "only v3 correct": {
+    "v3": 15
+   },
+   "only base correct": {
+    "v3": 2,
+    "base": 1
+   },
+   "neither": {
+    "v3": 3,
+    "inconsistent": 1,
+    "base": 4
+   },
+   "both correct": {
+    "base": 26,
+    "v3": 6,
+    "inconsistent": 2
+   }
+  },
+  "real30": {
+   "both correct": {
+    "base": 8,
+    "v3": 7,
+    "inconsistent": 4,
+    "tie": 2
+   },
+   "only v3 correct": {
+    "v3": 9
+   }
+  }
+ }
+}

@@ -1,0 +1,23 @@
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.6,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.6
+    }
+  },
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "top_k": -1,
+  "max_tokens": 448,
+  "rows_file": "base_real30_t00_greedy_rows.jsonl",
+  "rows_bytes": 33996,
+  "rows_sha256": "4917a72e0539ddbf4504666268871d135c4dfa8214f337d7ee17efc015051ce8"
+}

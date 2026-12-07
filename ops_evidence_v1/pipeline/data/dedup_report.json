@@ -1,0 +1,27 @@
+{
+  "schema": "analysis_first_with_boxed",
+  "counts": {
+    "sft_train": 1200,
+    "sft_val": 120,
+    "grpo_train": 600,
+    "eval_id": 120,
+    "eval_ood": 120,
+    "eval_real_wsl_30": 30,
+    "wc_calibration_50": 50
+  },
+  "sha256": {
+    "sft_train": "a398258e89eeaea3a47434ce3af0d3e4d35266dadc387590388b860130d47e65",
+    "sft_val": "d82909a2c7025ceae60d3cdaf96f5808eee13c189beeb2d1e356fe9be76fe16b",
+    "grpo_train": "d0ff1ce4065f541fa30ce589d97e2bb60106379609d3dcbcfeea193bbbb34200",
+    "eval_id": "4b5546819904c8fd6c2529fdfc887f693a382bd8308ac8d5d962971b860ba24d",
+    "eval_ood": "ef068ad829890f40776aff41e1378fc1b8c1390e128ba9428400feac2bd8740d",
+    "eval_real_wsl_30": "64d184ed7fc9fd92432ac2b273b372e23d89daf4dff93e3701e3ca5eb7bace78",
+    "wc_calibration_50": "7138a4cf7d4b431fd281e8b9c2487f3159b19a9b04f80f19fd61c466a4c3ecc5"
+  },
+  "exact_prompt_duplicates": 0,
+  "exact_bundle_duplicates": 0,
+  "cross_split_host_overlap": 0,
+  "train_vs_ood_fault_overlap": 0,
+  "train_vs_ood_service_overlap": 0,
+  "max_ood_vs_sft_5gram_jaccard": 0.177
+}

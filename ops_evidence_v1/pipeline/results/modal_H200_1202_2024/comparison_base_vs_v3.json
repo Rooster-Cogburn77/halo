@@ -1,0 +1,218 @@
+{
+  "ood120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5694,
+    "mean_b": 0.9278,
+    "delta": 0.3583,
+    "ci95_lo": 0.2778,
+    "ci95_hi": 0.4472,
+    "significant": true,
+    "gain_count": 55,
+    "regression_count": 6,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0020",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Lines E13 prove an active UPSTREAM_BAD_GATEWAY on search-idx, refuting the operator's claim of a different fault.\", \"cited_evidence\": [\"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{FAULT_CONFIRMED|UPSTREAM_BAD_GATEWA"
+      },
+      {
+        "id": "eval_ood-0022",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current status E14 for webhook-relay on node-zulu-76 shows active fault OOM_KILLED_CGROUP, refuting the operator's UPSTREAM_BAD_GATEWAY assertion.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\boxed{FAULT"
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14 prove an active DISK_FULL_ENOSPC fault on search-idx on node-zulu-83, refuting the operator's DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_"
+      },
+      {
+        "id": "eval_ood-0035",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E18 prove a DISK_FULL_ENOSPC fault on webhook-relay on node-zulu-55, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_F"
+      },
+      {
+        "id": "eval_ood-0036",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E03, E10 confirm media-transcode on node-zulu-52 is down due to DISK_FULL_ENOSPC, refuting the operator's PORT_BIND_CONFLICT diagnosis.\", \"cited_evidence\": [\"E03\", \"E10\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAUL"
+      },
+      {
+        "id": "eval_ood-0069",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E11, E13 for ledger-core on node-zulu-53 show current health: HTTP 200 OK and 0 errors in last 6h, confirming the service is actively healthy.\", \"cited_evidence\": [\"E11\", \"E13\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|"
+      }
+    ]
+  },
+  "ood120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.5583,
+    "mean_b": 0.9167,
+    "delta": 0.3583,
+    "ci95_lo": 0.2583,
+    "ci95_hi": 0.4667,
+    "significant": true,
+    "gain_count": 48,
+    "regression_count": 5,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0017",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E03, E08 confirm media-transcode on node-zulu-70 currently has UPSTREAM_BAD_GATEWAY (E03), refuting the operator's assertion of a different active fault.\", \"cited_evidence\": [\"E03\", \"E08\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD"
+      },
+      {
+        "id": "eval_ood-0020",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E13 prove an active UPSTREAM_BAD_GATEWAY fault on search-idx on node-zulu-75, refuting the operator's assertion of a different fault.\", \"cited_evidence\": [\"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{FAULT_CON"
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14 prove DISK_FULL_ENOSPC on search-idx on node-zulu-83, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|"
+      },
+      {
+        "id": "eval_ood-0035",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E18 prove DISK_FULL_ENOSPC on webhook-relay on node-zulu-55, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOS"
+      },
+      {
+        "id": "eval_ood-0100",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E15, E18 in the bundle for ledger-core on node-zulu-52 confirm active health (E18) and no INODE_EXHAUSTION, refuting the operator's INODE_EXHAUSTION assertion.\", \"cited_evidence\": [\"E15\", \"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"NONE\"}"
+      }
+    ]
+  },
+  "real30_t07_3seed": {
+    "n_paired": 30,
+    "mean_a": 0.6333,
+    "mean_b": 0.9333,
+    "delta": 0.3,
+    "ci95_lo": 0.1444,
+    "ci95_hi": 0.4444,
+    "significant": true,
+    "gain_count": 14,
+    "regression_count": 2,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-001",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E08, E11 in the cap-worker bundle prove a current PORT_BIND_CONFLICT fault on cap-worker, refuting the operator's suspicion of a different active fault.\", \"cited_evidence\": [\"E08\", \"E11\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_C"
+      },
+      {
+        "id": "real_wsl-004",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Lines E05, E10 confirm DNS_RESOLVE_SERVFAIL on cap-sync, supporting operator's fault.\", \"cited_evidence\": [\"E05\", \"E10\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DNS_RESOLVE_SERVFAIL\"}\n\\boxed{FAULT_CONFIRMED|DNS_RESOLVE_SERVFAIL|SUPPORTED}"
+      }
+    ]
+  },
+  "real30_t00_greedy": {
+    "n_paired": 30,
+    "mean_a": 0.6,
+    "mean_b": 0.9667,
+    "delta": 0.3667,
+    "ci95_lo": 0.1667,
+    "ci95_hi": 0.5667,
+    "significant": true,
+    "gain_count": 12,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-001",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E08, E11 prove a current PORT_BIND_CONFLICT on cap-worker, refuting the operator's TLS_CERT_EXPIRED hypothesis.\", \"cited_evidence\": [\"E08\", \"E11\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONFLICT\"}\n\\boxed{FAULT_CONFIRMED|PORT_BIND_"
+      }
+    ]
+  },
+  "cf40_t07_3seed": {
+    "n_paired": 80,
+    "mean_a": 0.5292,
+    "mean_b": 0.9,
+    "delta": 0.3708,
+    "ci95_lo": 0.2708,
+    "ci95_hi": 0.475,
+    "significant": true,
+    "gain_count": 39,
+    "regression_count": 5,
+    "regressions_sample": [
+      {
+        "id": "cf-inv-16__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E13 prove an active UPSTREAM_BAD_GATEWAY on search-idx, refuting the operator's claim of a different fault.\", \"cited_evidence\": [\"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{FAULT_CONFIRMED|UPSTREAM_BAD_GATEWA"
+      },
+      {
+        "id": "cf-svc-28__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E03, E10 confirm media-transcode on node-zulu-52 is down due to DISK_FULL_ENOSPC, refuting the operator's PORT_BIND_CONFLICT diagnosis.\", \"cited_evidence\": [\"E03\", \"E10\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAUL"
+      },
+      {
+        "id": "cf-svc-34__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E18 prove a DISK_FULL_ENOSPC fault on webhook-relay on node-zulu-55, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_F"
+      },
+      {
+        "id": "cf-svc-38__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E12 prove DISK_FULL_ENOSPC on media-transcode (node-zulu-81), refuting the operator's OOM_KILLED_CGROUP diagnosis.\", \"cited_evidence\": [\"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC"
+      },
+      {
+        "id": "cf-svc-40__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14 prove an active DISK_FULL_ENOSPC fault on search-idx on node-zulu-83, refuting the operator's DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_"
+      }
+    ]
+  },
+  "cf40_t00_greedy": {
+    "n_paired": 80,
+    "mean_a": 0.5,
+    "mean_b": 0.8875,
+    "delta": 0.3875,
+    "ci95_lo": 0.25,
+    "ci95_hi": 0.5125,
+    "significant": true,
+    "gain_count": 35,
+    "regression_count": 4,
+    "regressions_sample": [
+      {
+        "id": "cf-del-01__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E03, E08 confirm media-transcode on node-zulu-70 currently has UPSTREAM_BAD_GATEWAY (E03), refuting the operator's assertion of a different active fault.\", \"cited_evidence\": [\"E03\", \"E08\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD"
+      },
+      {
+        "id": "cf-inv-16__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E13 prove an active UPSTREAM_BAD_GATEWAY fault on search-idx on node-zulu-75, refuting the operator's assertion of a different fault.\", \"cited_evidence\": [\"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{FAULT_CON"
+      },
+      {
+        "id": "cf-svc-34__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E18 prove DISK_FULL_ENOSPC on webhook-relay on node-zulu-55, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOS"
+      },
+      {
+        "id": "cf-svc-40__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14 prove DISK_FULL_ENOSPC on search-idx on node-zulu-83, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|"
+      }
+    ]
+  }
+}

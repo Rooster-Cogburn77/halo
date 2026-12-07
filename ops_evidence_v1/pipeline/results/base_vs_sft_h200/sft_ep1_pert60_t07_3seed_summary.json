@@ -1,0 +1,30 @@
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.9278,
+  "std_across_seeds": 0.0157,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.9167
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.9167
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.95
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 110323,
+  "rows_sha256": "751361c280b06d47d74064683f4133655519bccb8255f323a1d089388b04a30f"
+}

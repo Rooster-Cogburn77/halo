@@ -1,0 +1,553 @@
+/usr/local/lib/python3.12/dist-packages/transformers/training_args.py:1541: FutureWarning: `gradient_checkpointing` is deprecated and will be removed in v6. Use `activation_checkpointing` instead.
+  warnings.warn(f"`{old}` is deprecated and will be removed in v6. Use `{new}` instead.", FutureWarning)
+[INFO|training_args.py:1845] 2026-12-02 05:52:42,963 >> PyTorch: setting up devices
+12/02/2026 05:52:43 - INFO - halo.distributed.parallelism_config - ============================================================
+PARALLELISM: DATA PARALLEL
+  World: 1 (1 nodes × 1 GPUs)
+  Data parallel: 1 distinct batches
+  Gradient sync: 1 ranks
+============================================================
+12/02/2026 05:52:43 - INFO - halo.runtime.filesystem - Shared-filesystem scope: {'DIST_SHARED_FILESYSTEM': 'shared', 'DIST_INPUT_SHARED_FILESYSTEM': 'shared', 'DIST_OUTPUT_SHARED_FILESYSTEM': 'shared'} (set DIST_SHARED_FILESYSTEM=0 for per-node local storage).
+[INFO|configuration_utils.py:1035] 2026-12-02 05:52:44,307 >> loading configuration file /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12/config.json
+[INFO|configuration_utils.py:1109] 2026-12-02 05:52:44,308 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": 151643,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": false,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+12/02/2026 05:52:44 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /pipeline/data/grpo_train_v2.jsonl] Main (rank 0)...
+12/02/2026 05:52:44 - INFO - halo.data.sources.loading - Loading dataset from local file: /pipeline/data/grpo_train_v2.jsonl
+
+Generating train split: 0 examples [00:00, ? examples/s][AGenerating train split: 600 examples [00:00, 54426.71 examples/s]
+12/02/2026 05:52:46 - INFO - halo.data.pipeline.coordinated_map - [loading dataset /pipeline/data/grpo_train_v2.jsonl] Main (rank 0) completed
+12/02/2026 05:52:46 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0)...
+
+filtering empty prompt (train):   0%|          | 0/588 [00:00<?, ? examples/s][Afiltering empty prompt (train): 100%|██████████| 588/588 [00:00<00:00, 3758.84 examples/s]
+12/02/2026 05:52:46 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (train))] Main (rank 0) completed
+12/02/2026 05:52:46 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0)...
+
+filtering empty prompt (test):   0%|          | 0/12 [00:00<?, ? examples/s][Afiltering empty prompt (test): 100%|██████████| 12/12 [00:00<00:00, 84.76 examples/s]
+12/02/2026 05:52:47 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering empty prompt (test))] Main (rank 0) completed
+12/02/2026 05:52:47 - INFO - halo.data.sources.loading - Training data after schema normalization: 588
+12/02/2026 05:52:47 - INFO - halo.data.sources.loading - Columns in training dataset: ['id', 'cell', 'double_decoy', 'style', 'prompt', 'answer']
+12/02/2026 05:52:47 - INFO - halo.data.sources.loading - Test data after schema normalization: 12
+12/02/2026 05:52:47 - INFO - halo.data.sources.loading - Columns in test dataset: ['id', 'cell', 'double_decoy', 'style', 'prompt', 'answer']
+[INFO|configuration_utils.py:1035] 2026-12-02 05:52:47,268 >> loading configuration file /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12/config.json
+[INFO|configuration_utils.py:1109] 2026-12-02 05:52:47,270 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": 151643,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": false,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+[INFO|configuration_utils.py:1154] 2026-12-02 05:52:47,271 >> Generate config GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 151643,
+  "use_cache": false
+}
+
+[INFO|configuration_utils.py:1035] 2026-12-02 05:52:47,366 >> loading configuration file /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12/config.json
+[INFO|configuration_utils.py:1109] 2026-12-02 05:52:47,367 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": 151643,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": false,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+12/02/2026 05:52:47 - WARNING - halo.models.attention.backend_setup - cuDNN SDPA is off on this SM 9.0 GPU: cuDNN 9.19.0 returns NaN in the query gradient of a masked call at a key length 64 mod 128 (pytorch/pytorch#196678), which a padded batch hits as a skipped optimizer step. Masked SDPA calls run the mem-efficient kernel instead. cuDNN 9.26.0 lifts this.
+12/02/2026 05:52:47 - INFO - halo.model_loading.liger.dispatch - Applying Liger Kernel for qwen3: {'rope': True, 'cross_entropy': True, 'fused_linear_cross_entropy': False, 'rms_norm': True, 'swiglu': True}
+12/02/2026 05:52:47 - INFO - halo.model_loading.liger.dispatch - ✓ Liger Kernel applied for qwen3
+[INFO|configuration_utils.py:1035] 2026-12-02 05:52:47,396 >> loading configuration file /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12/config.json
+[INFO|configuration_utils.py:1109] 2026-12-02 05:52:47,397 >> Model config Qwen3Config {
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": 151643,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": false,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+[INFO|modeling_utils.py:761] 2026-12-02 05:52:50,631 >> loading weights file /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12/model.safetensors
+[INFO|configuration_utils.py:1154] 2026-12-02 05:52:50,631 >> Generate config GenerationConfig {
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "output_attentions": false,
+  "output_hidden_states": false,
+  "pad_token_id": 151643,
+  "use_cache": false
+}
+
+
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s][A
+Loading weights:  91%|█████████ | 363/398 [00:01<00:00, 362.43it/s][ALoading weights: 100%|██████████| 398/398 [00:01<00:00, 366.23it/s]
+[INFO|configuration_utils.py:1108] 2026-12-02 05:53:15,458 >> loading configuration file /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12/generation_config.json
+[INFO|configuration_utils.py:1154] 2026-12-02 05:53:15,459 >> Generate config GenerationConfig {
+  "bos_token_id": 151643,
+  "do_sample": true,
+  "eos_token_id": [
+    151645,
+    151643
+  ],
+  "pad_token_id": 151643,
+  "temperature": 0.7,
+  "top_k": 20,
+  "top_p": 0.8
+}
+
+12/02/2026 05:53:15 - INFO - halo.model_loading.buffer_repair - Fixed 1 rotary embedding inv_freq buffer(s) to float32
+12/02/2026 05:53:15 - INFO - halo.model_loading.parallel.loader - Model loaded with standard DDP
+12/02/2026 05:53:15 - INFO - halo.entrypoints.model_setup - Tokenizer: Qwen2Tokenizer(name_or_path='/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12', vocab_size=151643, model_max_length=3584, padding_side='right', truncation_side='right', special_tokens={'eos_token': '<|im_end|>', 'pad_token': '<|endoftext|>'}, added_tokens_decoder={
+	151643: AddedToken("<|endoftext|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151644: AddedToken("<|im_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151645: AddedToken("<|im_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151646: AddedToken("<|object_ref_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151647: AddedToken("<|object_ref_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151648: AddedToken("<|box_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151649: AddedToken("<|box_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151650: AddedToken("<|quad_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151651: AddedToken("<|quad_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151652: AddedToken("<|vision_start|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151653: AddedToken("<|vision_end|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151654: AddedToken("<|vision_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151655: AddedToken("<|image_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151656: AddedToken("<|video_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=True),
+	151657: AddedToken("<tool_call>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151658: AddedToken("</tool_call>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151659: AddedToken("<|fim_prefix|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151660: AddedToken("<|fim_middle|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151661: AddedToken("<|fim_suffix|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151662: AddedToken("<|fim_pad|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151663: AddedToken("<|repo_name|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151664: AddedToken("<|file_sep|>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151665: AddedToken("<tool_response>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151666: AddedToken("</tool_response>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151667: AddedToken("<think>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+	151668: AddedToken("</think>", rstrip=False, lstrip=False, single_word=False, normalized=False, special=False),
+})
+12/02/2026 05:53:15 - INFO - halo.entrypoints.model_setup - Model config: Qwen3Config {
+  "_halo_liger_applied_config": {
+    "cross_entropy": true,
+    "fused_linear_cross_entropy": false,
+    "rms_norm": true,
+    "rope": true,
+    "swiglu": true
+  },
+  "_halo_sinks_reset": true,
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "dtype": "bfloat16",
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+  "hidden_size": 2560,
+  "initializer_range": 0.02,
+  "intermediate_size": 9728,
+  "layer_types": [
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention",
+    "full_attention"
+  ],
+  "max_position_embeddings": 262144,
+  "max_window_layers": 36,
+  "model_type": "qwen3",
+  "num_attention_heads": 32,
+  "num_hidden_layers": 36,
+  "num_key_value_heads": 8,
+  "pad_token_id": 151643,
+  "rms_norm_eps": 1e-06,
+  "rope_parameters": {
+    "rope_theta": 5000000,
+    "rope_type": "default"
+  },
+  "sliding_window": null,
+  "tie_word_embeddings": true,
+  "transformers_version": "5.24.1",
+  "use_cache": false,
+  "use_sliding_window": false,
+  "vocab_size": 151936
+}
+
+12/02/2026 05:53:15 - WARNING - halo.data.pipeline.map_cache_key - Dataset-map cache fingerprint for build_rlvr_row_fn.<locals>.process_for_rlvr skips a value of type OnlineGRPOScriptArguments it cannot fingerprint — changes to that value will NOT invalidate the cache. If it affects the map output, thread it through cache_key_extras.
+12/02/2026 05:53:15 - INFO - halo.data.pipeline.coordinated_map - [map operation (Processing dataset for RLVR Online GRPO)] Main (rank 0)...
+
+Processing dataset for RLVR Online GRPO (num_proc=17):   0%|          | 0/588 [00:00<?, ? examples/s][A
+Processing dataset for RLVR Online GRPO (num_proc=17):   0%|          | 1/588 [00:02<20:57,  2.14s/ examples][A
+Processing dataset for RLVR Online GRPO (num_proc=17):  46%|████▌     | 269/588 [00:03<00:03, 105.63 examples/s][A
+Processing dataset for RLVR Online GRPO (num_proc=17):  87%|████████▋ | 509/588 [00:04<00:00, 153.51 examples/s][AProcessing dataset for RLVR Online GRPO (num_proc=17): 100%|██████████| 588/588 [00:10<00:00, 53.53 examples/s] 
+num_proc must be <= 12. Reducing num_proc to 12 for dataset of size 12.
+12/02/2026 05:53:33 - WARNING - datasets.arrow_dataset - num_proc must be <= 12. Reducing num_proc to 12 for dataset of size 12.
+
+Processing dataset for RLVR Online GRPO (num_proc=12):   0%|          | 0/12 [00:00<?, ? examples/s][A
+Processing dataset for RLVR Online GRPO (num_proc=12):   8%|▊         | 1/12 [00:01<00:12,  1.11s/ examples][A
+Processing dataset for RLVR Online GRPO (num_proc=12):  67%|██████▋   | 8/12 [00:02<00:00,  4.31 examples/s][AProcessing dataset for RLVR Online GRPO (num_proc=12): 100%|██████████| 12/12 [00:06<00:00,  1.72 examples/s]
+12/02/2026 05:53:43 - INFO - halo.data.pipeline.coordinated_map - [map operation (Processing dataset for RLVR Online GRPO)] Main (rank 0) completed
+12/02/2026 05:53:43 - INFO - halo.data.pipeline.coordinated_map - [filter operation (filtering rejected prompt)] Main (rank 0)...
+
+filtering rejected prompt (num_proc=17):   0%|          | 0/588 [00:00<?, ? examples/s][A
+filtering rejected prompt (num_proc=17):  12%|█▏        | 70/588 [00:01<00:08, 62.31 examples/s][Afiltering rejected prompt (num_proc=17):  12%|█▏        | 70/588 [00:01<00:13, 37.68 examples/s]
+Traceback (most recent call last):
+  File "/workspace/halo/runtime/consensus.py", line 144, in _raise_joined_failure
+    join(f"{type(failure).__name__}: {failure}")
+  File "/workspace/halo/runtime/consensus.py", line 387, in <lambda>
+    _raise_joined_failure(failure, lambda reason: store_reject_across_ranks(tag, reason, what))
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/halo/runtime/consensus.py", line 370, in store_reject_across_ranks
+    raise exc_type(local_reason)
+RuntimeError: RuntimeError: One of the subprocesses has abruptly died during map operation.To debug the error, disable multiprocessing.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/scripts/training/grpo/online.py", line 317, in <module>
+    with_distributed_teardown(main)()
+  File "/workspace/halo/entrypoints/script.py", line 331, in wrapper
+    result = main_fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scripts/training/grpo/online.py", line 187, in main
+    processed_ds = coordinated_map_and_filter(
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 415, in coordinated_map_and_filter
+    filtered = coordinated_filter(
+               ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 259, in coordinated_filter
+    return _cached_map_or_filter("filter", dataset, filter_fn, desc, num_proc, filter_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 229, in _cached_map_or_filter
+    return coordinated_dataset_operation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 322, in coordinated_dataset_operation
+    result = run_load_rank_first(functools.partial(operation_fn, **operation_kwargs), operation_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 289, in run_load_rank_first
+    _reject_operation_failure(failure, operation_name)
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 277, in _reject_operation_failure
+    store_join_recorded_failure("dataset_op", failure, f"Dataset operation {operation_name!r}")
+  File "/workspace/halo/runtime/consensus.py", line 387, in store_join_recorded_failure
+    _raise_joined_failure(failure, lambda reason: store_reject_across_ranks(tag, reason, what))
+  File "/workspace/halo/runtime/consensus.py", line 146, in _raise_joined_failure
+    raise failure from uniform
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 267, in _run_or_record
+    result = work()
+             ^^^^^^
+  File "/workspace/halo/data/pipeline/coordinated_map.py", line 230, in <lambda>
+    lambda **kwargs: run_operation(fn, desc=desc, **op_kwargs, **kwargs),
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/datasets/dataset_dict.py", line 1090, in filter
+    k: dataset.filter(
+       ^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py", line 576, in wrapper
+    out: Union["Dataset", "DatasetDict"] = func(self, *args, **kwargs)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/datasets/fingerprint.py", line 468, in wrapper
+    out = func(dataset, *args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py", line 4253, in filter
+    indices = self.map(
+              ^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py", line 576, in wrapper
+    out: Union["Dataset", "DatasetDict"] = func(self, *args, **kwargs)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/datasets/arrow_dataset.py", line 3624, in map
+    for rank, done, content in iflatmap_unordered(
+  File "/usr/local/lib/python3.12/dist-packages/datasets/utils/py_utils.py", line 617, in iflatmap_unordered
+    raise RuntimeError(
+RuntimeError: One of the subprocesses has abruptly died during map operation.To debug the error, disable multiprocessing.

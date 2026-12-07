@@ -1,0 +1,37 @@
+== python ==
+python                (absent)
+python3               Python 3.12.3
+/usr/bin/python3      Python 3.12.3
+/usr/local/bin/python3(absent)
+== vllm ==
+which vllm: /usr/local/bin/vllm
+shebang: #!/usr/bin/python3
+vllm --version: 0.32.0
+== vllm import under the image python3 ==
+vllm 0.32.0 under python 3.12.3 /usr/bin/python3
+== torch/cuda ==
+torch 2.13.0+cu130 cuda_available True device NVIDIA H200
+== path ==
+/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+== os ==
+PRETTY_NAME="Ubuntu 24.04.3 LTS"
+NAME="Ubuntu"
+== gpu ==
+NVIDIA H200, 143771 MiB, 620.70.06
+== disk ==
+Filesystem      Size  Used Avail Use% Mounted on
+none            512G  4.0K  512G   1% /
+none            512G  4.0K  512G   1% /
+== mounts ==
+lrwxrwxrwx 1 root root 42 Dec  3 02:48 /vol -> /__modal/volumes/vo-CpAx1dt1pxJDzefHAi91yO
+ckpt25
+v3
+== eval files ==
+total 64
+drwxr-xr-x 1 root root  4096 Dec  3 02:47 .
+drwxr-xr-x 1 root root   120 Dec  3 02:48 ..
+-rw-r--r-- 1 root root 19406 Dec  3 02:47 eval_model_cli.py
+-rw-r--r-- 1 root root 41983 Dec  3 02:47 eval_ops.py
+== env names ==
+CRIU_CUDA_PLUGIN_DIR CUDA_HOME CUDA_VERSION DEBIAN_FRONTEND HOME LD_LIBRARY_PATH MODAL_CLOUD_PROVIDER MODAL_CONTAINER_ARGUMENTS_PATH MODAL_IMAGE_ID MODAL_REGION MODAL_SANDBOX_ID MODAL_TASK_ID NVARCH NVIDIA_DRIVER_CAPABILITIES NVIDIA_REQUIRE_CUDA NVIDIA_VISIBLE_DEVICES NV_CUDA_CUDART_VERSION PATH PIP_DEFAULT_TIMEOUT PIP_NO_CACHE_DIR PIP_ROOT_USER_ACTION PWD PYTHONHASHSEED PYTHONPATH SHLVL SOURCE_DATE_EPOCH SSL_CERT_DIR TERM TORCH_CUDA_ARCH_LIST UV_BREAK_SYSTEM_PACKAGES UV_CACHE_DIR UV_COMPILE_BYTECODE UV_HTTP_TIMEOUT UV_INDEX_STRATEGY UV_LINK_MODE UV_OVERRIDE UV_PYTHON_INSTALL_DIR VLLM_BUILD_COMMIT VLLM_BUILD_PIPELINE VLLM_BUILD_URL VLLM_ENABLE_CUDA_COMPATIBILITY VLLM_ENFORCE_STRICT_TOOL_CALLING VLLM_IMAGE_TAG VLLM_NCCL_SO_PATH VLLM_SERVER_DEV_MODE VLLM_USAGE_SOURCE VLLM_USE_V2_MODEL_RUNNER _ 
+== end report ==

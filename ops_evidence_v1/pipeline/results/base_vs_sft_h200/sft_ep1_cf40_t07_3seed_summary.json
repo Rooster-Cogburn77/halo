@@ -1,0 +1,34 @@
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.8458,
+  "std_across_seeds": 0.0257,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.8125,
+      "pair_pass_rate": 0.65
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.875,
+      "pair_pass_rate": 0.75
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.85,
+      "pair_pass_rate": 0.7
+    }
+  },
+  "mean_pair_pass_rate": 0.7,
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 154858,
+  "rows_sha256": "13d0cfb763386da7db486d6b421bd54cdae50cee14acfcf162c8e2af33520bb7"
+}

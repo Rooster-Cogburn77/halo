@@ -1,0 +1,21 @@
+{
+  "model": "sft_ep1",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.7,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.7,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_canary100_t00_rows.jsonl",
+  "rows_bytes": 21896,
+  "rows_sha256": "c0e048625437ec02c3c689d013b13d48e4bbe75d5a1dee12e269d962f6ef7171"
+}

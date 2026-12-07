@@ -1,0 +1,72 @@
+{
+ "dedup_report.json": {
+  "sha256": "2392839a0d9f6ac2e8811dfa799dedcf1f861e6796841ecd8c198070c4953df2",
+  "bytes": 1060,
+  "rows": null
+ },
+ "eval_canary_100.jsonl": {
+  "sha256": "d696b796a04341553bd7db3ad2a6594ea829390f0d64cdd836fe6c7ab6814568",
+  "bytes": 22710,
+  "rows": 100
+ },
+ "eval_counterfactual_40pairs.jsonl": {
+  "sha256": "41bdc8714cf7e0433faefea41509f33acbd2c31084256320b73beca2a664127d",
+  "bytes": 375023,
+  "rows": 80
+ },
+ "eval_id_120.jsonl": {
+  "sha256": "4b5546819904c8fd6c2529fdfc887f693a382bd8308ac8d5d962971b860ba24d",
+  "bytes": 568265,
+  "rows": 120
+ },
+ "eval_ood_120.jsonl": {
+  "sha256": "ef068ad829890f40776aff41e1378fc1b8c1390e128ba9428400feac2bd8740d",
+  "bytes": 575869,
+  "rows": 120
+ },
+ "eval_perturbed_60.jsonl": {
+  "sha256": "95a87438458412e3e6adb7536e78b454486ed390410c7b76ca4bb4287d62e75f",
+  "bytes": 317438,
+  "rows": 60
+ },
+ "eval_real_wsl_30.jsonl": {
+  "sha256": "64d184ed7fc9fd92432ac2b273b372e23d89daf4dff93e3701e3ca5eb7bace78",
+  "bytes": 80446,
+  "rows": 30
+ },
+ "grpo_train.jsonl": {
+  "sha256": "d0ff1ce4065f541fa30ce589d97e2bb60106379609d3dcbcfeea193bbbb34200",
+  "bytes": 2523591,
+  "rows": 600
+ },
+ "grpo_train_v2.jsonl": {
+  "sha256": "195ef1d7582335d80497a65260e79cd41163ee2739aabc46fa2e42effecb409d",
+  "bytes": 2621445,
+  "rows": 600
+ },
+ "grpo_train_v3.jsonl": {
+  "sha256": "2c4399407c19e84b62fcb0a23aca5cbb9805266730d1bf624f78ddae05b0d3ca",
+  "bytes": 2634820,
+  "rows": 600
+ },
+ "sft_train.jsonl": {
+  "sha256": "a398258e89eeaea3a47434ce3af0d3e4d35266dadc387590388b860130d47e65",
+  "bytes": 5509316,
+  "rows": 1200
+ },
+ "sft_val.jsonl": {
+  "sha256": "d82909a2c7025ceae60d3cdaf96f5808eee13c189beeb2d1e356fe9be76fe16b",
+  "bytes": 549384,
+  "rows": 120
+ },
+ "wc_calibration_50.jsonl": {
+  "sha256": "7138a4cf7d4b431fd281e8b9c2487f3159b19a9b04f80f19fd61c466a4c3ecc5",
+  "bytes": 226267,
+  "rows": 50
+ },
+ "wc_calibration_v2_30.jsonl": {
+  "sha256": "67effa6b494dbd9bd09b146d8ce173b0cb4fbb6eed7010d9b208696626e35c13",
+  "bytes": 137933,
+  "rows": 30
+ }
+}

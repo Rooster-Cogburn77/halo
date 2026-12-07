@@ -1,0 +1,54 @@
++ python3 --version && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+Python 3.12.3
+NVIDIA H200, 143771 MiB, 595.112.07
++ ls -lh /outputs/checkpoints/sft-qwen3-4b-ops-v1 /outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36 /outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72
+/outputs/checkpoints/sft-qwen3-4b-ops-v1:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 03:18 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 03:19 chat_template.jinja
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 03:22 checkpoint-36
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 03:22 checkpoint-72
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 03:19 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 03:19 generation_config.json
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 03:22 log
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 03:22 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 03:19 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 03:19 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup 5.9K Dec  2 03:19 training_args.bin
+
+/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 03:19 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 03:19 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 03:18 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 03:18 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 03:19 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 03:19 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 03:19 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 03:19 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup  15K Dec  2 03:19 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.9K Dec  2 03:19 training_args.bin
+
+/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 03:22 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 03:22 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 03:21 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 03:21 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 03:22 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 03:22 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 03:22 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 03:22 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup  29K Dec  2 03:22 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.9K Dec  2 03:22 training_args.bin
+=== Starting vLLM: base (Qwen/Qwen3-4B-Instruct-2507) ===
+[wait] vLLM base starting (0s)...
+Traceback (most recent call last):
+  File "/pipeline/h200_eval_driver.py", line 145, in <module>
+    proc, log_f = start_vllm(model_path, arm_name, f"vllm_{arm_name}.log", tokenizer_path=tok_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pipeline/h200_eval_driver.py", line 45, in start_vllm
+    raise RuntimeError(f"vLLM exited rc={proc.returncode} for {served_name}:\n{tail}")
+RuntimeError: vLLM exited rc=1 for base:
+/usr/bin/python3: Error while finding module specification for 'vllm.entrypoints.openai.api_server' (ModuleNotFoundError: No module named 'vllm')
+

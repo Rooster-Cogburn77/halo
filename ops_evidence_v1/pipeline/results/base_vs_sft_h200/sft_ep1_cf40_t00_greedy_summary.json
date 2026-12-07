@@ -1,0 +1,22 @@
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.8625,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.8625,
+      "pair_pass_rate": 0.725
+    }
+  },
+  "mean_pair_pass_rate": 0.725,
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_cf40_t00_greedy_rows.jsonl",
+  "rows_bytes": 51413,
+  "rows_sha256": "e2f2e0906d23c2a3324afbd61ec8bd22315942668f28d11d7732da953f8fc567"
+}

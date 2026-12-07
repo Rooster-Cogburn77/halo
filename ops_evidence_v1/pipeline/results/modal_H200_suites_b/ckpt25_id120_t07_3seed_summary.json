@@ -1,0 +1,33 @@
+{
+  "model": "ckpt25",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.9722,
+  "std_across_seeds": 0.0104,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.9583
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.975
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.9833
+    }
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "max_tokens": 448,
+  "rows_file": "ckpt25_id120_t07_3seed_rows.jsonl",
+  "rows_bytes": 188690,
+  "rows_sha256": "f632223161e994548c66d94c399ce9029ba4159fa1e5fb6a262624d7b082c330"
+}

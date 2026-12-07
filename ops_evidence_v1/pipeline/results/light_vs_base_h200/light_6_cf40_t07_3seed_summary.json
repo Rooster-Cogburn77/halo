@@ -1,0 +1,34 @@
+{
+  "model": "light_6",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.3792,
+  "std_across_seeds": 0.0386,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.4125,
+      "pair_pass_rate": 0.2
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.4,
+      "pair_pass_rate": 0.1
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.325,
+      "pair_pass_rate": 0.125
+    }
+  },
+  "mean_pair_pass_rate": 0.1417,
+  "temperature": 0.7,
+  "rows_file": "light_6_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 177639,
+  "rows_sha256": "f9bd17f6e3b35db0b29d2eca4d5a591a5ab092c3b3f6a3c2ab8c137abc3088ad"
+}

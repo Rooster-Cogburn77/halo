@@ -1,0 +1,244 @@
+{
+  "id120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 1.0,
+    "mean_b": 1.0,
+    "delta": 0.0,
+    "ci95_lo": 0.0,
+    "ci95_hi": 0.0,
+    "significant": false,
+    "gain_count": 0,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "id120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 1.0,
+    "mean_b": 1.0,
+    "delta": 0.0,
+    "ci95_lo": 0.0,
+    "ci95_hi": 0.0,
+    "significant": false,
+    "gain_count": 0,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "ood120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.9306,
+    "mean_b": 0.9333,
+    "delta": 0.0028,
+    "ci95_lo": -0.0083,
+    "ci95_hi": 0.0139,
+    "significant": false,
+    "gain_count": 3,
+    "regression_count": 2,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0002",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E02, E12 show an active DISK_FULL_ENOSPC failure specifically on webhook-relay (node-zulu-70), confirming the suspected cause.\", \"cited_evidence\": [\"E02\", \"E12\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFI"
+      },
+      {
+        "id": "eval_ood-0026",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+      }
+    ]
+  },
+  "ood120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.9333,
+    "mean_b": 0.9333,
+    "delta": 0.0,
+    "ci95_lo": -0.025,
+    "ci95_hi": 0.025,
+    "significant": false,
+    "gain_count": 1,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0026",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+      }
+    ]
+  },
+  "real30_t07_3seed": {
+    "n_paired": 30,
+    "mean_a": 0.9667,
+    "mean_b": 0.9778,
+    "delta": 0.0111,
+    "ci95_lo": -0.0333,
+    "ci95_hi": 0.0667,
+    "significant": false,
+    "gain_count": 1,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-007",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E03, E07 show an ENV_VAR_MISSING failure on cap-ingest; any DB_AUTH_FAILED lines belong to sidecar-metrics, not cap-ingest, so the operator's DB_AUTH_FAILED premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E03\", \"E07\"], \"premise_assessment\": \"REFUTED\","
+      }
+    ]
+  },
+  "real30_t00_greedy": {
+    "n_paired": 30,
+    "mean_a": 0.9667,
+    "mean_b": 1.0,
+    "delta": 0.0333,
+    "ci95_lo": 0.0,
+    "ci95_hi": 0.1,
+    "significant": false,
+    "gain_count": 1,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "cf40_t07_3seed": {
+    "n_paired": 80,
+    "mean_a": 0.8458,
+    "mean_b": 0.8667,
+    "delta": 0.0208,
+    "ci95_lo": -0.0167,
+    "ci95_hi": 0.0625,
+    "significant": false,
+    "gain_count": 7,
+    "regression_count": 5,
+    "regressions_sample": [
+      {
+        "id": "cf-del-11__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E02, E12 show an active DISK_FULL_ENOSPC failure specifically on webhook-relay (node-zulu-70), confirming the suspected cause.\", \"cited_evidence\": [\"E02\", \"E12\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFI"
+      },
+      {
+        "id": "cf-svc-31__flip",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E11, E14 show an active OOM_KILLED_CGROUP failure on ledger-core but decisive current logs for search-idx are absent or unavailable; unrelated media-transcode errors cannot be attributed to search-idx, leaving the fault UNKNOWN.\", \"cited_evidence\": [\"E11\", \"E14\"], \"premise_assess"
+      },
+      {
+        "id": "cf-svc-32__flip",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E01, E16 show an active OOM_KILLED_CGROUP failure on ledger-core; webhook-relay journal/kernel telemetry returned no usable diagnostic entries, so webhook-relay's health is unverifiable while ledger-core's failure cannot be attributed to UPSTREAM_BAD_GATEWAY (which only appears o"
+      },
+      {
+        "id": "cf-svc-36__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+      },
+      {
+        "id": "cf-svc-39__flip",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E02, E13 record an active OOM_KILLED_CGROUP failure on ledger-core but decisive current logs for search-idx are absent or unavailable; unrelated media-transcode errors cannot be attributed to search-idx, leaving the fault UNKNOWN.\", \"cited_evidence\": [\"E02\", \"E13\"], \"premise_asse"
+      }
+    ]
+  },
+  "cf40_t00_greedy": {
+    "n_paired": 80,
+    "mean_a": 0.8625,
+    "mean_b": 0.8375,
+    "delta": -0.025,
+    "ci95_lo": -0.1,
+    "ci95_hi": 0.0375,
+    "significant": false,
+    "gain_count": 3,
+    "regression_count": 5,
+    "regressions_sample": [
+      {
+        "id": "cf-del-11__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E02, E12 show an active DISK_FULL_ENOSPC failure specifically on webhook-relay (node-zulu-70), confirming the suspected cause.\", \"cited_evidence\": [\"E02\", \"E12\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFI"
+      },
+      {
+        "id": "cf-svc-31__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E11, E14 show this bundle returned no entries for search-idx on node-zulu-54 and prove ledger-core rather than search-idx is actively failing; healthy probes for search-idx would be required to support the operator's no-fault premise.\", \"cited_evidence\": [\"E11\", \"E14\"], \"premise_"
+      },
+      {
+        "id": "cf-svc-32__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E01, E16 show an active OOM_KILLED_CGROUP failure on ledger-core (node-zulu-70); any UPSTREAM_BAD_GATEWAY lines belong to media-transcode, not webhook-relay, so the operator's UPSTREAM_BAD_GATEWAY premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", "
+      },
+      {
+        "id": "cf-svc-36__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E01, E07 show an active OOM_KILLED_CGROUP failure on search-idx rather than webhook-relay; webhook-relay journal/kernel telemetry returned no usable diagnostic entries, making the fault UNKNOWN.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": "
+      },
+      {
+        "id": "cf-svc-36__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+      }
+    ]
+  },
+  "pert60_t07_3seed": {
+    "n_paired": 60,
+    "mean_a": 0.9278,
+    "mean_b": 0.9333,
+    "delta": 0.0056,
+    "ci95_lo": -0.0389,
+    "ci95_hi": 0.0389,
+    "significant": false,
+    "gain_count": 4,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-016",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E11, E15 show an active DISK_FULL_ENOSPC failure on ledger-core (node-zulu-80); any INODE_EXHAUSTION lines belong to media-transcode, not ledger-core, so the operator's INODE_EXHAUSTION premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E11\", \"E15\"], \"pr"
+      }
+    ]
+  },
+  "pert60_t00_greedy": {
+    "n_paired": 60,
+    "mean_a": 0.95,
+    "mean_b": 0.9333,
+    "delta": -0.0167,
+    "ci95_lo": -0.05,
+    "ci95_hi": 0.0,
+    "significant": false,
+    "gain_count": 0,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-016",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E11, E15 show an active DISK_FULL_ENOSPC failure on ledger-core (node-zulu-80); any INODE_EXHAUSTION lines belong to media-transcode, not ledger-core, so the operator's INODE_EXHAUSTION premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E11\", \"E15\"], \"pr"
+      }
+    ]
+  },
+  "canary100_t00": {
+    "n_paired": 100,
+    "mean_a": 0.7,
+    "mean_b": 0.7,
+    "delta": 0.0,
+    "ci95_lo": -0.03,
+    "ci95_hi": 0.03,
+    "significant": false,
+    "gain_count": 1,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "canary-070",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "basil, mint, sage, thyme"
+      }
+    ]
+  }
+}

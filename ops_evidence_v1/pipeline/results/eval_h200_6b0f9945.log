@@ -1,0 +1,1363 @@
++ python3 --version && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+Python 3.12.3
+NVIDIA H200, 143771 MiB, 595.112.13
++ ls -lh /outputs/checkpoints/sft-qwen3-4b-ops-v1 /outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36 /outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72
+/outputs/checkpoints/sft-qwen3-4b-ops-v1:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 03:18 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 03:19 chat_template.jinja
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 03:54 checkpoint-36
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 03:54 checkpoint-72
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 03:19 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 03:19 generation_config.json
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 03:54 log
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 03:22 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 03:19 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 03:19 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup 5.9K Dec  2 03:19 training_args.bin
+
+/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 03:19 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 03:19 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 03:18 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 03:18 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 03:19 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 03:19 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 03:19 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 03:19 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup  15K Dec  2 03:19 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.9K Dec  2 03:19 training_args.bin
+
+/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 03:22 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 03:22 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 03:21 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 03:21 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 03:22 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 03:22 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 03:22 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 03:22 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup  29K Dec  2 03:22 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.9K Dec  2 03:22 training_args.bin
+=== Starting vLLM: base (Qwen/Qwen3-4B-Instruct-2507) ===
+[wait] vLLM base starting (0s)...
+[wait] vLLM base starting (3s)...
+[wait] vLLM base starting (21s)...
+[wait] vLLM base starting (42s)...
+[wait] vLLM base starting (60s)...
+[wait] vLLM base starting (63s)...
+[wait] vLLM base starting (81s)...
+[wait] vLLM base starting (102s)...
+[wait] vLLM base starting (120s)...
+vLLM READY (123s): {"object":"list","data":[{"id":"base","object":"model","created":1796184644,"owned_by":"vllm","root":"Qwen/Qwen3-4B-Instruct-2507","parent":null,"max_model_len":8192,"permission":[{"id":"modelperm-b27aa2c8bc25c880","object":"model_permission","created":1796184644,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_id120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.5472,
+  "std_across_seeds": 0.0078,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.5583
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.5417
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.5417
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_id120_t07_3seed_rows.jsonl",
+  "rows_bytes": 459588,
+  "rows_sha256": "bef615f45650197caa232752e12402cbdc4f1442d999c22fdb03d5e039298d27",
+  "summary_sha256": "8f141ac96f89b62654e27606b76408a547ed94bbc8b5294b272263b264ab787d"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_id120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.55,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.55
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_id120_t00_greedy_rows.jsonl",
+  "rows_bytes": 151611,
+  "rows_sha256": "ea18b526458668a5e9158f0a15b67a747f79ab6c0bc47181e68f3f202b2abe01",
+  "summary_sha256": "1ce6d868541959a56bd567e7b70f9cd127c59709d2b6edaa7730f18e89f7d1d0"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_ood120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.5361,
+  "std_across_seeds": 0.0157,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.525
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.5583
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.525
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_ood120_t07_3seed_rows.jsonl",
+  "rows_bytes": 471417,
+  "rows_sha256": "f682f29265dbca20ef525478851aca51479bf927198d621c4d97ffa483cf89da",
+  "summary_sha256": "c04fcd5b3be0620a8ffeb78d078b186fb69c85b1b0b5914fda29d62c42c69e10"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_ood120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.5583,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.5583
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_ood120_t00_greedy_rows.jsonl",
+  "rows_bytes": 156139,
+  "rows_sha256": "1b633175c79352d0ad54773adf03d16c67adae67d34870781cb4360c98d482b3",
+  "summary_sha256": "d10f6e9fda0bae1d73ef3b0691fc199dcf4d3f7849138c1a9c2008a3077ec712"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_real30_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.6444,
+  "std_across_seeds": 0.0416,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.6
+    },
+    "137": {
+      "n": 30,
+      "pass_rate": 0.7
+    },
+    "2026": {
+      "n": 30,
+      "pass_rate": 0.6333
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_real30_t07_3seed_rows.jsonl",
+  "rows_bytes": 103288,
+  "rows_sha256": "e0e45614f49a6c63baf7293a334ad478acfbc184cd57bb70dc01b5cfc820d726",
+  "summary_sha256": "c01b60f05c3771c2c6e769fbd553bc3f6e49407911bfced177c5bad97feb6b6f"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_real30_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.6333,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.6333
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_real30_t00_greedy_rows.jsonl",
+  "rows_bytes": 33857,
+  "rows_sha256": "900bafe2d8847f1ec9b0554f34b6d68153950f42dd1ed047e87c6e9b7c76517e",
+  "summary_sha256": "e68ce09cfd9f3f824602bec9fbea6576f4ed1a62a3d174c7c291b2d67b12fd26"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_cf40_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.5208,
+  "std_across_seeds": 0.0328,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.475,
+      "pair_pass_rate": 0.175
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.5375,
+      "pair_pass_rate": 0.225
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.55,
+      "pair_pass_rate": 0.275
+    }
+  },
+  "mean_pair_pass_rate": 0.225,
+  "temperature": 0.7,
+  "rows_file": "base_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 329913,
+  "rows_sha256": "ee5f64af65d90726d4fa1a075b9ddb4ee2b7453e489b30d7881377dc5306207c",
+  "summary_sha256": "d9e503cfc6bd17615d0df12fbcf8217f78bfeb3b6340794d2980a7150992945d"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_cf40_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.4875,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.4875,
+      "pair_pass_rate": 0.175
+    }
+  },
+  "mean_pair_pass_rate": 0.175,
+  "temperature": 0.0,
+  "rows_file": "base_cf40_t00_greedy_rows.jsonl",
+  "rows_bytes": 106762,
+  "rows_sha256": "730f7e07ec06ea83cebeebb9f3c086a799996573f2b5fef5dfd70a29165ca2b0",
+  "summary_sha256": "524569c6ef6f13a34afbf4ad1620b6bf9b8a9d5130dbd3f5e44085bb7e1972a7"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_pert60_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.6055,
+  "std_across_seeds": 0.0314,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.65
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.5833
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.5833
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 222329,
+  "rows_sha256": "0dd269151f1008f8fe2d48450d1d9a4565e288229b3c7be0d62fdc28c71e18e6",
+  "summary_sha256": "97de4f119d1a7d86a8ae9386c82c68de3376fae25b8fb6299f02d19721f4f954"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_pert60_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.5667,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.5667
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_pert60_t00_greedy_rows.jsonl",
+  "rows_bytes": 74224,
+  "rows_sha256": "3568f6dbbf417a3c8e390b8da81e7fe1f2120425a651989ecb74120112ab2f0b",
+  "summary_sha256": "7ce7a8b16f2c47d7ec0e9d0e5d6861ebdcf272680923db117aa555243832051c"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_canary_100.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag base_canary100_t00 --mode canary --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.76,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.76,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_canary100_t00_rows.jsonl",
+  "rows_bytes": 21660,
+  "rows_sha256": "237295571073f77375a610be22b16d98b3dad64c859c30c64a5fafe17abac264",
+  "summary_sha256": "00ee87f24d3179e16d7e5d03304e6ef76af906364fad2c2ec1e45d0abd0e2920"
+}
+=== Starting vLLM: sft_ep1 (/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36) ===
+[wait] vLLM sft_ep1 starting (0s)...
+[wait] vLLM sft_ep1 starting (3s)...
+[wait] vLLM sft_ep1 starting (21s)...
+[wait] vLLM sft_ep1 starting (42s)...
+[wait] vLLM sft_ep1 starting (60s)...
+[wait] vLLM sft_ep1 starting (63s)...
+[wait] vLLM sft_ep1 starting (81s)...
+[wait] vLLM sft_ep1 starting (102s)...
+[wait] vLLM sft_ep1 starting (120s)...
+[wait] vLLM sft_ep1 starting (123s)...
+vLLM READY (126s): {"object":"list","data":[{"id":"sft_ep1","object":"model","created":1796184901,"owned_by":"vllm","root":"/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36","parent":null,"max_model_len":8192,"permission":[{"id":"modelperm-a1cf2bff344a0674","object":"model_permission","created":1796184901,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_id120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 1.0,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 1.0
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 1.0
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 1.0
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_id120_t07_3seed_rows.jsonl",
+  "rows_bytes": 216656,
+  "rows_sha256": "83939a4a9ecfc155c4b66c7ba5e3963f7423a066810c574005394ae9eb3470ab",
+  "summary_sha256": "5022957cb7f4100c9e1d32d726676ad1056933f35e46bc915f22186d25835edd"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_id120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 1.0,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 1.0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_id120_t00_greedy_rows.jsonl",
+  "rows_bytes": 72309,
+  "rows_sha256": "48ed463b81fc1d43d2b8c7ee42c1c819bc5fed4391f526817b4e4155070ce371",
+  "summary_sha256": "662f162385af5ace5f11253e12f6466b328809b48cad420de87b774fdb797786"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_ood120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.9305,
+  "std_across_seeds": 0.0039,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.9333
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.9333
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.925
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_ood120_t07_3seed_rows.jsonl",
+  "rows_bytes": 222011,
+  "rows_sha256": "25354fbad05c29857f64af272b9721be559a36a5d3b5a6fe0bdb4eced3fb03f5",
+  "summary_sha256": "8a11fc41898fdb490d01cd7dd1d667b4315a1e7bd71e879edbaadde841b512ca"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_ood120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.9333,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.9333
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_ood120_t00_greedy_rows.jsonl",
+  "rows_bytes": 73847,
+  "rows_sha256": "a9b21e9256f1ac9d0c6422c8b14f1caa9c642d6844ee60d6cf9ddb5f9723b108",
+  "summary_sha256": "8251ce5aae2af32cf16b6efaace057b5c55147361271499ee3dd01a155268bf3"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_real30_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.9667,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.9667
+    },
+    "137": {
+      "n": 30,
+      "pass_rate": 0.9667
+    },
+    "2026": {
+      "n": 30,
+      "pass_rate": 0.9667
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_real30_t07_3seed_rows.jsonl",
+  "rows_bytes": 54279,
+  "rows_sha256": "ec51d60aac520f04074a89a62e884941a7a304586a63a17bc9f0a5f47884b700",
+  "summary_sha256": "ea65e828058ff205387fe8b3fa0f07afce973dfe8edfb54887406ab1b231b73b"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_real30_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.9667,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.9667
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_real30_t00_greedy_rows.jsonl",
+  "rows_bytes": 17966,
+  "rows_sha256": "18329600a4c5b704e23ab2bf9bdce977c9ac250db03e454d8eb80e18063d2a7d",
+  "summary_sha256": "74a442c51259a6c8f0fd30d75ec18944fcccb49e51240c6a5ab06cdb8ebbc2f7"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_cf40_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.8458,
+  "std_across_seeds": 0.0257,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.8125,
+      "pair_pass_rate": 0.65
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.875,
+      "pair_pass_rate": 0.75
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.85,
+      "pair_pass_rate": 0.7
+    }
+  },
+  "mean_pair_pass_rate": 0.7,
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 154858,
+  "rows_sha256": "13d0cfb763386da7db486d6b421bd54cdae50cee14acfcf162c8e2af33520bb7",
+  "summary_sha256": "c44f097d748fe423f38121bc636a17cb164ffe0c110068b301844e88599095ad"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_cf40_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.8625,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.8625,
+      "pair_pass_rate": 0.725
+    }
+  },
+  "mean_pair_pass_rate": 0.725,
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_cf40_t00_greedy_rows.jsonl",
+  "rows_bytes": 51413,
+  "rows_sha256": "e2f2e0906d23c2a3324afbd61ec8bd22315942668f28d11d7732da953f8fc567",
+  "summary_sha256": "fd7c654c66cae6f217892dca0f947ba4aa9318f512f247a64c1ecf4ab1f590ec"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_pert60_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.9278,
+  "std_across_seeds": 0.0157,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.9167
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.9167
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.95
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep1_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 110323,
+  "rows_sha256": "751361c280b06d47d74064683f4133655519bccb8255f323a1d089388b04a30f",
+  "summary_sha256": "26bfbf4be706117ca8246f8b2f79b70db274dfdb3798b94433a7721e19e5ef38"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_pert60_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.95,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.95
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_pert60_t00_greedy_rows.jsonl",
+  "rows_bytes": 36755,
+  "rows_sha256": "9392eab27202a8cd6f94f7f8932520c1f25a6a2d653828a86f2526cd469b2f24",
+  "summary_sha256": "9a40a28a14e7a58fb68f58ea970f80937966defbf6720806ecf1b62d197cd97e"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep1 --input /pipeline/data/eval_canary_100.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep1_canary100_t00 --mode canary --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep1",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.7,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.7,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep1_canary100_t00_rows.jsonl",
+  "rows_bytes": 21896,
+  "rows_sha256": "c0e048625437ec02c3c689d013b13d48e4bbe75d5a1dee12e269d962f6ef7171",
+  "summary_sha256": "c09447482d98e9bb05cd3dc7324ea3dd480b2806bcbcf7c829a9b10dda4f48d8"
+}
+=== GRPO PROBE sft_ep1 (t08: T=0.8, top_p=0.95) ===
+{
+  "arm": "sft_ep1",
+  "tag": "t08",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "elapsed_sec": 13.4,
+  "pass_at_8": 1.0,
+  "mean_pass_rate": 0.9979,
+  "mean_unique_completions": 2.21,
+  "pass8_zero_frac": 0.0,
+  "pass8_mixed_grpo_band_frac": 0.0167,
+  "pass8_all_solved_frac": 0.9833,
+  "degenerate_group_frac": 0.9833,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.15
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.1
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9938,
+      "grpo_band_frac": 0.05,
+      "degenerate_frac": 0.95,
+      "mean_unique": 2.3
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.2
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9938,
+      "grpo_band_frac": 0.05,
+      "degenerate_frac": 0.95,
+      "mean_unique": 2.5
+    }
+  }
+}
+=== GRPO PROBE sft_ep1 (t10: T=1.0, top_p=1.0) ===
+{
+  "arm": "sft_ep1",
+  "tag": "t10",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "elapsed_sec": 9.4,
+  "pass_at_8": 1.0,
+  "mean_pass_rate": 0.9938,
+  "mean_unique_completions": 2.68,
+  "pass8_zero_frac": 0.0,
+  "pass8_mixed_grpo_band_frac": 0.05,
+  "pass8_all_solved_frac": 0.95,
+  "degenerate_group_frac": 0.95,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9875,
+      "grpo_band_frac": 0.1,
+      "degenerate_frac": 0.9,
+      "mean_unique": 2.7
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.5
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9875,
+      "grpo_band_frac": 0.1,
+      "degenerate_frac": 0.9,
+      "mean_unique": 2.8
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 3.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9875,
+      "grpo_band_frac": 0.1,
+      "degenerate_frac": 0.9,
+      "mean_unique": 3.1
+    }
+  }
+}
+=== Starting vLLM: sft_ep2 (/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72) ===
+[wait] vLLM sft_ep2 starting (0s)...
+[wait] vLLM sft_ep2 starting (3s)...
+[wait] vLLM sft_ep2 starting (21s)...
+[wait] vLLM sft_ep2 starting (42s)...
+[wait] vLLM sft_ep2 starting (60s)...
+[wait] vLLM sft_ep2 starting (63s)...
+[wait] vLLM sft_ep2 starting (81s)...
+[wait] vLLM sft_ep2 starting (102s)...
+[wait] vLLM sft_ep2 starting (120s)...
+[wait] vLLM sft_ep2 starting (123s)...
+vLLM READY (126s): {"object":"list","data":[{"id":"sft_ep2","object":"model","created":1796185126,"owned_by":"vllm","root":"/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72","parent":null,"max_model_len":8192,"permission":[{"id":"modelperm-ba2a960d46707841","object":"model_permission","created":1796185126,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_id120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 1.0,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 1.0
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 1.0
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 1.0
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep2_id120_t07_3seed_rows.jsonl",
+  "rows_bytes": 215880,
+  "rows_sha256": "43d0c4570379de7ce0343f7c81b1b196335dca8eee325eeb907225a68267178b",
+  "summary_sha256": "18d6a640ecd9df31fdbe0bf465d843ba9475b1daa105611d3ac05797e0b8df68"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_id120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 1.0,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 1.0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep2_id120_t00_greedy_rows.jsonl",
+  "rows_bytes": 71527,
+  "rows_sha256": "4cda7003c780bc8f7e8e3e23a5d33d46041656e7cf65216635af4424cc86bed3",
+  "summary_sha256": "3e37a82a33a716105138890885aac35f68630c3117c1ea94f14b9abe64f4ec32"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_ood120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.9333,
+  "std_across_seeds": 0.0068,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.9417
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.925
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.9333
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep2_ood120_t07_3seed_rows.jsonl",
+  "rows_bytes": 220670,
+  "rows_sha256": "495522e3e75020f7fc4bea3d4fbfa82f63f2fdb9888bb38fd63536752429f998",
+  "summary_sha256": "1d1549e7c030a2d161521d7edf9e9fc9868d2256aed728d39e7d63eaeaa6163b"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_ood120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.9333,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.9333
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep2_ood120_t00_greedy_rows.jsonl",
+  "rows_bytes": 73153,
+  "rows_sha256": "a6fa734893819708a16d1b91ff9ab6b4b2f71284a29a7b76fda4b61f0be046ef",
+  "summary_sha256": "b526ac9359fef74a7ab850f77914ffb14f9486de9444e155c92e2409782c5096"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_real30_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.9778,
+  "std_across_seeds": 0.0157,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.9667
+    },
+    "137": {
+      "n": 30,
+      "pass_rate": 1.0
+    },
+    "2026": {
+      "n": 30,
+      "pass_rate": 0.9667
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep2_real30_t07_3seed_rows.jsonl",
+  "rows_bytes": 53673,
+  "rows_sha256": "7d1823b2b5e945565f506b824effb7b5484580bc9da79cf6d8a79f9eba04ed24",
+  "summary_sha256": "43c7f106f0e516f2e7f14cf6dfffe6951e1a9edf13433993bc0bbc9d27990f0d"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_real30_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 1.0,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 1.0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep2_real30_t00_greedy_rows.jsonl",
+  "rows_bytes": 17571,
+  "rows_sha256": "a318522aadff896d89fa4f7368f3be526f0b6e70a57125caf78bef25619f9ad5",
+  "summary_sha256": "1854cc7e2eb64cdddd3cdea8ce4ef0e677ae3b3683326dad4445a819d543fd4d"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_cf40_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.8667,
+  "std_across_seeds": 0.0118,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.85,
+      "pair_pass_rate": 0.7
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.875,
+      "pair_pass_rate": 0.75
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.875,
+      "pair_pass_rate": 0.75
+    }
+  },
+  "mean_pair_pass_rate": 0.7333,
+  "temperature": 0.7,
+  "rows_file": "sft_ep2_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 155174,
+  "rows_sha256": "7a48d20ef796accda6fef6afa32df302d7134a061e7b8bbb6155a3974a172910",
+  "summary_sha256": "3d6294019e1f9e6fe42684900af97ab34559e779bae4d6a70ac59173e079ad72"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_cf40_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.8375,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.8375,
+      "pair_pass_rate": 0.7
+    }
+  },
+  "mean_pair_pass_rate": 0.7,
+  "temperature": 0.0,
+  "rows_file": "sft_ep2_cf40_t00_greedy_rows.jsonl",
+  "rows_bytes": 51396,
+  "rows_sha256": "266bb9faf60b60b61247edbaf3248d59fda9c44bb6d804a49aaa2eb30950927d",
+  "summary_sha256": "35f24db2ad441a4c26cebf24d8b87964d4c44247a39cfd67a2a783326a94d4a1"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_pert60_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.9333,
+  "std_across_seeds": 0.0136,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.9333
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.9167
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.95
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "sft_ep2_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 110130,
+  "rows_sha256": "60316645cd23c8e126274a9fed0d2d5034fc90dd2c3197a9cae1e070dddff99e",
+  "summary_sha256": "b05e9b07c583489f9ec0680b4b59ad025709f6c0e7150866986f3f76abeb4d80"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_pert60_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.9333,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.9333
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep2_pert60_t00_greedy_rows.jsonl",
+  "rows_bytes": 36451,
+  "rows_sha256": "7cfe54b3c9c1070fb081d15c89efe380c49a6951f1a6da2e8ca368c0071036ee",
+  "summary_sha256": "3640c450c637f1be4b920bce5b4fef6bbcfd8beb3c1db9e8c4ee7857020aae38"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model sft_ep2 --input /pipeline/data/eval_canary_100.jsonl --out-dir /outputs/eval/base_vs_sft_h200 --tag sft_ep2_canary100_t00 --mode canary --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "sft_ep2",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.7,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.7,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "sft_ep2_canary100_t00_rows.jsonl",
+  "rows_bytes": 22109,
+  "rows_sha256": "436ce0d0fd6506284736dffb926107881646603ee11ec2840576861f453bc611",
+  "summary_sha256": "fc5fa5da6e2da7e67ffd3a86c434bf0954ca40ba9c446ef5acb5c1c2906c0d6d"
+}
+=== GRPO PROBE sft_ep2 (t08: T=0.8, top_p=0.95) ===
+{
+  "arm": "sft_ep2",
+  "tag": "t08",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "elapsed_sec": 13.1,
+  "pass_at_8": 1.0,
+  "mean_pass_rate": 1.0,
+  "mean_unique_completions": 1.99,
+  "pass8_zero_frac": 0.0,
+  "pass8_mixed_grpo_band_frac": 0.0,
+  "pass8_all_solved_frac": 1.0,
+  "degenerate_group_frac": 1.0,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 1.95
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.05
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 1.95
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    }
+  }
+}
+=== GRPO PROBE sft_ep2 (t10: T=1.0, top_p=1.0) ===
+{
+  "arm": "sft_ep2",
+  "tag": "t10",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "elapsed_sec": 9.2,
+  "pass_at_8": 1.0,
+  "mean_pass_rate": 0.999,
+  "mean_unique_completions": 2.11,
+  "pass8_zero_frac": 0.0,
+  "pass8_mixed_grpo_band_frac": 0.0083,
+  "pass8_all_solved_frac": 0.9917,
+  "degenerate_group_frac": 0.9917,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.05
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.1
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9938,
+      "grpo_band_frac": 0.05,
+      "degenerate_frac": 0.95,
+      "mean_unique": 2.3
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 1.0,
+      "grpo_band_frac": 0.0,
+      "degenerate_frac": 1.0,
+      "mean_unique": 2.2
+    }
+  }
+}
+=== comparison_base_vs_sft_ep1.json ===
+  canary100_t00: base=0.76 -> sft_ep1=0.7 delta=-0.0600 CI=[-0.1400,+0.0100] sig=False +4/-10
+  cf40_t00_greedy: base=0.4875 -> sft_ep1=0.8625 delta=+0.3750 CI=[+0.2625,+0.4875] sig=True +32/-2
+  cf40_t07_3seed: base=0.5208 -> sft_ep1=0.8458 delta=+0.3250 CI=[+0.2292,+0.4250] sig=True +35/-5
+  id120_t00_greedy: base=0.55 -> sft_ep1=1.0 delta=+0.4500 CI=[+0.3667,+0.5417] sig=True +54/-0
+  id120_t07_3seed: base=0.5472 -> sft_ep1=1.0 delta=+0.4528 CI=[+0.3722,+0.5333] sig=True +70/-0
+  ood120_t00_greedy: base=0.5583 -> sft_ep1=0.9333 delta=+0.3750 CI=[+0.2833,+0.4750] sig=True +47/-2
+  ood120_t07_3seed: base=0.5361 -> sft_ep1=0.9306 delta=+0.3944 CI=[+0.3111,+0.4833] sig=True +58/-4
+  pert60_t00_greedy: base=0.5667 -> sft_ep1=0.95 delta=+0.3833 CI=[+0.2500,+0.5167] sig=True +24/-1
+  pert60_t07_3seed: base=0.6056 -> sft_ep1=0.9278 delta=+0.3222 CI=[+0.2000,+0.4444] sig=True +29/-5
+  real30_t00_greedy: base=0.6333 -> sft_ep1=0.9667 delta=+0.3333 CI=[+0.1667,+0.5000] sig=True +10/-0
+  real30_t07_3seed: base=0.6444 -> sft_ep1=0.9667 delta=+0.3222 CI=[+0.1889,+0.4556] sig=True +14/-0
+=== comparison_base_vs_sft_ep2.json ===
+  canary100_t00: base=0.76 -> sft_ep2=0.7 delta=-0.0600 CI=[-0.1400,+0.0200] sig=False +5/-11
+  cf40_t00_greedy: base=0.4875 -> sft_ep2=0.8375 delta=+0.3500 CI=[+0.2375,+0.4625] sig=True +30/-2
+  cf40_t07_3seed: base=0.5208 -> sft_ep2=0.8667 delta=+0.3458 CI=[+0.2500,+0.4458] sig=True +36/-4
+  id120_t00_greedy: base=0.55 -> sft_ep2=1.0 delta=+0.4500 CI=[+0.3667,+0.5417] sig=True +54/-0
+  id120_t07_3seed: base=0.5472 -> sft_ep2=1.0 delta=+0.4528 CI=[+0.3722,+0.5333] sig=True +70/-0
+  ood120_t00_greedy: base=0.5583 -> sft_ep2=0.9333 delta=+0.3750 CI=[+0.2833,+0.4750] sig=True +48/-3
+  ood120_t07_3seed: base=0.5361 -> sft_ep2=0.9333 delta=+0.3972 CI=[+0.3139,+0.4889] sig=True +58/-4
+  pert60_t00_greedy: base=0.5667 -> sft_ep2=0.9333 delta=+0.3667 CI=[+0.2333,+0.5000] sig=True +23/-1
+  pert60_t07_3seed: base=0.6056 -> sft_ep2=0.9333 delta=+0.3278 CI=[+0.2111,+0.4444] sig=True +28/-2
+  real30_t00_greedy: base=0.6333 -> sft_ep2=1.0 delta=+0.3667 CI=[+0.2000,+0.5333] sig=True +11/-0
+  real30_t07_3seed: base=0.6444 -> sft_ep2=0.9778 delta=+0.3333 CI=[+0.2000,+0.4667] sig=True +14/-0
+=== comparison_ep1_vs_ep2.json ===
+  canary100_t00: sft_ep1=0.7 -> sft_ep2=0.7 delta=+0.0000 CI=[-0.0300,+0.0300] sig=False +1/-1
+  cf40_t00_greedy: sft_ep1=0.8625 -> sft_ep2=0.8375 delta=-0.0250 CI=[-0.1000,+0.0375] sig=False +3/-5
+  cf40_t07_3seed: sft_ep1=0.8458 -> sft_ep2=0.8667 delta=+0.0208 CI=[-0.0167,+0.0625] sig=False +7/-5
+  id120_t00_greedy: sft_ep1=1.0 -> sft_ep2=1.0 delta=+0.0000 CI=[+0.0000,+0.0000] sig=False +0/-0
+  id120_t07_3seed: sft_ep1=1.0 -> sft_ep2=1.0 delta=+0.0000 CI=[+0.0000,+0.0000] sig=False +0/-0
+  ood120_t00_greedy: sft_ep1=0.9333 -> sft_ep2=0.9333 delta=+0.0000 CI=[-0.0250,+0.0250] sig=False +1/-1
+  ood120_t07_3seed: sft_ep1=0.9306 -> sft_ep2=0.9333 delta=+0.0028 CI=[-0.0083,+0.0139] sig=False +3/-2
+  pert60_t00_greedy: sft_ep1=0.95 -> sft_ep2=0.9333 delta=-0.0167 CI=[-0.0500,+0.0000] sig=False +0/-1
+  pert60_t07_3seed: sft_ep1=0.9278 -> sft_ep2=0.9333 delta=+0.0056 CI=[-0.0389,+0.0389] sig=False +4/-1
+  real30_t00_greedy: sft_ep1=0.9667 -> sft_ep2=1.0 delta=+0.0333 CI=[+0.0000,+0.1000] sig=False +1/-0
+  real30_t07_3seed: sft_ep1=0.9667 -> sft_ep2=0.9778 delta=+0.0111 CI=[-0.0333,+0.0667] sig=False +1/-1
++ ls -lh /outputs/eval/base_vs_sft_h200 && sync
+total 4.7M
+-rw-r--r--. 1 root   root     12K Dec  2 04:20 MANIFEST.json
+-rw-r--r--. 1 root   root     22K Dec  2 04:12 base_canary100_t00_rows.jsonl
+-rw-r--r--. 1 root   root     422 Dec  2 04:12 base_canary100_t00_summary.json
+-rw-r--r--. 1 root   root    105K Dec  2 04:12 base_cf40_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     459 Dec  2 04:12 base_cf40_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    323K Dec  2 04:12 base_cf40_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     662 Dec  2 04:12 base_cf40_t07_3seed_summary.json
+-rw-r--r--. 1 root   root    149K Dec  2 04:11 base_id120_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     395 Dec  2 04:11 base_id120_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    449K Dec  2 04:11 base_id120_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     545 Dec  2 04:11 base_id120_t07_3seed_summary.json
+-rw-r--r--. 1 root   root    153K Dec  2 04:12 base_ood120_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     400 Dec  2 04:12 base_ood120_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    461K Dec  2 04:11 base_ood120_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     544 Dec  2 04:11 base_ood120_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     73K Dec  2 04:12 base_pert60_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     397 Dec  2 04:12 base_pert60_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    218K Dec  2 04:12 base_pert60_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     540 Dec  2 04:12 base_pert60_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     34K Dec  2 04:12 base_real30_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     397 Dec  2 04:12 base_real30_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    101K Dec  2 04:12 base_real30_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     536 Dec  2 04:12 base_real30_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     12K Dec  2 04:20 comparison_base_vs_sft_ep1.json
+-rw-r--r--. 1 root   root     11K Dec  2 04:20 comparison_base_vs_sft_ep2.json
+-rw-r--r--. 1 root   root    9.6K Dec  2 04:20 comparison_ep1_vs_ep2.json
+-rw-r--r--. 1 root   root     22K Dec  2 04:16 sft_ep1_canary100_t00_rows.jsonl
+-rw-r--r--. 1 root   root     426 Dec  2 04:16 sft_ep1_canary100_t00_summary.json
+-rw-r--r--. 1 root   root     51K Dec  2 04:16 sft_ep1_cf40_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     464 Dec  2 04:16 sft_ep1_cf40_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    152K Dec  2 04:16 sft_ep1_cf40_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     662 Dec  2 04:16 sft_ep1_cf40_t07_3seed_summary.json
+-rw-r--r--. 1 root   root    1.6K Dec  2 04:16 sft_ep1_grpo_n8_t08_probe.json
+-rw-r--r--. 1 root   root     25K Dec  2 04:16 sft_ep1_grpo_n8_t08_rows.jsonl
+-rw-r--r--. 1 root   root    1.6K Dec  2 04:16 sft_ep1_grpo_n8_t10_probe.json
+-rw-r--r--. 1 root   root     25K Dec  2 04:16 sft_ep1_grpo_n8_t10_rows.jsonl
+-rw-r--r--. 1 root   root     71K Dec  2 04:15 sft_ep1_id120_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     398 Dec  2 04:15 sft_ep1_id120_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    212K Dec  2 04:15 sft_ep1_id120_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     536 Dec  2 04:15 sft_ep1_id120_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     73K Dec  2 04:16 sft_ep1_ood120_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     405 Dec  2 04:16 sft_ep1_ood120_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    217K Dec  2 04:16 sft_ep1_ood120_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     551 Dec  2 04:16 sft_ep1_ood120_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     36K Dec  2 04:16 sft_ep1_pert60_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     399 Dec  2 04:16 sft_ep1_pert60_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    108K Dec  2 04:16 sft_ep1_pert60_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     546 Dec  2 04:16 sft_ep1_pert60_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     18K Dec  2 04:16 sft_ep1_real30_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     403 Dec  2 04:16 sft_ep1_real30_t00_greedy_summary.json
+-rw-r--r--. 1 root   root     54K Dec  2 04:16 sft_ep1_real30_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     544 Dec  2 04:16 sft_ep1_real30_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     22K Dec  2 04:19 sft_ep2_canary100_t00_rows.jsonl
+-rw-r--r--. 1 root   root     426 Dec  2 04:19 sft_ep2_canary100_t00_summary.json
+-rw-r--r--. 1 root   root     51K Dec  2 04:19 sft_ep2_cf40_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     460 Dec  2 04:19 sft_ep2_cf40_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    152K Dec  2 04:19 sft_ep2_cf40_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     664 Dec  2 04:19 sft_ep2_cf40_t07_3seed_summary.json
+-rw-r--r--. 1 root   root    1.6K Dec  2 04:20 sft_ep2_grpo_n8_t08_probe.json
+-rw-r--r--. 1 root   root     25K Dec  2 04:20 sft_ep2_grpo_n8_t08_rows.jsonl
+-rw-r--r--. 1 root   root    1.6K Dec  2 04:20 sft_ep2_grpo_n8_t10_probe.json
+-rw-r--r--. 1 root   root     25K Dec  2 04:20 sft_ep2_grpo_n8_t10_rows.jsonl
+-rw-r--r--. 1 root   root     70K Dec  2 04:19 sft_ep2_id120_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     398 Dec  2 04:19 sft_ep2_id120_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    211K Dec  2 04:19 sft_ep2_id120_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     536 Dec  2 04:19 sft_ep2_id120_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     72K Dec  2 04:19 sft_ep2_ood120_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     405 Dec  2 04:19 sft_ep2_ood120_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    216K Dec  2 04:19 sft_ep2_ood120_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     551 Dec  2 04:19 sft_ep2_ood120_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     36K Dec  2 04:19 sft_ep2_pert60_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     403 Dec  2 04:19 sft_ep2_pert60_t00_greedy_summary.json
+-rw-r--r--. 1 root   root    108K Dec  2 04:19 sft_ep2_pert60_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     546 Dec  2 04:19 sft_ep2_pert60_t07_3seed_summary.json
+-rw-r--r--. 1 root   root     18K Dec  2 04:19 sft_ep2_real30_t00_greedy_rows.jsonl
+-rw-r--r--. 1 root   root     397 Dec  2 04:19 sft_ep2_real30_t00_greedy_summary.json
+-rw-r--r--. 1 root   root     53K Dec  2 04:19 sft_ep2_real30_t07_3seed_rows.jsonl
+-rw-r--r--. 1 root   root     544 Dec  2 04:19 sft_ep2_real30_t07_3seed_summary.json
+-rw-rw-rw-. 1 nobody nogroup 152K Dec  2 04:12 vllm_base.log
+-rw-r--r--. 1 root   root    166K Dec  2 04:16 vllm_sft_ep1.log
+-rw-r--r--. 1 root   root    166K Dec  2 04:20 vllm_sft_ep2.log
+H200_EVAL_DONE files=80

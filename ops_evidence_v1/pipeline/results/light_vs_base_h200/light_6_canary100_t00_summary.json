@@ -1,0 +1,21 @@
+{
+  "model": "light_6",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.73,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.73,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "light_6_canary100_t00_rows.jsonl",
+  "rows_bytes": 21389,
+  "rows_sha256": "e420a0213e01a19aff67f539485488fa6d3ceee6bbcaf1f3c71f105f1fc54364"
+}

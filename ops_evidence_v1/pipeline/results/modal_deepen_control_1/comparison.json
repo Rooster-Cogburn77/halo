@@ -1,0 +1,50 @@
+{
+  "base: meta - plain": {
+    "n": 44,
+    "mean_diff": -0.0262,
+    "ci95": [
+      -0.0498,
+      -0.003
+    ],
+    "wins": 16,
+    "ties": 0,
+    "losses": 28,
+    "coverage_diff": 0.1364
+  },
+  "v3: meta - plain": {
+    "n": 44,
+    "mean_diff": 0.0366,
+    "ci95": [
+      0.0101,
+      0.0637
+    ],
+    "wins": 32,
+    "ties": 0,
+    "losses": 12,
+    "coverage_diff": 0.0795
+  },
+  "v3 - base (plain)": {
+    "n": 44,
+    "mean_diff": -0.1024,
+    "ci95": [
+      -0.133,
+      -0.0735
+    ],
+    "wins": 7,
+    "ties": 0,
+    "losses": 37,
+    "coverage_diff": -0.0739
+  },
+  "v3 - base (meta)": {
+    "n": 44,
+    "mean_diff": -0.0395,
+    "ci95": [
+      -0.065,
+      -0.0131
+    ],
+    "wins": 12,
+    "ties": 0,
+    "losses": 32,
+    "coverage_diff": -0.1307
+  }
+}

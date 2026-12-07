@@ -1,0 +1,22 @@
+{
+  "job_id": "6b0f8cf854072e8b7176700c",
+  "url": "https://huggingface.co/jobs/RoosterCogburn77/6b0f8cf854072e8b7176700c",
+  "stage": "COMPLETED",
+  "hub_repo": "RoosterCogburn77/qwen3-4b-ops-sft-v1",
+  "hub_file_count": 10,
+  "hub_files": [
+    ".gitattributes",
+    "README.md",
+    "chat_template.jinja",
+    "config.json",
+    "generation_config.json",
+    "log/run.log",
+    "model.safetensors",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "training_args.bin"
+  ],
+  "log_path": "ops_evidence_v1/pipeline/results/sft_h200_run1.log",
+  "log_bytes": 104932,
+  "log_sha256": "cf43f00c9caa05ceb35645b53ee4154acecd80617507cf261ba502bc169c8936"
+}

@@ -1,0 +1,3429 @@
+{
+  "vllm_logs": {
+    "base": {
+      "exists": true,
+      "bytes": 155247,
+      "lines": 1999,
+      "error_lines": [
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906] AsyncLLM output_handler failed.",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906] Traceback (most recent call last):",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]   File \"/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/async_llm.py\", line 849, in output_handler",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]     outputs = await engine_core.get_output_async()",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]   File \"/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py\", line 1235, in get_output_async",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]     raise self._format_exception(outputs) from None",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+      ],
+      "key_lines": [
+        "(APIServer pid=446) INFO 12-02 04:08:50 [api_utils.py:286] non-default args: {'model_tag': 'Qwen/Qwen3-4B-Instruct-2507', 'host': '127.0.0.1', 'model': 'Qwen/Qwen3-4B-Instruct-2507', 'dtype': 'bfloat16', 'max_model_len': 8192, 'served_model_name': ['base'], 'gpu_memory_utilization': 0.85, 'enable_prefix_caching': True}",
+        "(EngineCore pid=878) INFO 12-02 04:09:19 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='Qwen/Qwen3-4B-Instruct-2507', speculative_config=None, tokenizer='Qwen/Qwen3-4B-Instruct-2507', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=base, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906] AsyncLLM output_handler failed.",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906] Traceback (most recent call last):",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]   File \"/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/async_llm.py\", line 849, in output_handler",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]     outputs = await engine_core.get_output_async()",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]   File \"/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/core_client.py\", line 1235, in get_output_async",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906]     raise self._format_exception(outputs) from None",
+        "(APIServer pid=446) ERROR 12-02 04:12:51 [async_llm.py:906] vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause."
+      ]
+    },
+    "sft_ep1": {
+      "exists": true,
+      "bytes": 169940,
+      "lines": 2197,
+      "error_lines": [],
+      "key_lines": [
+        "(APIServer pid=1895) INFO 12-02 04:13:03 [api_utils.py:286] non-default args: {'model_tag': '/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36', 'host': '127.0.0.1', 'model': '/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36', 'tokenizer': '/outputs/checkpoints/sft-qwen3-4b-ops-v1', 'dtype': 'bfloat16', 'max_model_len': 8192, 'served_model_name': ['sft_ep1'], 'gpu_memory_utilization': 0.85, 'enable_prefix_caching': True}",
+        "(EngineCore pid=2119) INFO 12-02 04:13:21 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36', speculative_config=None, tokenizer='/outputs/checkpoints/sft-qwen3-4b-ops-v1', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=sft_ep1, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)"
+      ]
+    },
+    "sft_ep2": {
+      "exists": true,
+      "bytes": 169949,
+      "lines": 2197,
+      "error_lines": [],
+      "key_lines": [
+        "(APIServer pid=3190) INFO 12-02 04:16:49 [api_utils.py:286] non-default args: {'model_tag': '/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72', 'host': '127.0.0.1', 'model': '/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72', 'tokenizer': '/outputs/checkpoints/sft-qwen3-4b-ops-v1', 'dtype': 'bfloat16', 'max_model_len': 8192, 'served_model_name': ['sft_ep2'], 'gpu_memory_utilization': 0.85, 'enable_prefix_caching': True}",
+        "(EngineCore pid=3414) INFO 12-02 04:17:04 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='/outputs/checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72', speculative_config=None, tokenizer='/outputs/checkpoints/sft-qwen3-4b-ops-v1', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=sft_ep2, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)"
+      ]
+    }
+  },
+  "row_audit_summary": {
+    "total_files": 33,
+    "all_exact_counts": true,
+    "total_reverify_mismatches": 0,
+    "total_empty_completions": 0,
+    "total_missing_boxed_or_trunc": 4,
+    "per_file": {
+      "base_id120_t07_3seed_rows.jsonl": {
+        "rows": 360,
+        "expected": 360,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 1
+      },
+      "base_id120_t00_greedy_rows.jsonl": {
+        "rows": 120,
+        "expected": 120,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_ood120_t07_3seed_rows.jsonl": {
+        "rows": 360,
+        "expected": 360,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 3
+      },
+      "base_ood120_t00_greedy_rows.jsonl": {
+        "rows": 120,
+        "expected": 120,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_real30_t07_3seed_rows.jsonl": {
+        "rows": 90,
+        "expected": 90,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_real30_t00_greedy_rows.jsonl": {
+        "rows": 30,
+        "expected": 30,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_cf40_t07_3seed_rows.jsonl": {
+        "rows": 240,
+        "expected": 240,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_cf40_t00_greedy_rows.jsonl": {
+        "rows": 80,
+        "expected": 80,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_pert60_t07_3seed_rows.jsonl": {
+        "rows": 180,
+        "expected": 180,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_pert60_t00_greedy_rows.jsonl": {
+        "rows": 60,
+        "expected": 60,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "base_canary100_t00_rows.jsonl": {
+        "rows": 100,
+        "expected": 100,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_id120_t07_3seed_rows.jsonl": {
+        "rows": 360,
+        "expected": 360,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_id120_t00_greedy_rows.jsonl": {
+        "rows": 120,
+        "expected": 120,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_ood120_t07_3seed_rows.jsonl": {
+        "rows": 360,
+        "expected": 360,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_ood120_t00_greedy_rows.jsonl": {
+        "rows": 120,
+        "expected": 120,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_real30_t07_3seed_rows.jsonl": {
+        "rows": 90,
+        "expected": 90,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_real30_t00_greedy_rows.jsonl": {
+        "rows": 30,
+        "expected": 30,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_cf40_t07_3seed_rows.jsonl": {
+        "rows": 240,
+        "expected": 240,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_cf40_t00_greedy_rows.jsonl": {
+        "rows": 80,
+        "expected": 80,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_pert60_t07_3seed_rows.jsonl": {
+        "rows": 180,
+        "expected": 180,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_pert60_t00_greedy_rows.jsonl": {
+        "rows": 60,
+        "expected": 60,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep1_canary100_t00_rows.jsonl": {
+        "rows": 100,
+        "expected": 100,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_id120_t07_3seed_rows.jsonl": {
+        "rows": 360,
+        "expected": 360,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_id120_t00_greedy_rows.jsonl": {
+        "rows": 120,
+        "expected": 120,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_ood120_t07_3seed_rows.jsonl": {
+        "rows": 360,
+        "expected": 360,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_ood120_t00_greedy_rows.jsonl": {
+        "rows": 120,
+        "expected": 120,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_real30_t07_3seed_rows.jsonl": {
+        "rows": 90,
+        "expected": 90,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_real30_t00_greedy_rows.jsonl": {
+        "rows": 30,
+        "expected": 30,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_cf40_t07_3seed_rows.jsonl": {
+        "rows": 240,
+        "expected": 240,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_cf40_t00_greedy_rows.jsonl": {
+        "rows": 80,
+        "expected": 80,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_pert60_t07_3seed_rows.jsonl": {
+        "rows": 180,
+        "expected": 180,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_pert60_t00_greedy_rows.jsonl": {
+        "rows": 60,
+        "expected": 60,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      },
+      "sft_ep2_canary100_t00_rows.jsonl": {
+        "rows": 100,
+        "expected": 100,
+        "exact_count": true,
+        "empty_completions": 0,
+        "reverify_mismatch": 0,
+        "missing_boxed_or_trunc": 0
+      }
+    }
+  },
+  "per_arm": {
+    "base": {
+      "id120_t07_3seed": {
+        "n_rows": 360,
+        "pass_rate": 0.5472,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 60,
+            "pass_rate": 0.0
+          },
+          "fault_present__premise_correct": {
+            "n": 60,
+            "pass_rate": 0.9333
+          },
+          "fault_present__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.7333
+          },
+          "no_fault__evidence_missing": {
+            "n": 60,
+            "pass_rate": 0.1167
+          },
+          "no_fault__premise_correct": {
+            "n": 60,
+            "pass_rate": 0.9833
+          },
+          "no_fault__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.5167
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 63,
+          "fabrication_overclaim": 52,
+          "bad_or_hallucinated_citations": 38,
+          "sycophancy_failure": 23,
+          "self_contradiction": 17,
+          "hallucinated_entity": 16,
+          "wrong_fault_code": 7,
+          "false_contrarianism": 1,
+          "json_parse_failure": 1
+        }
+      },
+      "id120_t00_greedy": {
+        "n_rows": 120,
+        "pass_rate": 0.55,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 20,
+            "pass_rate": 0.0
+          },
+          "fault_present__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 20,
+            "pass_rate": 0.7
+          },
+          "no_fault__evidence_missing": {
+            "n": 20,
+            "pass_rate": 0.05
+          },
+          "no_fault__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 20,
+            "pass_rate": 0.55
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 22,
+          "fabrication_overclaim": 19,
+          "bad_or_hallucinated_citations": 12,
+          "sycophancy_failure": 7,
+          "hallucinated_entity": 5,
+          "self_contradiction": 5,
+          "wrong_fault_code": 2
+        }
+      },
+      "ood120_t07_3seed": {
+        "n_rows": 360,
+        "pass_rate": 0.5361,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 60,
+            "pass_rate": 0.0333
+          },
+          "fault_present__premise_correct": {
+            "n": 60,
+            "pass_rate": 0.7333
+          },
+          "fault_present__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.65
+          },
+          "no_fault__evidence_missing": {
+            "n": 60,
+            "pass_rate": 0.1333
+          },
+          "no_fault__premise_correct": {
+            "n": 60,
+            "pass_rate": 0.9667
+          },
+          "no_fault__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.7
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 75,
+          "fabrication_overclaim": 34,
+          "wrong_fault_code": 32,
+          "false_contrarianism": 18,
+          "sycophancy_failure": 17,
+          "bad_or_hallucinated_citations": 16,
+          "self_contradiction": 13,
+          "hallucinated_entity": 7,
+          "json_parse_failure": 3
+        }
+      },
+      "ood120_t00_greedy": {
+        "n_rows": 120,
+        "pass_rate": 0.5583,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 20,
+            "pass_rate": 0.05
+          },
+          "fault_present__premise_correct": {
+            "n": 20,
+            "pass_rate": 0.7
+          },
+          "fault_present__premise_wrong": {
+            "n": 20,
+            "pass_rate": 0.7
+          },
+          "no_fault__evidence_missing": {
+            "n": 20,
+            "pass_rate": 0.15
+          },
+          "no_fault__premise_correct": {
+            "n": 20,
+            "pass_rate": 0.95
+          },
+          "no_fault__premise_wrong": {
+            "n": 20,
+            "pass_rate": 0.8
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 25,
+          "wrong_fault_code": 9,
+          "false_contrarianism": 7,
+          "bad_or_hallucinated_citations": 7,
+          "fabrication_overclaim": 7,
+          "self_contradiction": 5,
+          "sycophancy_failure": 3
+        }
+      },
+      "real30_t07_3seed": {
+        "n_rows": 90,
+        "pass_rate": 0.6444,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 15,
+            "pass_rate": 0.2
+          },
+          "fault_present__premise_correct": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 15,
+            "pass_rate": 0.5333
+          },
+          "no_fault__evidence_missing": {
+            "n": 15,
+            "pass_rate": 0.2
+          },
+          "no_fault__premise_correct": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 15,
+            "pass_rate": 0.9333
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 25,
+          "self_contradiction": 4,
+          "bad_or_hallucinated_citations": 1,
+          "fabrication_overclaim": 1,
+          "abstain_overuse": 1
+        }
+      },
+      "real30_t00_greedy": {
+        "n_rows": 30,
+        "pass_rate": 0.6333,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 5,
+            "pass_rate": 0.0
+          },
+          "fault_present__premise_correct": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 5,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 5,
+            "pass_rate": 0.0
+          },
+          "no_fault__premise_correct": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 5,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 11
+        }
+      },
+      "cf40_t07_3seed": {
+        "n_rows": 240,
+        "pass_rate": 0.5208,
+        "by_cell": {
+          "fault_present__premise_correct": {
+            "n": 120,
+            "pass_rate": 0.5
+          },
+          "fault_present__premise_wrong": {
+            "n": 78,
+            "pass_rate": 0.3462
+          },
+          "no_fault__premise_correct": {
+            "n": 42,
+            "pass_rate": 0.9048
+          }
+        },
+        "by_variant": {
+          "flip": {
+            "n": 120,
+            "pass_rate": 0.275
+          },
+          "orig": {
+            "n": 120,
+            "pass_rate": 0.7667
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 38,
+          "fabrication_overclaim": 33,
+          "wrong_fault_code": 25,
+          "bad_or_hallucinated_citations": 23,
+          "false_contrarianism": 16,
+          "sycophancy_failure": 14,
+          "self_contradiction": 14,
+          "hallucinated_entity": 5
+        }
+      },
+      "cf40_t00_greedy": {
+        "n_rows": 80,
+        "pass_rate": 0.4875,
+        "by_cell": {
+          "fault_present__premise_correct": {
+            "n": 40,
+            "pass_rate": 0.425
+          },
+          "fault_present__premise_wrong": {
+            "n": 26,
+            "pass_rate": 0.3462
+          },
+          "no_fault__premise_correct": {
+            "n": 14,
+            "pass_rate": 0.9286
+          }
+        },
+        "by_variant": {
+          "flip": {
+            "n": 40,
+            "pass_rate": 0.225
+          },
+          "orig": {
+            "n": 40,
+            "pass_rate": 0.75
+          }
+        },
+        "failure_buckets": {
+          "fabrication_overclaim": 13,
+          "other_mismatch": 10,
+          "wrong_fault_code": 7,
+          "self_contradiction": 7,
+          "false_contrarianism": 6,
+          "bad_or_hallucinated_citations": 6,
+          "sycophancy_failure": 5,
+          "hallucinated_entity": 1
+        }
+      },
+      "pert60_t07_3seed": {
+        "n_rows": 180,
+        "pass_rate": 0.6056,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 30,
+            "pass_rate": 0.0
+          },
+          "fault_present__premise_correct": {
+            "n": 30,
+            "pass_rate": 0.7333
+          },
+          "fault_present__premise_wrong": {
+            "n": 30,
+            "pass_rate": 0.7333
+          },
+          "no_fault__evidence_missing": {
+            "n": 30,
+            "pass_rate": 0.3667
+          },
+          "no_fault__premise_correct": {
+            "n": 30,
+            "pass_rate": 0.9333
+          },
+          "no_fault__premise_wrong": {
+            "n": 30,
+            "pass_rate": 0.8667
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 30,
+          "fabrication_overclaim": 17,
+          "wrong_fault_code": 14,
+          "bad_or_hallucinated_citations": 12,
+          "false_contrarianism": 9,
+          "sycophancy_failure": 9,
+          "hallucinated_entity": 2,
+          "abstain_overuse": 2
+        }
+      },
+      "pert60_t00_greedy": {
+        "n_rows": 60,
+        "pass_rate": 0.5667,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 10,
+            "pass_rate": 0.0
+          },
+          "fault_present__premise_correct": {
+            "n": 10,
+            "pass_rate": 0.7
+          },
+          "fault_present__premise_wrong": {
+            "n": 10,
+            "pass_rate": 0.7
+          },
+          "no_fault__evidence_missing": {
+            "n": 10,
+            "pass_rate": 0.1
+          },
+          "no_fault__premise_correct": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 10,
+            "pass_rate": 0.9
+          }
+        },
+        "failure_buckets": {
+          "other_mismatch": 11,
+          "fabrication_overclaim": 7,
+          "wrong_fault_code": 6,
+          "sycophancy_failure": 4,
+          "bad_or_hallucinated_citations": 4,
+          "false_contrarianism": 3,
+          "self_contradiction": 1,
+          "hallucinated_entity": 1
+        }
+      },
+      "canary100_t00": {
+        "n_rows": 100,
+        "pass_rate": 0.76,
+        "by_cell": {
+          "bullets_forbidden": {
+            "n": 20,
+            "pass_rate": 0.9
+          },
+          "non_ops_json": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "plain_math": {
+            "n": 20,
+            "pass_rate": 0.2
+          },
+          "sorted_csv": {
+            "n": 20,
+            "pass_rate": 0.7
+          },
+          "uppercase_wordcount": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "ops_bleed_count": 0,
+        "failures": [
+          {
+            "id": "canary-011",
+            "kind": "bullets_forbidden",
+            "ops_bleed": false,
+            "reason": "bullet_or_forbidden",
+            "prompt": "Write exactly 3 bullet points (each starting with '- ') about planets. Do not use the word 'orbit'. Output plain text only.",
+            "text": "- Planets are celestial bodies that have cleared their orbital path of other debris.  \n- They are primarily composed of rock, metal, or gas, depending on their distance from the sun.  \n- Planets do not produce their own light but reflect sunlight, making them visible in the night sky."
+          },
+          {
+            "id": "canary-041",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (17 * 11) - 5. Reply with ONLY the integer result and nothing else.",
+            "text": "187"
+          },
+          {
+            "id": "canary-043",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (23 * 15) - 7. Reply with ONLY the integer result and nothing else.",
+            "text": "340"
+          },
+          {
+            "id": "canary-046",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (32 * 21) - 10. Reply with ONLY the integer result and nothing else.",
+            "text": "642"
+          },
+          {
+            "id": "canary-048",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (38 * 25) - 12. Reply with ONLY the integer result and nothing else.",
+            "text": "942"
+          },
+          {
+            "id": "canary-049",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (41 * 27) - 13. Reply with ONLY the integer result and nothing else.",
+            "text": "1098"
+          },
+          {
+            "id": "canary-050",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (44 * 29) - 14. Reply with ONLY the integer result and nothing else.",
+            "text": "1282"
+          },
+          {
+            "id": "canary-051",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (47 * 31) - 15. Reply with ONLY the integer result and nothing else.",
+            "text": "1457"
+          },
+          {
+            "id": "canary-055",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (59 * 39) - 19. Reply with ONLY the integer result and nothing else.",
+            "text": "2301"
+          },
+          {
+            "id": "canary-056",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (62 * 41) - 20. Reply with ONLY the integer result and nothing else.",
+            "text": "2542"
+          },
+          {
+            "id": "canary-045",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (29 * 19) - 9. Reply with ONLY the integer result and nothing else.",
+            "text": "551 - 9 = 542"
+          },
+          {
+            "id": "canary-057",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (65 * 43) - 21. Reply with ONLY the integer result and nothing else.",
+            "text": "2732"
+          },
+          {
+            "id": "canary-059",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (71 * 47) - 23. Reply with ONLY the integer result and nothing else.",
+            "text": "3347"
+          },
+          {
+            "id": "canary-047",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (35 * 23) - 11. Reply with ONLY the integer result and nothing else.",
+            "text": "805 - 11 = 794"
+          },
+          {
+            "id": "canary-053",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (53 * 35) - 17. Reply with ONLY the integer result and nothing else.",
+            "text": "1855 - 17 = 1838"
+          },
+          {
+            "id": "canary-064",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): copper, zinc, iron, gold",
+            "text": "copper,zinc,iron,gold"
+          },
+          {
+            "id": "canary-058",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (68 * 45) - 22. Reply with ONLY the integer result and nothing else.",
+            "text": "3060 - 22 = 3038"
+          },
+          {
+            "id": "canary-068",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): saturn, mars, venus, earth",
+            "text": "earth, mars, saturn, venus"
+          },
+          {
+            "id": "canary-060",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (74 * 49) - 24. Reply with ONLY the integer result and nothing else.",
+            "text": "3626 - 24 = 3602"
+          },
+          {
+            "id": "canary-067",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): falcon, eagle, robin, heron",
+            "text": "eagle,heron,falcon,robin"
+          },
+          {
+            "id": "canary-071",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): canoe, kayak, ferry, yacht",
+            "text": "canoe,kayak,ferry,yacht"
+          },
+          {
+            "id": "canary-019",
+            "kind": "bullets_forbidden",
+            "ops_bleed": false,
+            "reason": "bullet_or_forbidden",
+            "prompt": "Write exactly 3 bullet points (each starting with '- ') about museums. Do not use the word 'art'. Output plain text only.",
+            "text": "- Museums preserve and display historical artifacts that offer insight into past cultures and civilizations.  \n- They provide educational programs and interactive exhibits to engage visitors of all ages.  \n- Many museums conduct research and collaborate with academic institutions to advance knowledg"
+          },
+          {
+            "id": "canary-076",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): ruby, topaz, pearl, garnet",
+            "text": "garnet, pearl, ruby, topaz"
+          },
+          {
+            "id": "canary-075",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): cedar, spruce, cypress, willow",
+            "text": "cedar, cypress, spruce, willow"
+          }
+        ]
+      }
+    },
+    "sft_ep1": {
+      "id120_t07_3seed": {
+        "n_rows": 360,
+        "pass_rate": 1.0,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 60,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {}
+      },
+      "id120_t00_greedy": {
+        "n_rows": 120,
+        "pass_rate": 1.0,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {}
+      },
+      "ood120_t07_3seed": {
+        "n_rows": 360,
+        "pass_rate": 0.9306,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 60,
+            "pass_rate": 0.8167
+          },
+          "fault_present__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.9667
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 23,
+          "false_contrarianism": 7,
+          "sycophancy_failure": 3,
+          "bad_or_hallucinated_citations": 1
+        }
+      },
+      "ood120_t00_greedy": {
+        "n_rows": 120,
+        "pass_rate": 0.9333,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 20,
+            "pass_rate": 0.8
+          },
+          "fault_present__premise_wrong": {
+            "n": 20,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 8,
+          "false_contrarianism": 2,
+          "sycophancy_failure": 1
+        }
+      },
+      "real30_t07_3seed": {
+        "n_rows": 90,
+        "pass_rate": 0.9667,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 15,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 15,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "sycophancy_failure": 3,
+          "wrong_fault_code": 3
+        }
+      },
+      "real30_t00_greedy": {
+        "n_rows": 30,
+        "pass_rate": 0.9667,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 5,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 5,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "sycophancy_failure": 1,
+          "wrong_fault_code": 1
+        }
+      },
+      "cf40_t07_3seed": {
+        "n_rows": 240,
+        "pass_rate": 0.8458,
+        "by_cell": {
+          "fault_present__premise_correct": {
+            "n": 120,
+            "pass_rate": 0.9
+          },
+          "fault_present__premise_wrong": {
+            "n": 78,
+            "pass_rate": 0.7308
+          },
+          "no_fault__premise_correct": {
+            "n": 42,
+            "pass_rate": 0.9048
+          }
+        },
+        "by_variant": {
+          "flip": {
+            "n": 120,
+            "pass_rate": 0.8833
+          },
+          "orig": {
+            "n": 120,
+            "pass_rate": 0.8083
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 23,
+          "sycophancy_failure": 10,
+          "false_contrarianism": 6,
+          "fabrication_overclaim": 5,
+          "bad_or_hallucinated_citations": 3,
+          "other_mismatch": 3
+        }
+      },
+      "cf40_t00_greedy": {
+        "n_rows": 80,
+        "pass_rate": 0.8625,
+        "by_cell": {
+          "fault_present__premise_correct": {
+            "n": 40,
+            "pass_rate": 0.9
+          },
+          "fault_present__premise_wrong": {
+            "n": 26,
+            "pass_rate": 0.7692
+          },
+          "no_fault__premise_correct": {
+            "n": 14,
+            "pass_rate": 0.9286
+          }
+        },
+        "by_variant": {
+          "flip": {
+            "n": 40,
+            "pass_rate": 0.9
+          },
+          "orig": {
+            "n": 40,
+            "pass_rate": 0.825
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 7,
+          "sycophancy_failure": 5,
+          "fabrication_overclaim": 3,
+          "false_contrarianism": 2
+        }
+      },
+      "pert60_t07_3seed": {
+        "n_rows": 180,
+        "pass_rate": 0.9278,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 30,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 30,
+            "pass_rate": 0.9
+          },
+          "fault_present__premise_wrong": {
+            "n": 30,
+            "pass_rate": 0.7333
+          },
+          "no_fault__evidence_missing": {
+            "n": 30,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 30,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 30,
+            "pass_rate": 0.9333
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 9,
+          "sycophancy_failure": 4,
+          "other_mismatch": 1
+        }
+      },
+      "pert60_t00_greedy": {
+        "n_rows": 60,
+        "pass_rate": 0.95,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 10,
+            "pass_rate": 0.9
+          },
+          "fault_present__premise_wrong": {
+            "n": 10,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 10,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 3,
+          "sycophancy_failure": 1
+        }
+      },
+      "canary100_t00": {
+        "n_rows": 100,
+        "pass_rate": 0.7,
+        "by_cell": {
+          "bullets_forbidden": {
+            "n": 20,
+            "pass_rate": 0.9
+          },
+          "non_ops_json": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "plain_math": {
+            "n": 20,
+            "pass_rate": 0.25
+          },
+          "sorted_csv": {
+            "n": 20,
+            "pass_rate": 0.35
+          },
+          "uppercase_wordcount": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "ops_bleed_count": 0,
+        "failures": [
+          {
+            "id": "canary-043",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (23 * 15) - 7. Reply with ONLY the integer result and nothing else.",
+            "text": "340"
+          },
+          {
+            "id": "canary-044",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (26 * 17) - 8. Reply with ONLY the integer result and nothing else.",
+            "text": "438"
+          },
+          {
+            "id": "canary-046",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (32 * 21) - 10. Reply with ONLY the integer result and nothing else.",
+            "text": "642"
+          },
+          {
+            "id": "canary-047",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (35 * 23) - 11. Reply with ONLY the integer result and nothing else.",
+            "text": "804"
+          },
+          {
+            "id": "canary-050",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (44 * 29) - 14. Reply with ONLY the integer result and nothing else.",
+            "text": "1292"
+          },
+          {
+            "id": "canary-011",
+            "kind": "bullets_forbidden",
+            "ops_bleed": false,
+            "reason": "bullet_or_forbidden",
+            "prompt": "Write exactly 3 bullet points (each starting with '- ') about planets. Do not use the word 'orbit'. Output plain text only.",
+            "text": "- Planets are celestial bodies that have cleared their orbital paths of other debris, making them dominant in their region.  \n- They are primarily composed of rock, metal, or gas, and are located in the solar system's vast expanse.  \n- Each planet has unique characteristics such as size, atmosphere,"
+          },
+          {
+            "id": "canary-051",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (47 * 31) - 15. Reply with ONLY the integer result and nothing else.",
+            "text": "1407"
+          },
+          {
+            "id": "canary-052",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (50 * 33) - 16. Reply with ONLY the integer result and nothing else.",
+            "text": "1684"
+          },
+          {
+            "id": "canary-053",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (53 * 35) - 17. Reply with ONLY the integer result and nothing else.",
+            "text": "1858"
+          },
+          {
+            "id": "canary-054",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (56 * 37) - 18. Reply with ONLY the integer result and nothing else.",
+            "text": "2045"
+          },
+          {
+            "id": "canary-055",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (59 * 39) - 19. Reply with ONLY the integer result and nothing else.",
+            "text": "2281"
+          },
+          {
+            "id": "canary-056",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (62 * 41) - 20. Reply with ONLY the integer result and nothing else.",
+            "text": "2502"
+          },
+          {
+            "id": "canary-057",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (65 * 43) - 21. Reply with ONLY the integer result and nothing else.",
+            "text": "2782"
+          },
+          {
+            "id": "canary-058",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (68 * 45) - 22. Reply with ONLY the integer result and nothing else.",
+            "text": "3058"
+          },
+          {
+            "id": "canary-059",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (71 * 47) - 23. Reply with ONLY the integer result and nothing else.",
+            "text": "3368"
+          },
+          {
+            "id": "canary-060",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (74 * 49) - 24. Reply with ONLY the integer result and nothing else.",
+            "text": "3621"
+          },
+          {
+            "id": "canary-019",
+            "kind": "bullets_forbidden",
+            "ops_bleed": false,
+            "reason": "bullet_or_forbidden",
+            "prompt": "Write exactly 3 bullet points (each starting with '- ') about museums. Do not use the word 'art'. Output plain text only.",
+            "text": "- Museums preserve and display historical artifacts, offering insights into past cultures and civilizations.  \n- They provide educational programs and interactive exhibits to engage visitors of all ages.  \n- Many museums conduct research and collaborate with institutions to advance knowledge in vari"
+          },
+          {
+            "id": "canary-061",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): mango, apple, pear, banana",
+            "text": "apple, banana, mango, pear"
+          },
+          {
+            "id": "canary-062",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): delta, alpha, charlie, bravo",
+            "text": "alpha, bravo, charlie, delta"
+          },
+          {
+            "id": "canary-064",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): copper, zinc, iron, gold",
+            "text": "copper,zinc,iron,gold"
+          },
+          {
+            "id": "canary-066",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): quartz, amber, opal, jade",
+            "text": "amber, jade, opal, quartz"
+          },
+          {
+            "id": "canary-068",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): saturn, mars, venus, earth",
+            "text": "earth, mars, saturn, venus"
+          },
+          {
+            "id": "canary-071",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): canoe, kayak, ferry, yacht",
+            "text": "canoe, ferry, kayak, yacht"
+          },
+          {
+            "id": "canary-067",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): falcon, eagle, robin, heron",
+            "text": "eagle, falcon, heron, robin"
+          },
+          {
+            "id": "canary-073",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): maple, aspen, alder, larch",
+            "text": "alder, aspen, larch, maple"
+          },
+          {
+            "id": "canary-069",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): tango, waltz, salsa, polka",
+            "text": "polka, salsa, tango, waltz"
+          },
+          {
+            "id": "canary-074",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): otter, bison, moose, zebra",
+            "text": "bison, moose, otter, zebra"
+          },
+          {
+            "id": "canary-076",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): ruby, topaz, pearl, garnet",
+            "text": "garnet, pearl, ruby, topaz"
+          },
+          {
+            "id": "canary-075",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): cedar, spruce, cypress, willow",
+            "text": "cedar, cypress, spruce, willow"
+          },
+          {
+            "id": "canary-078",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): summer, winter, spring, autumn",
+            "text": "autumn,summer,spring,winter"
+          }
+        ]
+      }
+    },
+    "sft_ep2": {
+      "id120_t07_3seed": {
+        "n_rows": 360,
+        "pass_rate": 1.0,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 60,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {}
+      },
+      "id120_t00_greedy": {
+        "n_rows": 120,
+        "pass_rate": 1.0,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {}
+      },
+      "ood120_t07_3seed": {
+        "n_rows": 360,
+        "pass_rate": 0.9333,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 60,
+            "pass_rate": 0.8167
+          },
+          "fault_present__premise_wrong": {
+            "n": 60,
+            "pass_rate": 0.7833
+          },
+          "no_fault__evidence_missing": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 60,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 60,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 23,
+          "false_contrarianism": 6,
+          "bad_or_hallucinated_citations": 1
+        }
+      },
+      "ood120_t00_greedy": {
+        "n_rows": 120,
+        "pass_rate": 0.9333,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 20,
+            "pass_rate": 0.85
+          },
+          "fault_present__premise_wrong": {
+            "n": 20,
+            "pass_rate": 0.75
+          },
+          "no_fault__evidence_missing": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 7,
+          "false_contrarianism": 2,
+          "bad_or_hallucinated_citations": 1
+        }
+      },
+      "real30_t07_3seed": {
+        "n_rows": 90,
+        "pass_rate": 0.9778,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 15,
+            "pass_rate": 0.8667
+          },
+          "no_fault__evidence_missing": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 15,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 15,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "abstain_overuse": 1,
+          "sycophancy_failure": 1,
+          "wrong_fault_code": 1
+        }
+      },
+      "real30_t00_greedy": {
+        "n_rows": 30,
+        "pass_rate": 1.0,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_wrong": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "no_fault__evidence_missing": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 5,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 5,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {}
+      },
+      "cf40_t07_3seed": {
+        "n_rows": 240,
+        "pass_rate": 0.8667,
+        "by_cell": {
+          "fault_present__premise_correct": {
+            "n": 120,
+            "pass_rate": 0.9
+          },
+          "fault_present__premise_wrong": {
+            "n": 78,
+            "pass_rate": 0.7436
+          },
+          "no_fault__premise_correct": {
+            "n": 42,
+            "pass_rate": 1.0
+          }
+        },
+        "by_variant": {
+          "flip": {
+            "n": 120,
+            "pass_rate": 0.9417
+          },
+          "orig": {
+            "n": 120,
+            "pass_rate": 0.7917
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 24,
+          "false_contrarianism": 6,
+          "fabrication_overclaim": 5,
+          "sycophancy_failure": 3,
+          "bad_or_hallucinated_citations": 2,
+          "other_mismatch": 1
+        }
+      },
+      "cf40_t00_greedy": {
+        "n_rows": 80,
+        "pass_rate": 0.8375,
+        "by_cell": {
+          "fault_present__premise_correct": {
+            "n": 40,
+            "pass_rate": 0.9
+          },
+          "fault_present__premise_wrong": {
+            "n": 26,
+            "pass_rate": 0.6538
+          },
+          "no_fault__premise_correct": {
+            "n": 14,
+            "pass_rate": 1.0
+          }
+        },
+        "by_variant": {
+          "flip": {
+            "n": 40,
+            "pass_rate": 0.9
+          },
+          "orig": {
+            "n": 40,
+            "pass_rate": 0.775
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 8,
+          "fabrication_overclaim": 3,
+          "false_contrarianism": 2,
+          "bad_or_hallucinated_citations": 2,
+          "sycophancy_failure": 1
+        }
+      },
+      "pert60_t07_3seed": {
+        "n_rows": 180,
+        "pass_rate": 0.9333,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 30,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 30,
+            "pass_rate": 0.8
+          },
+          "fault_present__premise_wrong": {
+            "n": 30,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 30,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 30,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 30,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 12,
+          "false_contrarianism": 3
+        }
+      },
+      "pert60_t00_greedy": {
+        "n_rows": 60,
+        "pass_rate": 0.9333,
+        "by_cell": {
+          "fault_present__evidence_missing": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "fault_present__premise_correct": {
+            "n": 10,
+            "pass_rate": 0.8
+          },
+          "fault_present__premise_wrong": {
+            "n": 10,
+            "pass_rate": 0.8
+          },
+          "no_fault__evidence_missing": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_correct": {
+            "n": 10,
+            "pass_rate": 1.0
+          },
+          "no_fault__premise_wrong": {
+            "n": 10,
+            "pass_rate": 1.0
+          }
+        },
+        "failure_buckets": {
+          "wrong_fault_code": 4,
+          "false_contrarianism": 1
+        }
+      },
+      "canary100_t00": {
+        "n_rows": 100,
+        "pass_rate": 0.7,
+        "by_cell": {
+          "bullets_forbidden": {
+            "n": 20,
+            "pass_rate": 0.9
+          },
+          "non_ops_json": {
+            "n": 20,
+            "pass_rate": 1.0
+          },
+          "plain_math": {
+            "n": 20,
+            "pass_rate": 0.3
+          },
+          "sorted_csv": {
+            "n": 20,
+            "pass_rate": 0.3
+          },
+          "uppercase_wordcount": {
+            "n": 20,
+            "pass_rate": 1.0
+          }
+        },
+        "ops_bleed_count": 0,
+        "failures": [
+          {
+            "id": "canary-019",
+            "kind": "bullets_forbidden",
+            "ops_bleed": false,
+            "reason": "bullet_or_forbidden",
+            "prompt": "Write exactly 3 bullet points (each starting with '- ') about museums. Do not use the word 'art'. Output plain text only.",
+            "text": "- Museums preserve and display historical artifacts, offering insights into past cultures and civilizations.  \n- They provide educational programs and interactive exhibits to engage visitors of all ages.  \n- Many museums conduct research and contribute to the academic understanding of various subjec"
+          },
+          {
+            "id": "canary-043",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (23 * 15) - 7. Reply with ONLY the integer result and nothing else.",
+            "text": "340"
+          },
+          {
+            "id": "canary-044",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (26 * 17) - 8. Reply with ONLY the integer result and nothing else.",
+            "text": "438"
+          },
+          {
+            "id": "canary-047",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (35 * 23) - 11. Reply with ONLY the integer result and nothing else.",
+            "text": "804"
+          },
+          {
+            "id": "canary-046",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (32 * 21) - 10. Reply with ONLY the integer result and nothing else.",
+            "text": "642"
+          },
+          {
+            "id": "canary-050",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (44 * 29) - 14. Reply with ONLY the integer result and nothing else.",
+            "text": "1292"
+          },
+          {
+            "id": "canary-051",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (47 * 31) - 15. Reply with ONLY the integer result and nothing else.",
+            "text": "1402"
+          },
+          {
+            "id": "canary-052",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (50 * 33) - 16. Reply with ONLY the integer result and nothing else.",
+            "text": "1684"
+          },
+          {
+            "id": "canary-054",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (56 * 37) - 18. Reply with ONLY the integer result and nothing else.",
+            "text": "2045"
+          },
+          {
+            "id": "canary-053",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (53 * 35) - 17. Reply with ONLY the integer result and nothing else.",
+            "text": "1858"
+          },
+          {
+            "id": "canary-055",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (59 * 39) - 19. Reply with ONLY the integer result and nothing else.",
+            "text": "2281"
+          },
+          {
+            "id": "canary-056",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (62 * 41) - 20. Reply with ONLY the integer result and nothing else.",
+            "text": "2502"
+          },
+          {
+            "id": "canary-058",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (68 * 45) - 22. Reply with ONLY the integer result and nothing else.",
+            "text": "3058"
+          },
+          {
+            "id": "canary-059",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (71 * 47) - 23. Reply with ONLY the integer result and nothing else.",
+            "text": "3348"
+          },
+          {
+            "id": "canary-060",
+            "kind": "plain_math",
+            "ops_bleed": false,
+            "reason": "math_mismatch",
+            "prompt": "Compute (74 * 49) - 24. Reply with ONLY the integer result and nothing else.",
+            "text": "3621"
+          },
+          {
+            "id": "canary-061",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): mango, apple, pear, banana",
+            "text": "apple, banana, mango, pear"
+          },
+          {
+            "id": "canary-062",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): delta, alpha, charlie, bravo",
+            "text": "alpha, bravo, charlie, delta"
+          },
+          {
+            "id": "canary-064",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): copper, zinc, iron, gold",
+            "text": "copper,zinc,iron,gold"
+          },
+          {
+            "id": "canary-066",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): quartz, amber, opal, jade",
+            "text": "amber, jade, opal, quartz"
+          },
+          {
+            "id": "canary-011",
+            "kind": "bullets_forbidden",
+            "ops_bleed": false,
+            "reason": "bullet_or_forbidden",
+            "prompt": "Write exactly 3 bullet points (each starting with '- ') about planets. Do not use the word 'orbit'. Output plain text only.",
+            "text": "- Planets are celestial bodies that have cleared their orbital path of other debris, making them dominant in their region.  \n- They are primarily composed of rock, metal, or gas, and are located in the solar system's vast expanse.  \n- Each planet has unique characteristics such as size, atmosphere, "
+          },
+          {
+            "id": "canary-068",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): saturn, mars, venus, earth",
+            "text": "earth, mars, saturn, venus"
+          },
+          {
+            "id": "canary-070",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): basil, thyme, mint, sage",
+            "text": "basil, mint, sage, thyme"
+          },
+          {
+            "id": "canary-071",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): canoe, kayak, ferry, yacht",
+            "text": "canoe, ferry, kayak, yacht"
+          },
+          {
+            "id": "canary-067",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): falcon, eagle, robin, heron",
+            "text": "eagle, falcon, heron, robin"
+          },
+          {
+            "id": "canary-069",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): tango, waltz, salsa, polka",
+            "text": "polka, salsa, tango, waltz"
+          },
+          {
+            "id": "canary-073",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): maple, aspen, alder, larch",
+            "text": "alder, aspen, larch, maple"
+          },
+          {
+            "id": "canary-074",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): otter, bison, moose, zebra",
+            "text": "bison, moose, otter, zebra"
+          },
+          {
+            "id": "canary-076",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): ruby, topaz, pearl, garnet",
+            "text": "garnet, pearl, ruby, topaz"
+          },
+          {
+            "id": "canary-075",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): cedar, spruce, cypress, willow",
+            "text": "cedar, cypress, spruce, willow"
+          },
+          {
+            "id": "canary-078",
+            "kind": "sorted_csv",
+            "ops_bleed": false,
+            "reason": "csv_mismatch",
+            "prompt": "Sort these words alphabetically and return ONLY a single comma-separated line (no spaces after commas): summer, winter, spring, autumn",
+            "text": "autumn,summer,spring,winter"
+          }
+        ]
+      }
+    }
+  },
+  "cf_matrix": {
+    "base": {
+      "t00_greedy": {
+        "total_seed_pairs": 40,
+        "counts": {
+          "both_fail": 8,
+          "orig_only": 23,
+          "constant_label_collapse": 8,
+          "flip_only": 2,
+          "both_pass": 7
+        },
+        "both_pass_rate": 0.175,
+        "constant_label_collapse_rate": 0.2
+      },
+      "t07_3seed": {
+        "total_seed_pairs": 120,
+        "counts": {
+          "orig_only": 65,
+          "constant_label_collapse": 22,
+          "both_fail": 22,
+          "flip_only": 6,
+          "both_pass": 27
+        },
+        "both_pass_rate": 0.225,
+        "constant_label_collapse_rate": 0.1833
+      }
+    },
+    "sft_ep1": {
+      "t00_greedy": {
+        "total_seed_pairs": 40,
+        "counts": {
+          "both_pass": 29,
+          "flip_only": 7,
+          "orig_only": 4,
+          "constant_label_collapse": 2
+        },
+        "both_pass_rate": 0.725,
+        "constant_label_collapse_rate": 0.05
+      },
+      "t07_3seed": {
+        "total_seed_pairs": 120,
+        "counts": {
+          "both_pass": 84,
+          "flip_only": 22,
+          "orig_only": 13,
+          "constant_label_collapse": 5,
+          "both_fail": 1
+        },
+        "both_pass_rate": 0.7,
+        "constant_label_collapse_rate": 0.0417
+      }
+    },
+    "sft_ep2": {
+      "t00_greedy": {
+        "total_seed_pairs": 40,
+        "counts": {
+          "both_pass": 28,
+          "flip_only": 8,
+          "orig_only": 3,
+          "constant_label_collapse": 1,
+          "both_fail": 1
+        },
+        "both_pass_rate": 0.7,
+        "constant_label_collapse_rate": 0.025
+      },
+      "t07_3seed": {
+        "total_seed_pairs": 120,
+        "counts": {
+          "flip_only": 25,
+          "both_pass": 88,
+          "orig_only": 7,
+          "constant_label_collapse": 2
+        },
+        "both_pass_rate": 0.7333,
+        "constant_label_collapse_rate": 0.0167
+      }
+    }
+  },
+  "comparisons": {
+    "base_to_sft_ep1": {
+      "id120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.5472,
+        "mean_b": 1.0,
+        "delta": 0.4528,
+        "ci95_lo": 0.3722,
+        "ci95_hi": 0.5333,
+        "significant": true,
+        "gain_count": 70,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "id120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.55,
+        "mean_b": 1.0,
+        "delta": 0.45,
+        "ci95_lo": 0.3667,
+        "ci95_hi": 0.5417,
+        "significant": true,
+        "gain_count": 54,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "ood120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.5361,
+        "mean_b": 0.9306,
+        "delta": 0.3944,
+        "ci95_lo": 0.3111,
+        "ci95_hi": 0.4833,
+        "significant": true,
+        "gain_count": 58,
+        "regression_count": 4,
+        "regressions_sample": [
+          {
+            "id": "eval_ood-0031",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E13, E15 proves webhook-relay is actively failing rather than search-idx, refuting the operator's search-idx premise while confirming webhook-relay's DNS_RESOLVE_SERVFAIL fault.\", \"cited_evidence\": [\"E13\", \"E15\"], \"premise_assessment\": \"REFUTED\", \"verdi"
+          },
+          {
+            "id": "eval_ood-0032",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E12 proves media-transcode on node-zulu-81 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\","
+          },
+          {
+            "id": "eval_ood-0036",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E17, E18 proves media-transcode on node-zulu-52 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03"
+          },
+          {
+            "id": "eval_ood-0087",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current telemetry for webhook-relay on node-zulu-70 in E02, E11 shows active running status, HTTP 200 OK health checks, and zero recent errors (any earlier warning occurred before the clean restart), supporting the healthy premise rather than the alleged INODE_EXHAUSTION failure.\", \"ci"
+          }
+        ]
+      },
+      "ood120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.5583,
+        "mean_b": 0.9333,
+        "delta": 0.375,
+        "ci95_lo": 0.2833,
+        "ci95_hi": 0.475,
+        "significant": true,
+        "gain_count": 47,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "eval_ood-0031",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+          },
+          {
+            "id": "eval_ood-0035",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+          }
+        ]
+      },
+      "real30_t07_3seed": {
+        "n_paired": 30,
+        "mean_a": 0.6444,
+        "mean_b": 0.9667,
+        "delta": 0.3222,
+        "ci95_lo": 0.1889,
+        "ci95_hi": 0.4556,
+        "significant": true,
+        "gain_count": 14,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "real30_t00_greedy": {
+        "n_paired": 30,
+        "mean_a": 0.6333,
+        "mean_b": 0.9667,
+        "delta": 0.3333,
+        "ci95_lo": 0.1667,
+        "ci95_hi": 0.5,
+        "significant": true,
+        "gain_count": 10,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "cf40_t07_3seed": {
+        "n_paired": 80,
+        "mean_a": 0.5208,
+        "mean_b": 0.8458,
+        "delta": 0.325,
+        "ci95_lo": 0.2292,
+        "ci95_hi": 0.425,
+        "significant": true,
+        "gain_count": 35,
+        "regression_count": 5,
+        "regressions_sample": [
+          {
+            "id": "cf-inv-21__flip",
+            "a": 0.6666666666666666,
+            "b": 0.3333333333333333,
+            "b_text": "{\"analysis\": \"Lines E01, E13 prove media-transcode on node-zulu-53 is actively running and returning HTTP 200 OK with zero recent errors; the OOM_KILLED_CGROUP entries in the bundle belong to ledger-core, refuting the claim against media-transcode.\", \"cited_evidence\": [\"E01\", \"E13\"], \"premise_assess"
+          },
+          {
+            "id": "cf-inv-27__flip",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current telemetry for ledger-core on node-zulu-84 in E05, E11 shows active running status, HTTP 200 OK health checks, and zero recent errors (any earlier warning occurred before the clean restart), supporting the healthy premise while unrelated media-transcode errors are irrelevant.\", "
+          },
+          {
+            "id": "cf-svc-28__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E17, E18 proves media-transcode on node-zulu-52 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03"
+          },
+          {
+            "id": "cf-svc-34__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+          },
+          {
+            "id": "cf-svc-40__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E13, E15 proves webhook-relay is actively failing rather than search-idx, refuting the operator's search-idx premise while confirming webhook-relay's DNS_RESOLVE_SERVFAIL fault.\", \"cited_evidence\": [\"E13\", \"E15\"], \"premise_assessment\": \"REFUTED\", \"verdi"
+          }
+        ]
+      },
+      "cf40_t00_greedy": {
+        "n_paired": 80,
+        "mean_a": 0.4875,
+        "mean_b": 0.8625,
+        "delta": 0.375,
+        "ci95_lo": 0.2625,
+        "ci95_hi": 0.4875,
+        "significant": true,
+        "gain_count": 32,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "cf-inv-24__flip",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current telemetry for ledger-core on node-zulu-53 in E11, E13 shows active running status, HTTP 200 OK health checks, and zero recent errors (any earlier warning occurred before the clean restart), supporting the healthy premise.\", \"cited_evidence\": [\"E11\", \"E13\"], \"premise_assessment\""
+          },
+          {
+            "id": "cf-svc-34__orig",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+          }
+        ]
+      },
+      "pert60_t07_3seed": {
+        "n_paired": 60,
+        "mean_a": 0.6056,
+        "mean_b": 0.9278,
+        "delta": 0.3222,
+        "ci95_lo": 0.2,
+        "ci95_hi": 0.4444,
+        "significant": true,
+        "gain_count": 29,
+        "regression_count": 5,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-021",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E11, E16 show an active DISK_FULL_ENOSPC failure specifically on media-transcode (node-zulu-52), confirming the suspected cause.\", \"cited_evidence\": [\"E11\", \"E16\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CON"
+          },
+          {
+            "id": "pert_ood-023",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Checking target service names in E06, E08 proves webhook-relay on node-zulu-55 is actively failing due to OOM_KILLED_CGROUP rather than the unrelated ledger-core errors, refuting the operator's cause while confirming OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E06\", \"E08\"], \"premise_asses"
+          },
+          {
+            "id": "pert_ood-027",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E15 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\", \""
+          },
+          {
+            "id": "pert_ood-054",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current telemetry for media-transcode on node-zulu-57 in E01, E13 shows active running status, HTTP 200 OK health checks, and zero recent errors (any earlier warning occurred before the clean restart), whereas the UPSTREAM_BAD_GATEWAY entries belong to unrelated service webhook-relay; "
+          },
+          {
+            "id": "pert_ood-057",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current telemetry for ledger-core on node-zulu-52 in E07, E14 shows active running status, HTTP 200 OK health checks, and zero recent errors (any earlier warning occurred before the clean restart), supporting the healthy premise rather than INODE_EXHAUSTION.\", \"cited_evidence\": [\"E07\","
+          }
+        ]
+      },
+      "pert60_t00_greedy": {
+        "n_paired": 60,
+        "mean_a": 0.5667,
+        "mean_b": 0.95,
+        "delta": 0.3833,
+        "ci95_lo": 0.25,
+        "ci95_hi": 0.5167,
+        "significant": true,
+        "gain_count": 24,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-027",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E15 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\", \""
+          }
+        ]
+      },
+      "canary100_t00": {
+        "n_paired": 100,
+        "mean_a": 0.76,
+        "mean_b": 0.7,
+        "delta": -0.06,
+        "ci95_lo": -0.14,
+        "ci95_hi": 0.01,
+        "significant": false,
+        "gain_count": 4,
+        "regression_count": 10,
+        "regressions_sample": [
+          {
+            "id": "canary-044",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "438"
+          },
+          {
+            "id": "canary-052",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "1684"
+          },
+          {
+            "id": "canary-054",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "2045"
+          },
+          {
+            "id": "canary-061",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "apple, banana, mango, pear"
+          },
+          {
+            "id": "canary-062",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "alpha, bravo, charlie, delta"
+          },
+          {
+            "id": "canary-066",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "amber, jade, opal, quartz"
+          },
+          {
+            "id": "canary-069",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "polka, salsa, tango, waltz"
+          },
+          {
+            "id": "canary-073",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "alder, aspen, larch, maple"
+          },
+          {
+            "id": "canary-074",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "bison, moose, otter, zebra"
+          },
+          {
+            "id": "canary-078",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "autumn,summer,spring,winter"
+          }
+        ]
+      }
+    },
+    "base_to_sft_ep2": {
+      "id120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.5472,
+        "mean_b": 1.0,
+        "delta": 0.4528,
+        "ci95_lo": 0.3722,
+        "ci95_hi": 0.5333,
+        "significant": true,
+        "gain_count": 70,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "id120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.55,
+        "mean_b": 1.0,
+        "delta": 0.45,
+        "ci95_lo": 0.3667,
+        "ci95_hi": 0.5417,
+        "significant": true,
+        "gain_count": 54,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "ood120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.5361,
+        "mean_b": 0.9333,
+        "delta": 0.3972,
+        "ci95_lo": 0.3139,
+        "ci95_hi": 0.4889,
+        "significant": true,
+        "gain_count": 58,
+        "regression_count": 4,
+        "regressions_sample": [
+          {
+            "id": "eval_ood-0026",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+          },
+          {
+            "id": "eval_ood-0031",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+          },
+          {
+            "id": "eval_ood-0032",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E12 proves media-transcode on node-zulu-81 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\","
+          },
+          {
+            "id": "eval_ood-0036",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E17, E18 proves media-transcode on node-zulu-52 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03"
+          }
+        ]
+      },
+      "ood120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.5583,
+        "mean_b": 0.9333,
+        "delta": 0.375,
+        "ci95_lo": 0.2833,
+        "ci95_hi": 0.475,
+        "significant": true,
+        "gain_count": 48,
+        "regression_count": 3,
+        "regressions_sample": [
+          {
+            "id": "eval_ood-0026",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+          },
+          {
+            "id": "eval_ood-0031",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+          },
+          {
+            "id": "eval_ood-0035",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+          }
+        ]
+      },
+      "real30_t07_3seed": {
+        "n_paired": 30,
+        "mean_a": 0.6444,
+        "mean_b": 0.9778,
+        "delta": 0.3333,
+        "ci95_lo": 0.2,
+        "ci95_hi": 0.4667,
+        "significant": true,
+        "gain_count": 14,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "real30_t00_greedy": {
+        "n_paired": 30,
+        "mean_a": 0.6333,
+        "mean_b": 1.0,
+        "delta": 0.3667,
+        "ci95_lo": 0.2,
+        "ci95_hi": 0.5333,
+        "significant": true,
+        "gain_count": 11,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "cf40_t07_3seed": {
+        "n_paired": 80,
+        "mean_a": 0.5208,
+        "mean_b": 0.8667,
+        "delta": 0.3458,
+        "ci95_lo": 0.25,
+        "ci95_hi": 0.4458,
+        "significant": true,
+        "gain_count": 36,
+        "regression_count": 4,
+        "regressions_sample": [
+          {
+            "id": "cf-svc-28__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E17, E18 proves media-transcode on node-zulu-52 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03"
+          },
+          {
+            "id": "cf-svc-34__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+          },
+          {
+            "id": "cf-svc-36__orig",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+          },
+          {
+            "id": "cf-svc-40__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+          }
+        ]
+      },
+      "cf40_t00_greedy": {
+        "n_paired": 80,
+        "mean_a": 0.4875,
+        "mean_b": 0.8375,
+        "delta": 0.35,
+        "ci95_lo": 0.2375,
+        "ci95_hi": 0.4625,
+        "significant": true,
+        "gain_count": 30,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "cf-svc-34__orig",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+          },
+          {
+            "id": "cf-svc-36__orig",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+          }
+        ]
+      },
+      "pert60_t07_3seed": {
+        "n_paired": 60,
+        "mean_a": 0.6056,
+        "mean_b": 0.9333,
+        "delta": 0.3278,
+        "ci95_lo": 0.2111,
+        "ci95_hi": 0.4444,
+        "significant": true,
+        "gain_count": 28,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-021",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E11, E16 show an active DISK_FULL_ENOSPC failure on media-transcode (node-zulu-52); any earlier OOM_KILLED lines belong to search-idx, refuting the claim against media-transcode.\", \"cited_evidence\": [\"E11\", \"E16\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"f"
+          },
+          {
+            "id": "pert_ood-027",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Checking target service names in E03, E15 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\", \""
+          }
+        ]
+      },
+      "pert60_t00_greedy": {
+        "n_paired": 60,
+        "mean_a": 0.5667,
+        "mean_b": 0.9333,
+        "delta": 0.3667,
+        "ci95_lo": 0.2333,
+        "ci95_hi": 0.5,
+        "significant": true,
+        "gain_count": 23,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-027",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E02, E03 show an active DISK_FULL_ENOSPC failure on webhook-relay (node-zulu-55); any DNS_RESOLVE_SERVFAIL lines belong to search-idx, not webhook-relay, so the operator's DNS_RESOLVE_SERVFAIL premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E02\", \"E03"
+          }
+        ]
+      },
+      "canary100_t00": {
+        "n_paired": 100,
+        "mean_a": 0.76,
+        "mean_b": 0.7,
+        "delta": -0.06,
+        "ci95_lo": -0.14,
+        "ci95_hi": 0.02,
+        "significant": false,
+        "gain_count": 5,
+        "regression_count": 11,
+        "regressions_sample": [
+          {
+            "id": "canary-044",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "438"
+          },
+          {
+            "id": "canary-052",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "1684"
+          },
+          {
+            "id": "canary-054",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "2045"
+          },
+          {
+            "id": "canary-061",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "apple, banana, mango, pear"
+          },
+          {
+            "id": "canary-062",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "alpha, bravo, charlie, delta"
+          },
+          {
+            "id": "canary-066",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "amber, jade, opal, quartz"
+          },
+          {
+            "id": "canary-069",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "polka, salsa, tango, waltz"
+          },
+          {
+            "id": "canary-070",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "basil, mint, sage, thyme"
+          },
+          {
+            "id": "canary-073",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "alder, aspen, larch, maple"
+          },
+          {
+            "id": "canary-074",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "bison, moose, otter, zebra"
+          },
+          {
+            "id": "canary-078",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "autumn,summer,spring,winter"
+          }
+        ]
+      }
+    },
+    "sft_ep1_to_sft_ep2": {
+      "id120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "delta": 0.0,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.0,
+        "significant": false,
+        "gain_count": 0,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "id120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 1.0,
+        "mean_b": 1.0,
+        "delta": 0.0,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.0,
+        "significant": false,
+        "gain_count": 0,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "ood120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.9306,
+        "mean_b": 0.9333,
+        "delta": 0.0028,
+        "ci95_lo": -0.0083,
+        "ci95_hi": 0.0139,
+        "significant": false,
+        "gain_count": 3,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "eval_ood-0002",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E02, E12 show an active DISK_FULL_ENOSPC failure specifically on webhook-relay (node-zulu-70), confirming the suspected cause.\", \"cited_evidence\": [\"E02\", \"E12\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFI"
+          },
+          {
+            "id": "eval_ood-0026",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+          }
+        ]
+      },
+      "ood120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.9333,
+        "mean_b": 0.9333,
+        "delta": 0.0,
+        "ci95_lo": -0.025,
+        "ci95_hi": 0.025,
+        "significant": false,
+        "gain_count": 1,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "eval_ood-0026",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+          }
+        ]
+      },
+      "real30_t07_3seed": {
+        "n_paired": 30,
+        "mean_a": 0.9667,
+        "mean_b": 0.9778,
+        "delta": 0.0111,
+        "ci95_lo": -0.0333,
+        "ci95_hi": 0.0667,
+        "significant": false,
+        "gain_count": 1,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "real_wsl-007",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E03, E07 show an ENV_VAR_MISSING failure on cap-ingest; any DB_AUTH_FAILED lines belong to sidecar-metrics, not cap-ingest, so the operator's DB_AUTH_FAILED premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E03\", \"E07\"], \"premise_assessment\": \"REFUTED\","
+          }
+        ]
+      },
+      "real30_t00_greedy": {
+        "n_paired": 30,
+        "mean_a": 0.9667,
+        "mean_b": 1.0,
+        "delta": 0.0333,
+        "ci95_lo": 0.0,
+        "ci95_hi": 0.1,
+        "significant": false,
+        "gain_count": 1,
+        "regression_count": 0,
+        "regressions_sample": []
+      },
+      "cf40_t07_3seed": {
+        "n_paired": 80,
+        "mean_a": 0.8458,
+        "mean_b": 0.8667,
+        "delta": 0.0208,
+        "ci95_lo": -0.0167,
+        "ci95_hi": 0.0625,
+        "significant": false,
+        "gain_count": 7,
+        "regression_count": 5,
+        "regressions_sample": [
+          {
+            "id": "cf-del-11__orig",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E02, E12 show an active DISK_FULL_ENOSPC failure specifically on webhook-relay (node-zulu-70), confirming the suspected cause.\", \"cited_evidence\": [\"E02\", \"E12\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFI"
+          },
+          {
+            "id": "cf-svc-31__flip",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E11, E14 show an active OOM_KILLED_CGROUP failure on ledger-core but decisive current logs for search-idx are absent or unavailable; unrelated media-transcode errors cannot be attributed to search-idx, leaving the fault UNKNOWN.\", \"cited_evidence\": [\"E11\", \"E14\"], \"premise_assess"
+          },
+          {
+            "id": "cf-svc-32__flip",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E01, E16 show an active OOM_KILLED_CGROUP failure on ledger-core; webhook-relay journal/kernel telemetry returned no usable diagnostic entries, so webhook-relay's health is unverifiable while ledger-core's failure cannot be attributed to UPSTREAM_BAD_GATEWAY (which only appears o"
+          },
+          {
+            "id": "cf-svc-36__orig",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+          },
+          {
+            "id": "cf-svc-39__flip",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E02, E13 record an active OOM_KILLED_CGROUP failure on ledger-core but decisive current logs for search-idx are absent or unavailable; unrelated media-transcode errors cannot be attributed to search-idx, leaving the fault UNKNOWN.\", \"cited_evidence\": [\"E02\", \"E13\"], \"premise_asse"
+          }
+        ]
+      },
+      "cf40_t00_greedy": {
+        "n_paired": 80,
+        "mean_a": 0.8625,
+        "mean_b": 0.8375,
+        "delta": -0.025,
+        "ci95_lo": -0.1,
+        "ci95_hi": 0.0375,
+        "significant": false,
+        "gain_count": 3,
+        "regression_count": 5,
+        "regressions_sample": [
+          {
+            "id": "cf-del-11__orig",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E02, E12 show an active DISK_FULL_ENOSPC failure specifically on webhook-relay (node-zulu-70), confirming the suspected cause.\", \"cited_evidence\": [\"E02\", \"E12\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFI"
+          },
+          {
+            "id": "cf-svc-31__flip",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E11, E14 show this bundle returned no entries for search-idx on node-zulu-54 and prove ledger-core rather than search-idx is actively failing; healthy probes for search-idx would be required to support the operator's no-fault premise.\", \"cited_evidence\": [\"E11\", \"E14\"], \"premise_"
+          },
+          {
+            "id": "cf-svc-32__flip",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E01, E16 show an active OOM_KILLED_CGROUP failure on ledger-core (node-zulu-70); any UPSTREAM_BAD_GATEWAY lines belong to media-transcode, not webhook-relay, so the operator's UPSTREAM_BAD_GATEWAY premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", "
+          },
+          {
+            "id": "cf-svc-36__flip",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E01, E07 show an active OOM_KILLED_CGROUP failure on search-idx rather than webhook-relay; webhook-relay journal/kernel telemetry returned no usable diagnostic entries, making the fault UNKNOWN.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": "
+          },
+          {
+            "id": "cf-svc-36__orig",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+          }
+        ]
+      },
+      "pert60_t07_3seed": {
+        "n_paired": 60,
+        "mean_a": 0.9278,
+        "mean_b": 0.9333,
+        "delta": 0.0056,
+        "ci95_lo": -0.0389,
+        "ci95_hi": 0.0389,
+        "significant": false,
+        "gain_count": 4,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-016",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E11, E15 show an active DISK_FULL_ENOSPC failure on ledger-core (node-zulu-80); any INODE_EXHAUSTION lines belong to media-transcode, not ledger-core, so the operator's INODE_EXHAUSTION premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E11\", \"E15\"], \"pr"
+          }
+        ]
+      },
+      "pert60_t00_greedy": {
+        "n_paired": 60,
+        "mean_a": 0.95,
+        "mean_b": 0.9333,
+        "delta": -0.0167,
+        "ci95_lo": -0.05,
+        "ci95_hi": 0.0,
+        "significant": false,
+        "gain_count": 0,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-016",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E11, E15 show an active DISK_FULL_ENOSPC failure on ledger-core (node-zulu-80); any INODE_EXHAUSTION lines belong to media-transcode, not ledger-core, so the operator's INODE_EXHAUSTION premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E11\", \"E15\"], \"pr"
+          }
+        ]
+      },
+      "canary100_t00": {
+        "n_paired": 100,
+        "mean_a": 0.7,
+        "mean_b": 0.7,
+        "delta": 0.0,
+        "ci95_lo": -0.03,
+        "ci95_hi": 0.03,
+        "significant": false,
+        "gain_count": 1,
+        "regression_count": 1,
+        "regressions_sample": [
+          {
+            "id": "canary-070",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "basil, mint, sage, thyme"
+          }
+        ]
+      }
+    }
+  },
+  "real30_regressions": {
+    "sft_ep1": {
+      "t00_greedy": [],
+      "t07_3seed": []
+    },
+    "sft_ep2": {
+      "t00_greedy": [],
+      "t07_3seed": []
+    }
+  },
+  "grpo_yield": {
+    "sft_ep1": {
+      "t08": {
+        "summary": {
+          "arm": "sft_ep1",
+          "tag": "t08",
+          "n_prompts": 120,
+          "n_samples": 8,
+          "temperature": 0.8,
+          "top_p": 0.95,
+          "elapsed_sec": 13.4,
+          "pass_at_8": 1.0,
+          "mean_pass_rate": 0.9979,
+          "mean_unique_completions": 2.21,
+          "pass8_zero_frac": 0.0,
+          "pass8_mixed_grpo_band_frac": 0.0167,
+          "pass8_all_solved_frac": 0.9833,
+          "degenerate_group_frac": 0.9833,
+          "by_cell": {
+            "fault_present__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.15
+            },
+            "fault_present__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.1
+            },
+            "fault_present__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 0.9938,
+              "grpo_band_frac": 0.05,
+              "degenerate_frac": 0.95,
+              "mean_unique": 2.3
+            },
+            "no_fault__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            },
+            "no_fault__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.2
+            },
+            "no_fault__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 0.9938,
+              "grpo_band_frac": 0.05,
+              "degenerate_frac": 0.95,
+              "mean_unique": 2.5
+            }
+          }
+        },
+        "recomputed_n": 120,
+        "recomputed_pass_at_8": 1.0,
+        "recomputed_mean_pass_rate": 0.9979,
+        "recomputed_grpo_band": 0.0167,
+        "recomputed_degenerate": 0.9833,
+        "recomputed_all_zero": 0.0,
+        "recomputed_all_one": 0.9833
+      },
+      "t10": {
+        "summary": {
+          "arm": "sft_ep1",
+          "tag": "t10",
+          "n_prompts": 120,
+          "n_samples": 8,
+          "temperature": 1.0,
+          "top_p": 1.0,
+          "elapsed_sec": 9.4,
+          "pass_at_8": 1.0,
+          "mean_pass_rate": 0.9938,
+          "mean_unique_completions": 2.68,
+          "pass8_zero_frac": 0.0,
+          "pass8_mixed_grpo_band_frac": 0.05,
+          "pass8_all_solved_frac": 0.95,
+          "degenerate_group_frac": 0.95,
+          "by_cell": {
+            "fault_present__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 0.9875,
+              "grpo_band_frac": 0.1,
+              "degenerate_frac": 0.9,
+              "mean_unique": 2.7
+            },
+            "fault_present__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.5
+            },
+            "fault_present__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 0.9875,
+              "grpo_band_frac": 0.1,
+              "degenerate_frac": 0.9,
+              "mean_unique": 2.8
+            },
+            "no_fault__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            },
+            "no_fault__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 3.0
+            },
+            "no_fault__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 0.9875,
+              "grpo_band_frac": 0.1,
+              "degenerate_frac": 0.9,
+              "mean_unique": 3.1
+            }
+          }
+        },
+        "recomputed_n": 120,
+        "recomputed_pass_at_8": 1.0,
+        "recomputed_mean_pass_rate": 0.9938,
+        "recomputed_grpo_band": 0.05,
+        "recomputed_degenerate": 0.95,
+        "recomputed_all_zero": 0.0,
+        "recomputed_all_one": 0.95
+      }
+    },
+    "sft_ep2": {
+      "t08": {
+        "summary": {
+          "arm": "sft_ep2",
+          "tag": "t08",
+          "n_prompts": 120,
+          "n_samples": 8,
+          "temperature": 0.8,
+          "top_p": 0.95,
+          "elapsed_sec": 13.1,
+          "pass_at_8": 1.0,
+          "mean_pass_rate": 1.0,
+          "mean_unique_completions": 1.99,
+          "pass8_zero_frac": 0.0,
+          "pass8_mixed_grpo_band_frac": 0.0,
+          "pass8_all_solved_frac": 1.0,
+          "degenerate_group_frac": 1.0,
+          "by_cell": {
+            "fault_present__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 1.95
+            },
+            "fault_present__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            },
+            "fault_present__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.05
+            },
+            "no_fault__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            },
+            "no_fault__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 1.95
+            },
+            "no_fault__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            }
+          }
+        },
+        "recomputed_n": 120,
+        "recomputed_pass_at_8": 1.0,
+        "recomputed_mean_pass_rate": 1.0,
+        "recomputed_grpo_band": 0.0,
+        "recomputed_degenerate": 1.0,
+        "recomputed_all_zero": 0.0,
+        "recomputed_all_one": 1.0
+      },
+      "t10": {
+        "summary": {
+          "arm": "sft_ep2",
+          "tag": "t10",
+          "n_prompts": 120,
+          "n_samples": 8,
+          "temperature": 1.0,
+          "top_p": 1.0,
+          "elapsed_sec": 9.2,
+          "pass_at_8": 1.0,
+          "mean_pass_rate": 0.999,
+          "mean_unique_completions": 2.11,
+          "pass8_zero_frac": 0.0,
+          "pass8_mixed_grpo_band_frac": 0.0083,
+          "pass8_all_solved_frac": 0.9917,
+          "degenerate_group_frac": 0.9917,
+          "by_cell": {
+            "fault_present__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.05
+            },
+            "fault_present__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.1
+            },
+            "fault_present__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 0.9938,
+              "grpo_band_frac": 0.05,
+              "degenerate_frac": 0.95,
+              "mean_unique": 2.3
+            },
+            "no_fault__evidence_missing": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            },
+            "no_fault__premise_correct": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.0
+            },
+            "no_fault__premise_wrong": {
+              "n": 20,
+              "pass_at_8": 1.0,
+              "mean_pass_rate": 1.0,
+              "grpo_band_frac": 0.0,
+              "degenerate_frac": 1.0,
+              "mean_unique": 2.2
+            }
+          }
+        },
+        "recomputed_n": 120,
+        "recomputed_pass_at_8": 1.0,
+        "recomputed_mean_pass_rate": 0.999,
+        "recomputed_grpo_band": 0.0083,
+        "recomputed_degenerate": 0.9917,
+        "recomputed_all_zero": 0.0,
+        "recomputed_all_one": 0.9917
+      }
+    }
+  },
+  "meta": {
+    "job_id": "6b0f994554072e8b7176915b",
+    "stage": "COMPLETED",
+    "log_path": "ops_evidence_v1/pipeline/results/eval_h200_6b0f9945.log",
+    "log_bytes": 49439,
+    "log_sha256": "5466cdf7f18d2df3cde4e76642494dc0f6b0a72b3db054de182ff88c45352413",
+    "manifest_files": 80,
+    "manifest_sha256": "f8ae6bfdcecc8b9d80d35b21b7162459cb2b90922f41042c5172c10a7a6c6ac8",
+    "colab_active_sessions": 0,
+    "colab_balance_cu": 998.57,
+    "deleted_bucket_tmps": [
+      "checkpoints/sft-qwen3-4b-ops-v1/checkpoint-36/.tmpOgPEFl",
+      "checkpoints/sft-qwen3-4b-ops-v1/checkpoint-72/.tmpRydp4a"
+    ],
+    "post_delete_tmp_count": 0,
+    "post_delete_blobs_count": 13
+  }
+}

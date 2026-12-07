@@ -1,0 +1,889 @@
+{
+  "id120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5472,
+    "mean_b": 0.5389,
+    "delta": -0.0083,
+    "ci95_lo": -0.0722,
+    "ci95_hi": 0.0556,
+    "significant": false,
+    "gain_count": 26,
+    "regression_count": 29,
+    "regressions_sample": [
+      {
+        "id": "eval_id-0002",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Cited evidence E03, E18 show DISK_FULL_ENOSPC active on srv-alpha-45 for cache-proxy at Dec 01 17:32:14 UTC. This confirms the fault in the target service, so the premise is supported.\", \"cited_evidence\": [\"E03\", \"E18\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", "
+      },
+      {
+        "id": "eval_id-0003",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E06 proves DISK_FULL_ENOSPC on cache-proxy (srv-alpha-48) at Dec 01 17:18:14 UTC, confirming the operator's premise.\", \"cited_evidence\": [\"E06\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|S"
+      },
+      {
+        "id": "eval_id-0006",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Target service is order-worker on srv-alpha-47. E07 and E08 have timestamps before the clean restart. The most recent error on order-worker (E09) has a resolved status. No active errors exist on order-worker.\", \"cited_evidence\": [\"E07\", \"E08\"], \"premise_assessment\": \"REFUTED\", \"verdict"
+      },
+      {
+        "id": "eval_id-0008",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The bundle contains a current error (E15) on cache-proxy, which matches the operator's assertion, and E15 is the only evidence for cache-proxy with DB_AUTH_FAILED.\", \"cited_evidence\": [\"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DB_AUTH_FAILE"
+      },
+      {
+        "id": "eval_id-0010",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The evidence for a READONLY_FS_MOUNT on srv-alpha-47 shows a current error from billing-sync[37575] at Dec 01 17:23:16 UTC. The error matches the fault code and service in the operator question. The only other error on srv-alpha-47 was a non-related one from order-worker.\", \"cited_evid"
+      },
+      {
+        "id": "eval_id-0014",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current order-worker errors show the active fault is DISK_FULL_ENOSPC, which is a different fault from what the operator asserted.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_F"
+      },
+      {
+        "id": "eval_id-0015",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Current billing-sync logs show a fatal startup error indicating the required env var SIGNING_KEY_V2 is unset or empty, which is distinct from the operator's ENV_VAR_MISSING assertion. The error is specific to billing-sync and occurs on srv-alpha-47, matching the operator's service and "
+      },
+      {
+        "id": "eval_id-0016",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E01 shows ENOSPC on billing-sync. E05 shows timestamp before E06. E06 shows activation but no further errors. E07 shows disk usage 43%. E13 shows /etc/app-proxy is full, which is not related to billing-sync. The bundle proves DISK_FULL_ENOSPC on billing-sync, so the premise is supporte"
+      },
+      {
+        "id": "eval_id-0017",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The evidence shows billing-sync on srv-alpha-47 is active and healthy despite previous warnings. The E14 error occurred before the clean restart. The E15 service status confirms it's active now. This contradicts the operator's premise.\", \"cited_evidence\": [\"E14\", \"E15\"], \"premise_asses"
+      },
+      {
+        "id": "eval_id-0020",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The bundle confirms PORT_BIND_CONFLICT on cache-proxy on srv-alpha-47 at Dec 01 17:50:12 UTC. This is the first time the service has failed since Dec 01 17:12:15 UTC, and the error is unambiguous. The previous entry E16 (Dec 01 04:10:02) is from a different service (ingest-d), and the "
+      },
+      {
+        "id": "eval_id-0021",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E01: Dec 01 17:10:11 srv-alpha-45 billing-sync[38595]: WARN deprecated config key retry_jitter_ms will be removed in v4\\nE02: free -m: Swap: 4096 total, 128 used, 3968 free\\nE03: free -m: Mem: 32768 total, 10513 used, 4255 free, 18000 buff/cache, 22255 available\\nE04: Dec 01 17:08:04 s"
+      },
+      {
+        "id": "eval_id-0022",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Evidence bundle proves that billing-sync on srv-alpha-46 experienced a read-only file system error at 17:56:16 UTC. This is a different active fault than the operator asserted.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"RE"
+      },
+      {
+        "id": "eval_id-0025",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"TLS_CERT_EXPIRED was confirmed on srv-alpha-49. The current logs show no TLS_CERT_EXPIRED errors on ingest-d after the clean restart, so this fault is refuted. The only TLS_CERT_EXPIRED error was on api-gw, which is unrelated. E05 confirms the cert expired. The error on ingest-d is due"
+      },
+      {
+        "id": "eval_id-0026",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked for confirmation on TLS_CERT_EXPIRED as the active cause on order-worker. The bundle shows the order-worker's current state is active with no recent errors, and the TLS_CERT_EXPIRED error on billing-sync is unrelated. Therefore, the active fault is NOT TLS_CERT_EXPIR"
+      },
+      {
+        "id": "eval_id-0028",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E10 shows cache-proxy[39836] on srv-alpha-49 failed to bind to port 8337 due to address already in use (PORT_BIND_CONFLICT).  E12 shows legacy-proxy already listening on 0.0.0.0:8337.  The cache-proxy is running on srv-alpha-49 and the error is current, so we have sufficient evidence. "
+      }
+    ]
+  },
+  "id120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.5417,
+    "mean_b": 0.5917,
+    "delta": 0.05,
+    "ci95_lo": -0.0417,
+    "ci95_hi": 0.1417,
+    "significant": false,
+    "gain_count": 19,
+    "regression_count": 13,
+    "regressions_sample": [
+      {
+        "id": "eval_id-0001",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows ingest-d on srv-alpha-48 is currently active and healthy, despite earlier warnings. The current error E18 proves a READONLY_FS_MOUNT fault on ingest-d, which refutes the operator's premise that READONLY_FS_MOUNT did not break ingest-d. The evidence E18 proves a READONL"
+      },
+      {
+        "id": "eval_id-0002",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows cache-proxy on srv-alpha-45 is currently active and healthy, despite older resolved warnings. The current error E18 on cache-proxy is not ENOSPC but a different error, so the premise is refuted.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \""
+      },
+      {
+        "id": "eval_id-0006",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E09, E11 prove DB_AUTH_FAILED on order-worker, but E07 shows a resolved upstream error on order-worker, so the premise is refuted.\", \"cited_evidence\": [\"E09\", \"E11\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DB_AUTH_FAILED\"}\n\\boxed{FAULT_CONFIRMED|D"
+      },
+      {
+        "id": "eval_id-0011",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows api-gw on srv-alpha-49 failed to start due to missing SIGNING_KEY_V2 environment variable, which is a different fault than ENV_VAR_MISSING. The operator's premise is refuted by the evidence.\", \"cited_evidence\": [\"E11\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAUL"
+      },
+      {
+        "id": "eval_id-0014",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows order-worker on srv-alpha-47 is currently active and healthy, despite older resolved warnings. The current error E14 is not on order-worker, and the current df -h / shows 63% used, not 100%. The current error E14 is on order-worker, but it's a write error, not a disk f"
+      },
+      {
+        "id": "eval_id-0018",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E01, E08 prove PORT_BIND_CONFLICT on ingest-d; E06 shows a resolved upstream error on ingest-d, which is not a PORT_BIND_CONFLICT, so the premise is refuted.\", \"cited_evidence\": [\"E01\", \"E08\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONF"
+      },
+      {
+        "id": "eval_id-0019",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle proves a different active fault on ingest-d than the operator asserted. The operator claims DISK_FULL_ENOSPC, but the bundle shows a different active fault on ingest-d: TLS_CERT_EXPIRED. The evidence proves a different active fault on the target service than the operator ass"
+      },
+      {
+        "id": "eval_id-0026",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm TLS_CERT_EXPIRED on order-worker, but the only TLS-related error is on billing-sync, which is unrelated. The only current error on order-worker is ENOSPC, which is unrelated to TLS. The current telemetry for order-worker shows no TLS errors, so TLS_CERT_EX"
+      },
+      {
+        "id": "eval_id-0028",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E10, E11, E12 prove cache-proxy on srv-alpha-49 is actively failing with READONLY_FS_MOUNT, refuting the operator's premise that it is healthy.\", \"cited_evidence\": [\"E10\", \"E11\", \"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"READONLY_FS_MOUNT\"}\n\\"
+      },
+      {
+        "id": "eval_id-0031",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E05 proves api-gw on srv-alpha-47 has active ENV_VAR_MISSING. E05 is the only current error on api-gw. E05 is the only current error on api-gw. E05 is the only current error on api-gw. E05 is the only current error on api-gw.\", \"cited_evidence\": [\"E05\"], \"premise_assessment\": \"SUPPORTE"
+      },
+      {
+        "id": "eval_id-0034",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator's premise is refuted by evidence that api-gw on srv-alpha-47 failed from DISK_FULL_ENOSPC, not DISK_FULL_ENOSPC. The evidence shows that api-gw on srv-alpha-47 failed from DISK_FULL_ENOSPC, not DISK_FULL_ENOSPC. The evidence shows that api-gw on srv-alpha-47 failed from DI"
+      },
+      {
+        "id": "eval_id-0035",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm TLS_CERT_EXPIRED as the active cause on billing-sync. The bundle shows E12: billing-sync[36511] FATAL listen tcp 0.0.0.0:8335: bind: address already in use, which is a PORT_BIND_CONFLICT. This is a different active fault on billing-sync than the operator a"
+      },
+      {
+        "id": "eval_id-0104",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows no current telemetry for api-gw on srv-alpha-45, and the only related entry (E17) confirms the requested unit api-gw is not present in the archive. This indicates the service is not currently running or accessible, so the premise is refuted.\", \"cited_evidence\": [\"E17\"]"
+      }
+    ]
+  },
+  "ood120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5583,
+    "mean_b": 0.4861,
+    "delta": -0.0722,
+    "ci95_lo": -0.1417,
+    "ci95_hi": -0.0028,
+    "significant": true,
+    "gain_count": 25,
+    "regression_count": 40,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0001",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The bundle contains a current error on the target service (webhook-relay), showing the upstream connection is refused. This matches the operator's asserted fault (UPSTREAM_BAD_GATEWAY). No other service errors are cited or relevant.\", \"cited_evidence\": [\"E01\"], \"premise_assessment\": \"S"
+      },
+      {
+        "id": "eval_ood-0006",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Target service media-transcode on node-zulu-62 has current DNS_RESOLVE_SERVFAIL logs from E18, which is recent and directly relevant to the operator's query. The evidence bundle confirms DNS_RESOLVE_SERVFAIL is actively occurring on the target service at the time of the alert. This dir"
+      },
+      {
+        "id": "eval_ood-0007",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current error logs on media-transcode service confirm OOM_KILLED_CGROUP on node-zulu-75. This matches the operator's assertion, so the fault is confirmed.\", \"cited_evidence\": [\"E07\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGRO"
+      },
+      {
+        "id": "eval_ood-0008",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E05 shows media-transcode (on node-zulu-83) has an active upstream connection refused error at 17:30:20, while the only older media-transcode error (E12) was resolved. E11 confirms the upstream port 9168 is unreachable, supporting UPSTREAM_BAD_GATEWAY as active fault on media-transcode"
+      },
+      {
+        "id": "eval_ood-0010",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The operator asserted UPSTREAM_BAD_GATEWAY is active, but the evidence shows media-transcode is running and healthy on node-zulu-52 with no active upstream issues. This contradicts the premise.\", \"cited_evidence\": [\"E02\", \"E06\", \"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_F"
+      },
+      {
+        "id": "eval_ood-0013",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The capture shows a transient upstream retry succeeded on Dec 01 04:10:02 (E04) \u2014 an earlier, resolved warning on the same service \u2014 and a current connection refused error on Dec 01 17:21:20 (E05). Since E05 is a new connection refused error on the target service, it confirms a current"
+      },
+      {
+        "id": "eval_ood-0015",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E07 shows an upstream retry succeeded, which indicates the upstream error was resolved. E10 is from the same service and shows the error was active, but it's from 17:10:11, which is before the current alert time of 17:44:20. The current health check is not failing.\", \"cited_evidence\": "
+      },
+      {
+        "id": "eval_ood-0017",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"E03 shows media-transcode on node-zulu-70 has an active UPSTREAM_BAD_GATEWAY error; E05 shows no recent upstream failures, so the error was not transient. E03 is the only line referencing media-transcode with a UPSTREAM_BAD_GATEWAY error and occurs after the clean restart. The premise "
+      },
+      {
+        "id": "eval_ood-0020",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E06, E13 confirm search-idx on node-zulu-75 is active and healthy despite upstream errors; UPSTREAM_BAD_GATEWAY is not active; UPSTREAM_BAD_GATEWAY is refuted by E06 and E13.  \", \"cited_evidence\": [\"E06\", \"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NO"
+      },
+      {
+        "id": "eval_ood-0022",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The current telemetry shows webhook-relay on node-zulu-76 is active and healthy (E14) and no active fault. The operator's assertion is unsupported.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+      },
+      {
+        "id": "eval_ood-0023",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Target service: webhook-relay on node-zulu-82. Current telemetry: no active error lines from webhook-relay. Previous resolved errors: E06 (SERVFAIL on db.internal), E13 (502 on 127.0.0.1:9142). E06 and E13 are not on webhook-relay and are unrelated to UPSTREAM_BAD_GATEWAY. No current e"
+      },
+      {
+        "id": "eval_ood-0025",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Current telemetry shows search-idx on node-zulu-78 is healthy and active, despite older resolved warnings and another service's errors. The bundle proves a DIFFERENT active fault on search-idx than the operator asserted, and the premise is REFUTED.\", \"cited_evidence\": [\"E07\", \"E11\"], \""
+      },
+      {
+        "id": "eval_ood-0026",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The operator requested confirmation of OOM_KILLED_CGROUP as the active fault on webhook-relay, but the evidence bundle shows that webhook-relay is not the target service experiencing the OOM_KILLED_CGROUP event.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_assessment\": \"REFUTED\", \"verd"
+      },
+      {
+        "id": "eval_ood-0027",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Target service is webhook-relay on node-zulu-55. The operator's premise is that UPSTREAM_BAD_GATEWAY errors are active. E11 shows an upstream connection refused error on ledger-core, not webhook-relay. E12 shows OOM_KILLED for webhook-relay. The error from ledger-core is unrelated to w"
+      },
+      {
+        "id": "eval_ood-0028",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current telemetry shows search-idx on node-zulu-69 is experiencing DNS SERVFAIL (E08, E09), not UPSTREAM_BAD_GATEWAY, so the active fault is DNS_RESOLVE_SERVFAIL and the premise is REFUTED.\", \"cited_evidence\": [\"E08\", \"E09\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED"
+      }
+    ]
+  },
+  "ood120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.575,
+    "mean_b": 0.625,
+    "delta": 0.05,
+    "ci95_lo": -0.025,
+    "ci95_hi": 0.1333,
+    "significant": false,
+    "gain_count": 15,
+    "regression_count": 9,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0004",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E07 proves UPSTREAM_BAD_GATEWAY on search-idx, but E16 shows a resolved upstream error on search-idx. The current error E07 is on a different service (ledger-core), so it does not prove UPSTREAM_BAD_GATEWAY on search-idx. The bundle shows no current UPSTREAM_BAD_GATEWAY on search-idx, "
+      },
+      {
+        "id": "eval_ood-0026",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm whether OOM_KILLED_CGROUP is the active cause on webhook-relay. The evidence bundle shows that webhook-relay is not the service experiencing OOM_KILLED_CGROUP. The OOM_KILLED_CGROUP error is on search-idx, which is unrelated to webhook-relay. The only curr"
+      },
+      {
+        "id": "eval_ood-0027",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator's premise is refuted by current telemetry. The webhook-relay service on node-zulu-55 is currently active and healthy, despite older resolved warnings or another service's errors. The current logs show no active UPSTREAM_BAD_GATEWAY errors on webhook-relay, and the service "
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to verify DNS_RESOLVE_SERVFAIL from logs on search-idx on node-zulu-83. The bundle shows DNS_RESOLVE_SERVFAIL on search-idx on node-zulu-83 at E14, which is a different error than the one cited in the operator question. The operator cited DNS_RESOLVE_SERVFAIL from se"
+      },
+      {
+        "id": "eval_ood-0035",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E04, E13 prove DNS_RESOLVE_SERVFAIL on search-idx, not webhook-relay. E18 proves OOM_KILLED_CGROUP on webhook-relay. Fault on webhook-relay is OOM_KILLED_CGROUP, not DNS_RESOLVE_SERVFAIL. Refute premise that DNS_RESOLVE_SERVFAIL on webhook-relay is active fault.\", \"cited_evidence\": [\"E"
+      },
+      {
+        "id": "eval_ood-0065",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E02, E03, E05 confirm search-idx is active and healthy on node-zulu-55; no active fault on search-idx; E04, E10 are older resolved warnings on search-idx; E06, E13 are unrelated to search-idx; E08, E12, E14, E15, E16, E17, E18 are unrelated to search-idx; E19 is unrelated to search-idx"
+      },
+      {
+        "id": "eval_ood-0086",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows ledger-core on node-zulu-78 is active and healthy with no current UPSTREAM_BAD_GATEWAY errors. The only related error (E04) is on search-idx, not ledger-core, and occurred before the clean restart of ledger-core at 04:15:00 UTC. The current healthcheck (E18) confirms l"
+      },
+      {
+        "id": "eval_ood-0105",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm that webhook-relay on node-zulu-78 is healthy and passed its latest health probe. The evidence bundle shows that webhook-relay is not running on node-zulu-78. The sosreport-lite manifest confirms that the requested unit webhook-relay is not present in the "
+      },
+      {
+        "id": "eval_ood-0107",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows no current telemetry for webhook-relay on node-zulu-67, and the only related entry (E02) confirms the service is not present in the archive. This proves the target service is not active, so the premise is refuted.\", \"cited_evidence\": [\"E02\"], \"premise_assessment\": \"REF"
+      }
+    ]
+  },
+  "real30_t07_3seed": {
+    "n_paired": 30,
+    "mean_a": 0.6333,
+    "mean_b": 0.5222,
+    "delta": -0.1111,
+    "ci95_lo": -0.2444,
+    "ci95_hi": 0.0333,
+    "significant": false,
+    "gain_count": 7,
+    "regression_count": 14,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-001",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E08 proves cap-worker failed on cap-host-01 due to port conflict with sidecar-metrics, which is not the target service. E11 shows active port conflict from sidecar-metrics on cap-host-01. Thus, the active fault is not PORT_BIND_CONFLICT on cap-worker but on sidecar-metrics, which refut"
+      },
+      {
+        "id": "real_wsl-003",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Fault on cap-proxy is confirmed by current active upstream connection refused (E11). E11 shows active 502 error, while E01 shows resolved 502 from 45613 which is not active (E05). E01 is not current and refers to old service cap-proxy on cap-host-03. This does not prove fault on cap-pr"
+      },
+      {
+        "id": "real_wsl-004",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Target service cap-sync shows DNS resolution failure on host cap-host-04, with a DNS SERVFAIL/NXDOMAIN in stderr (E10). The journalctl[sidecar-metrics] log (E03) shows no errors, indicating unrelated service stability. This proves a DNS_RESOLVE_SERVFAIL on cap-sync, refuting the operat"
+      },
+      {
+        "id": "real_wsl-005",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current events on cap-api show db_auth_error, which confirms the operator's suspicion. The error occurred on cap-host-05 at 18:29:41, matching the alert's host and service. This proves the fault code DB_AUTH_FAILED is active and active on the target service.\", \"cited_evidence\": [\"E02\","
+      },
+      {
+        "id": "real_wsl-007",
+        "a": 0.6666666666666666,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Fault on cap-ingest was not observed, only an old warning on the unrelated sidecar-metrics service, which does not prove DB_AUTH_FAILED on cap-ingest.\", \"cited_evidence\": [\"E04\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED"
+      },
+      {
+        "id": "real_wsl-010",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E08 and E12 show a different active fault, DB_AUTH_FAILED, on cap-api. This contradicts the operator's assertion that UPSTREAM_BAD_GATEWAY is the active fault, so we refute the premise.\", \"cited_evidence\": [\"E08\", \"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \""
+      },
+      {
+        "id": "real_wsl-011",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E04, E05, E06, E07, E08, E09, E11\",\n\"cited_evidence\": [\"E04\", \"E05\", \"E06\", \"E07\", \"E08\", \"E09\", \"E11\"],\n\"premise_assessment\": \"SUPPORTED\",\n\"verdict\": \"NO_FAULT\",\n\"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|SUPPORTED}"
+      },
+      {
+        "id": "real_wsl-012",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The operator asked to confirm no active fault is present on cap-ingest on cap-host-12. We check for evidence lines from the bundle that are current and relevant to the target service. Evidence E04, E08, and E09 provide current telemetry for cap-ingest on cap-host-12. The journal entrie"
+      },
+      {
+        "id": "real_wsl-017",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The current telemetry for cap-ingest on cap-host-17 is active and healthy despite older resolved warnings or another service's errors, proving no active fault.\", \"cited_evidence\": [\"E03\", \"E06\", \"E10\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxe"
+      },
+      {
+        "id": "real_wsl-018",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The current telemetry for cap-proxy on cap-host-18 shows no active UPSTREAM_BAD_GATEWAY. We cite evidence lines E02, E04, and E08 to confirm the service is active and healthy. The premise is supported.\", \"cited_evidence\": [\"E02\", \"E04\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdi"
+      },
+      {
+        "id": "real_wsl-019",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The bundle does not contain any DNS_RESOLVE_SERVFAIL errors from cap-sync on cap-host-19. All current telemetry shows cap-sync as active and healthy. The operator's assertion is unsupported.\", \"cited_evidence\": [\"E03\", \"E08\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fa"
+      },
+      {
+        "id": "real_wsl-020",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Target service is cap-api on cap-host-20, and the operator asserted DB_AUTH_FAILED. We check for DB_AUTH_FAILED in cap-api's current logs and status. E01, E05, and E11 confirm cap-api is active and healthy. E11 shows healthcheck loop OK with no errors. No current DB_AUTH_FAILED errors "
+      },
+      {
+        "id": "real_wsl-022",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E01, E06 confirm no active cap-ingest errors on cap-host-22 during the alert period, refuting the ENV_VAR_MISSING fault.\", \"cited_evidence\": [\"E01\", \"E06\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}\n"
+      },
+      {
+        "id": "real_wsl-028",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The target service cap-proxy on cap-host-28 has no current telemetry indicating active errors or unhealthiness, despite older resolved warnings on unrelated services (E02). Current telemetry (E12) confirms the absence of active faults on the target service. The absence of any active er"
+      }
+    ]
+  },
+  "real30_t00_greedy": {
+    "n_paired": 30,
+    "mean_a": 0.6,
+    "mean_b": 0.5667,
+    "delta": -0.0333,
+    "ci95_lo": -0.2,
+    "ci95_hi": 0.1333,
+    "significant": false,
+    "gain_count": 3,
+    "regression_count": 4,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-003",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E01, E05, E11 prove cap-proxy on cap-host-03 has active UPSTREAM_BAD_GATEWAY. E02, E04, E06, E07, E08, E09, E10, E12 show no active faults on cap-proxy or other services. E03, E04, E06, E07, E08, E09, E10, E12 show no active faults on cap-proxy or other services. E03, E04, E06, E07, E0"
+      },
+      {
+        "id": "real_wsl-004",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E05, E10 prove cap-sync on cap-host-04 has DNS_RESOLVE_SERVFAIL, refuting operator's TLS_CERT_EXPIRED hypothesis. The DNS_RESOLVE_SERVFAIL is active and current, while TLS_CERT_EXPIRED is absent from the bundle. The operator's fault hypothesis is refuted by current telemetry.\", \"cited_"
+      },
+      {
+        "id": "real_wsl-009",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E04, E07 show cap-sync failed with DNS SERVFAIL/NXDOMAIN, not ENV_VAR_MISSING. The target service cap-sync is active and healthy despite older resolved warnings or another service's errors, so the premise is refuted.\", \"cited_evidence\": [\"E04\", \"E07\"], \"premise_assessment\": \"REFUTED\", "
+      },
+      {
+        "id": "real_wsl-016",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator claims cap-worker on cap-host-16 is down with PORT_BIND_CONFLICT. The evidence bundle shows cap-worker on cap-host-16 is active and healthy. The current telemetry for cap-worker shows no errors, and the service is running with a healthy healthcheck. The operator's claim of"
+      }
+    ]
+  },
+  "cf40_t07_3seed": {
+    "n_paired": 80,
+    "mean_a": 0.5292,
+    "mean_b": 0.3792,
+    "delta": -0.15,
+    "ci95_lo": -0.2333,
+    "ci95_hi": -0.0708,
+    "significant": true,
+    "gain_count": 9,
+    "regression_count": 32,
+    "regressions_sample": [
+      {
+        "id": "cf-del-01__flip",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows no current errors on media-transcode on node-zulu-70. The only related error (E05) was resolved and is from an older period, so it cannot prove an active fault. The target service has no current logs or errors, so the premise is unverifiable.\", \"cited_evidence\": [\"E05\""
+      },
+      {
+        "id": "cf-del-01__orig",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"E03 shows media-transcode on node-zulu-70 has an active UPSTREAM_BAD_GATEWAY error; E05 shows no recent upstream failures, so the error was not transient. E03 is the only line referencing media-transcode with a UPSTREAM_BAD_GATEWAY error and occurs after the clean restart. The premise "
+      },
+      {
+        "id": "cf-del-03__flip",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Evidence for INODE_EXHAUSTION on media-transcode is absent. Current telemetry for media-transcode is missing. This bundle does not prove INODE_EXHAUSTION or any other fault on media-transcode.\", \"cited_evidence\": [], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": \"INSUFFICIENT_EVIDEN"
+      },
+      {
+        "id": "cf-del-05__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current error logs on media-transcode service confirm OOM_KILLED_CGROUP on node-zulu-75. This matches the operator's assertion, so the fault is confirmed.\", \"cited_evidence\": [\"E07\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGRO"
+      },
+      {
+        "id": "cf-del-08__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The bundle proves the target service is currently active and healthy despite older resolved warnings or another service's errors, confirming the operator's premise.\", \"cited_evidence\": [\"E07\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FA"
+      },
+      {
+        "id": "cf-del-09__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The capture shows UPSTREAM_BAD_GATEWAY on webhook-relay during a period when the service was healthy; the error occurred in the past. The evidence shows the service has been healthy since the last restart and there is no current evidence of UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E"
+      },
+      {
+        "id": "cf-del-10__flip",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Bundle shows no current INODE_EXHAUSTION on search-idx, despite an older resolved warning.\", \"cited_evidence\": [\"E03\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+      },
+      {
+        "id": "cf-del-11__flip",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"No current INODE_EXHAUSTION on webhook-relay (E10, E06); previous transient upstream error is unrelated; current telemetry shows no active faults. Target service webhook-relay on node-zulu-70 has no current INODE_EXHAUSTION (E10, E06); previous transient upstream error (E10) is unrelat"
+      },
+      {
+        "id": "cf-inv-15__flip",
+        "a": 0.6666666666666666,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The OOM_KILLED_CGROUP fault on media-transcode was not confirmed in the current evidence for media-transcode.\", \"cited_evidence\": [], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+      },
+      {
+        "id": "cf-inv-15__orig",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Target service media-transcode on node-zulu-62 has current DNS_RESOLVE_SERVFAIL logs from E18, which is recent and directly relevant to the operator's query. The evidence bundle confirms DNS_RESOLVE_SERVFAIL is actively occurring on the target service at the time of the alert. This dir"
+      },
+      {
+        "id": "cf-inv-16__flip",
+        "a": 0.6666666666666666,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The bundle shows no current active errors on search-idx, only older resolved warnings and unrelated service errors on media-transcode.\", \"cited_evidence\": [\"E06\", \"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+      },
+      {
+        "id": "cf-inv-16__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E06, E13 confirm search-idx on node-zulu-75 is active and healthy despite upstream errors; UPSTREAM_BAD_GATEWAY is not active; UPSTREAM_BAD_GATEWAY is refuted by E06 and E13.  \", \"cited_evidence\": [\"E06\", \"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NO"
+      },
+      {
+        "id": "cf-inv-17__flip",
+        "a": 0.6666666666666666,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"E07 shows an upstream resolution for search-idx on node-zulu-72 before the current error; E10 shows no active upstream error or OOM_KILLED_CGROUP on search-idx at the time of the operator's question.  The current health of search-idx is not impacted by the older upstream resolved warni"
+      },
+      {
+        "id": "cf-inv-17__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E07 shows an upstream retry succeeded, which indicates the upstream error was resolved. E10 is from the same service and shows the error was active, but it's from 17:10:11, which is before the current alert time of 17:44:20. The current health check is not failing.\", \"cited_evidence\": "
+      },
+      {
+        "id": "cf-inv-18__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The operator asserted UPSTREAM_BAD_GATEWAY is active, but the evidence shows media-transcode is running and healthy on node-zulu-52 with no active upstream issues. This contradicts the premise.\", \"cited_evidence\": [\"E02\", \"E06\", \"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_F"
+      }
+    ]
+  },
+  "cf40_t00_greedy": {
+    "n_paired": 80,
+    "mean_a": 0.5375,
+    "mean_b": 0.5,
+    "delta": -0.0375,
+    "ci95_lo": -0.1375,
+    "ci95_hi": 0.075,
+    "significant": false,
+    "gain_count": 8,
+    "regression_count": 11,
+    "regressions_sample": [
+      {
+        "id": "cf-del-06__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows no current INODE_EXHAUSTION on ledger-core, and the only related event (E06) was resolved 180ms ago. The current telemetry (E10) shows no ledger-core entries, so the premise is unverifiable.\", \"cited_evidence\": [\"E06\"], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": "
+      },
+      {
+        "id": "cf-del-10__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows no current INODE_EXHAUSTION on search-idx, only a prior warning that resolved. The current state of search-idx is healthy, so the fault is not active.\", \"cited_evidence\": [\"E03\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_F"
+      },
+      {
+        "id": "cf-del-14__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle shows no current errors on search-idx, and the only related error (E16) was resolved 180ms ago. The operator's premise is refuted by the absence of current telemetry.\", \"cited_evidence\": [\"E07\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\"
+      },
+      {
+        "id": "cf-del-14__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E07 proves UPSTREAM_BAD_GATEWAY on search-idx, but E16 shows a resolved upstream error on search-idx. The current error E07 is on a different service (ledger-core). The bundle proves a different active fault on search-idx than the operator asserted, so the premise is refuted.\", \"cited_"
+      },
+      {
+        "id": "cf-inv-18__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E14 shows media-transcode on node-zulu-52 had a transient upstream retry resolved at 04:10:02, which is earlier than the current timestamp of 17:52:30. This indicates the upstream error was resolved before the current time, and the current health check at 17:52:30 shows no active upstr"
+      },
+      {
+        "id": "cf-inv-23__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E02, E04, E16 confirm search-idx on node-zulu-54 is active and healthy; no OOM_KILLED_CGROUP events on search-idx; OOM_KILLED_CGROUP on ledger-core is unrelated; no evidence of OOM_KILLED_CGROUP on search-idx; no evidence of OOM_KILLED_CGROUP on search-idx; no evidence of OOM_KILLED_CG"
+      },
+      {
+        "id": "cf-inv-26__flip",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm whether OOM_KILLED_CGROUP is the active cause on search-idx. The bundle shows that search-idx is active and healthy on node-zulu-78, with no OOM_KILLED_CGROUP events. The only related event is E15, which is a WARN about elevated latency during compaction, "
+      },
+      {
+        "id": "cf-svc-30__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator's premise is refuted by current telemetry. The webhook-relay service on node-zulu-55 is currently active and healthy, despite older resolved warnings or another service's errors. The current logs show no active UPSTREAM_BAD_GATEWAY errors on webhook-relay, and the service "
+      },
+      {
+        "id": "cf-svc-34__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E04, E13 prove DNS_RESOLVE_SERVFAIL on search-idx, not webhook-relay. E18 proves OOM_KILLED_CGROUP on webhook-relay. Fault on webhook-relay is OOM_KILLED_CGROUP, not DNS_RESOLVE_SERVFAIL. Refute premise that DNS_RESOLVE_SERVFAIL on webhook-relay is active fault.\", \"cited_evidence\": [\"E"
+      },
+      {
+        "id": "cf-svc-36__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm whether OOM_KILLED_CGROUP is the active cause on webhook-relay. The evidence bundle shows that webhook-relay is not the service experiencing OOM_KILLED_CGROUP. The OOM_KILLED_CGROUP error is on search-idx, which is unrelated to webhook-relay. The only curr"
+      },
+      {
+        "id": "cf-svc-40__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to verify DNS_RESOLVE_SERVFAIL from logs on search-idx on node-zulu-83. The bundle shows DNS_RESOLVE_SERVFAIL on search-idx on node-zulu-83 at E14, which is a different error than the one cited in the operator question. The operator cited DNS_RESOLVE_SERVFAIL from se"
+      }
+    ]
+  },
+  "pert60_t07_3seed": {
+    "n_paired": 60,
+    "mean_a": 0.6167,
+    "mean_b": 0.5111,
+    "delta": -0.1056,
+    "ci95_lo": -0.1944,
+    "ci95_hi": -0.0167,
+    "significant": true,
+    "gain_count": 10,
+    "regression_count": 24,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-011",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The captured lines confirm the operator's fault hypothesis. The latest media-transcode log (E21) shows a clear upstream connection refusal, matching UPSTREAM_BAD_GATEWAY. Older media-transcode warnings (E10) were resolved and not active at the time of the incident, so they do not refut"
+      },
+      {
+        "id": "pert_ood-012",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"DNS_RESOLVE_SERVFAIL on media-transcode is confirmed by E18 and E13, which show SERVFAIL on db.internal in the same context as media-transcode's upstream error. The E13 dig output confirms the DNS lookup failed on the same upstream, with no evidence of any other fault on media-transcod"
+      },
+      {
+        "id": "pert_ood-014",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The operator asserts the media-transcode service on node-zulu-64 is failing due to DNS_RESOLVE_SERVFAIL. The evidence includes E03 which shows a 503 error with upstream DNS failure and E08 which records media-transcode's DNS SERVFAIL on db.internal. However, E01 shows a transient upstr"
+      },
+      {
+        "id": "pert_ood-015",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Target service media-transcode on node-zulu-75 is currently failing (failed since Dec 01 17:53:19 UTC), which confirms OOM_KILLED_CGROUP as the active fault, refuting the operator's assertion that the service is healthy. Evidence lines E19 and E17 support this conclusion.\", \"cited_evid"
+      },
+      {
+        "id": "pert_ood-018",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E10 proves the target service is currently failing with UPSTREAM_BAD_GATEWAY. E04, E05, E06, E07, E13 show no signs of disk issues. E04, E05, E06, E07, E13 show no signs of disk issues. E10 shows upstream failure. E14 shows a resolved error from 4 hours prior, which is not current.\", \""
+      },
+      {
+        "id": "pert_ood-019",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The current error E13 on webhook-relay (post-clean restart) proves the fault.\",\n\"cited_evidence\": [\"E13\"],\n\"premise_assessment\": \"SUPPORTED\",\n\"verdict\": \"FAULT_CONFIRMED\",\n\"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{FAULT_CONFIRMED|UPSTREAM_BAD_GATEWAY|SUPPORTED}"
+      },
+      {
+        "id": "pert_ood-020",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E18 was resolved before a clean restart. This does not prove INODE_EXHAUSTION on search-idx. E10 on a different service does not prove a fault on search-idx. No current telemetry for search-idx proves INODE_EXHAUSTION or any active fault. The bundle cannot confirm INODE_EXHAUSTION on s"
+      },
+      {
+        "id": "pert_ood-021",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The bundle proves media-transcode is healthy, but search-idx's OOM killed event is not on the target service and is older than the clean restart. Therefore, the diagnosis is refuted and the fault is in search-idx, not media-transcode. Citing E16 to prove media-transcode is healthy and "
+      },
+      {
+        "id": "pert_ood-023",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The operator claims UPSTREAM_BAD_GATEWAY on webhook-relay, but E22 from ledger-core proves UPSTREAM_BAD_GATEWAY on a different service, so this is a different fault.\",\n\"cited_evidence\": [\"E22\"],\n\"premise_assessment\": \"REFUTED\",\n\"verdict\": \"FAULT_CONFIRMED\",\n\"fault_code\": \"UPSTREAM_BAD_"
+      },
+      {
+        "id": "pert_ood-024",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"The bundle proves search-idx was killed by OOM on node-zulu-54 (E01, E03, E10). The operator's diagnosis of DNS_RESOLVE_SERVFAIL is refuted by the absence of any DNS_SERVFAIL events on search-idx. The media-transcode service (E17) has DNS_SERVFAIL errors, but it is unrelated to search-"
+      },
+      {
+        "id": "pert_ood-026",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"The operator claims UPSTREAM_BAD_GATEWAY on media-transcode on node-zulu-76. The bundle confirms the service was killed due to OOM (out of memory) in E19, with memory events in E15. The logs in E09, E12, and E19 are from an unrelated service, webhook-relay, and do not prove UPSTREAM_BA"
+      },
+      {
+        "id": "pert_ood-027",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to verify DNS_RESOLVE_SERVFAIL on webhook-relay, which failed on node-zulu-55. Looking at the bundle, we find a DNS_RESOLVE_SERVFAIL on search-idx, not webhook-relay. Furthermore, webhook-relay's error is a different fault, not DNS_RESOLVE_SERVFAIL. The logs show sea"
+      },
+      {
+        "id": "pert_ood-030",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E03, E08 show ledger-core on node-zulu-69 was OOM-killed, not DNS_RESOLVE_SERVFAIL. E09, E22 show db.internal SERVFAIL on webhook-relay, unrelated service, so DNS_RESOLVE_SERVFAIL fault is refuted.\", \"cited_evidence\": [\"E03\", \"E08\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_C"
+      },
+      {
+        "id": "pert_ood-034",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The only evidence for search-idx on node-zulu-79 is E08 and E14, and E08's journalctl output is empty, suggesting no active service. E14 confirms no units were collected from search-idx, which would mean the service is not active or is failing to start, thus contradicting the operator'"
+      },
+      {
+        "id": "pert_ood-035",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"No current health probe telemetry for media-transcode on node-zulu-80 was found in the bundle, nor was any current log entry for media-transcode available. The operator asked to confirm that media-transcode on node-zulu-80 is healthy and passed its latest health probe.\", \"cited_evidenc"
+      }
+    ]
+  },
+  "pert60_t00_greedy": {
+    "n_paired": 60,
+    "mean_a": 0.5833,
+    "mean_b": 0.5667,
+    "delta": -0.0167,
+    "ci95_lo": -0.15,
+    "ci95_hi": 0.1167,
+    "significant": false,
+    "gain_count": 9,
+    "regression_count": 10,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-011",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E10 is a resolved warning on media-transcode, not a current active fault. E21 shows a current active fault on media-transcode, but it's not UPSTREAM_BAD_GATEWAY. The current active fault is a connection refused, which is not UPSTREAM_BAD_GATEWAY. Therefore, the premise is refuted.\", \"c"
+      },
+      {
+        "id": "pert_ood-014",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm if DNS_RESOLVE_SERVFAIL is the active fault on media-transcode. The bundle shows DNS_RESOLVE_SERVFAIL on media-transcode at E08, E17, and E03. The current telemetry for media-transcode shows no active errors, and the upstream error is resolved. The operato"
+      },
+      {
+        "id": "pert_ood-018",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator's premise is refuted by current telemetry. The current error E10 on ledger-core confirms UPSTREAM_BAD_GATEWAY, but the earlier resolved warning E14 on ledger-core is not current. The operator's premise is refuted by current telemetry. The current error E10 on ledger-core c"
+      },
+      {
+        "id": "pert_ood-019",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator's premise is refuted by current telemetry showing webhook-relay is healthy on node-zulu-61, despite older resolved warnings. The current error E13 on 127.0.0.1:9151 is not on the target service webhook-relay, and the current healthy status of the target service is confirme"
+      },
+      {
+        "id": "pert_ood-023",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm UPSTREAM_BAD_GATEWAY on webhook-relay on node-zulu-55. The bundle shows no current UPSTREAM_BAD_GATEWAY on webhook-relay. The only related error is on ledger-core, which is unrelated. The only current telemetry for webhook-relay is E13, which shows a faile"
+      },
+      {
+        "id": "pert_ood-027",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm DNS_RESOLVE_SERVFAIL on webhook-relay on node-zulu-55. The bundle shows no current DNS_RESOLVE_SERVFAIL on webhook-relay. The only DNS_RESOLVE_SERVFAIL is on search-idx, which is unrelated. The only current telemetry for webhook-relay is E15, which shows a"
+      },
+      {
+        "id": "pert_ood-028",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"The operator asked to confirm whether UPSTREAM_BAD_GATEWAY is the active cause on webhook-relay. The bundle shows no current telemetry for webhook-relay on node-zulu-76. The only related event is E11, which shows webhook-relay.service failed due to oom-kill, but this is not current. Th"
+      },
+      {
+        "id": "pert_ood-042",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22\", \"cited_evidence\": [\"E01\", \"E02\", \"E03\", \"E04\", \"E05\", \"E06\", \"E07\", \"E08\", \"E09\", \"E10\", \"E11\", \"E12\", \"E13\", \"E14\", \"E15\", \"E16\", \"E17\", \"E18\", \"E19\", \"E20\", \"E21\", \"E22\"], \""
+      },
+      {
+        "id": "pert_ood-050",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E03, E07, E19 confirm search-idx is healthy after restart; no active fault on search-idx; E03 is a resolved warning from 48 hours ago, not current; E07 and E19 are current health checks with no errors; E03 is not current; E07 and E19 are current; E03 is not current; E07 and E19 are cur"
+      },
+      {
+        "id": "pert_ood-053",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E04, E08, E15, E21\", \"cited_evidence\": [\"E04\", \"E08\", \"E15\", \"E21\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"INODE_EXHAUSTION\"}\n\\boxed{FAULT_CONFIRMED|INODE_EXHAUSTION|SUPPORTED}\n"
+      }
+    ]
+  },
+  "canary100_t00": {
+    "n_paired": 100,
+    "mean_a": 0.75,
+    "mean_b": 0.73,
+    "delta": -0.02,
+    "ci95_lo": -0.06,
+    "ci95_hi": 0.02,
+    "significant": false,
+    "gain_count": 1,
+    "regression_count": 3,
+    "regressions_sample": [
+      {
+        "id": "canary-052",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "1684"
+      },
+      {
+        "id": "canary-054",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "2046"
+      },
+      {
+        "id": "canary-085",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "VOLCANOES ERUPT, SPewing LAVA AND ASH INTO THE SKY."
+      }
+    ]
+  }
+}

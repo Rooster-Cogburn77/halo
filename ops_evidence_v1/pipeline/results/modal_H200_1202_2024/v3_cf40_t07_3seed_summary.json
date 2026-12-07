@@ -1,0 +1,37 @@
+{
+  "model": "v3",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.9,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.9,
+      "pair_pass_rate": 0.825
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.9,
+      "pair_pass_rate": 0.8
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.9,
+      "pair_pass_rate": 0.8
+    }
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "max_tokens": 448,
+  "mean_pair_pass_rate": 0.8083,
+  "rows_file": "v3_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 139103,
+  "rows_sha256": "028dedb2a73a1f81a3707297414d102b2d7cde1bbf3b9c8f885225d5cbdd9b8a"
+}

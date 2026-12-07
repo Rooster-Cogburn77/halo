@@ -1,0 +1,20 @@
+{
+  "model": "light_18",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.8833,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.8833
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "light_18_id120_t00_greedy_rows.jsonl",
+  "rows_bytes": 67475,
+  "rows_sha256": "f654252b958d4e127b219e9dc0cebccd0b35c6c344ef8125504437fb368cb8b4"
+}

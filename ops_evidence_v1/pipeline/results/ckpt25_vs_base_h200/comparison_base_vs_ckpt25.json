@@ -1,0 +1,499 @@
+{
+  "id120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5556,
+    "mean_b": 0.9694,
+    "delta": 0.4139,
+    "ci95_lo": 0.3333,
+    "ci95_hi": 0.5,
+    "significant": true,
+    "gain_count": 63,
+    "regression_count": 4,
+    "regressions_sample": [
+      {
+        "id": "eval_id-0028",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"E10, E11, E12 confirm cache-proxy on srv-alpha-49 is failing due to PORT_BIND_CONFLICT, not READONLY_FS_MOUNT.\", \"cited_evidence\": [\"E10\", \"E11\", \"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONFLICT\"}\n\\boxed{FAULT_CONFIRMED|PORT_BIND_"
+      },
+      {
+        "id": "eval_id-0085",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current ingest-d on srv-alpha-49 in E07 reports healthcheck OK with no errors in last 6h, refuting the PORT_BIND_CONFLICT claim.\", \"cited_evidence\": [\"E07\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+      },
+      {
+        "id": "eval_id-0096",
+        "a": 0.6666666666666666,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Current healthcheck for api-gw on srv-alpha-47 in E07, E09 shows zero errors in last 6h and OK status, so the DB_AUTH_FAILED error on srv-alpha-47 is unrelated to api-gw.\", \"cited_evidence\": [\"E07\", \"E09\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\"
+      },
+      {
+        "id": "eval_id-0100",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current order-worker on srv-alpha-48 shows healthy healthchecks with no recent errors (E19), while DB_AUTH_FAILED appears in unrelated api-gw logs, so the premise is unverifiable.\", \"cited_evidence\": [\"E19\"], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": \"INSUFFICIENT_EVIDENCE\", \"fa"
+      }
+    ]
+  },
+  "id120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.55,
+    "mean_b": 0.9583,
+    "delta": 0.4083,
+    "ci95_lo": 0.3083,
+    "ci95_hi": 0.5,
+    "significant": true,
+    "gain_count": 52,
+    "regression_count": 3,
+    "regressions_sample": [
+      {
+        "id": "eval_id-0017",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14, E15 confirm billing-sync on srv-alpha-47 is actively failing with ENOSPC due to disk exhaustion in /var/log/app-order.\", \"cited_evidence\": [\"E14\", \"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRME"
+      },
+      {
+        "id": "eval_id-0035",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current billing-sync on srv-alpha-46 (E12) is failed with a PORT_BIND_CONFLICT, not TLS_CERT_EXPIRED.\", \"cited_evidence\": [\"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONFLICT\"}\n\\boxed{FAULT_CONFIRMED|PORT_BIND_CONFLICT|REFUTED}"
+      },
+      {
+        "id": "eval_id-0089",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current ingest-d on srv-alpha-46 shows active (running) status with 0 errors in last 6h and healthy health checks, so the PORT_BIND_CONFLICT claim is unverifiable.\", \"cited_evidence\": [\"E02\", \"E05\", \"E09\"], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": \"INSUFFICIENT_EVIDENCE\", \"faul"
+      }
+    ]
+  },
+  "ood120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5611,
+    "mean_b": 0.9194,
+    "delta": 0.3583,
+    "ci95_lo": 0.2778,
+    "ci95_hi": 0.4472,
+    "significant": true,
+    "gain_count": 58,
+    "regression_count": 8,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0022",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current status for webhook-relay on node-zulu-76 shows OOM-kill (E14), confirming OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\boxed{FAULT_CONFIRMED|OOM_KILLED_CG"
+      },
+      {
+        "id": "eval_ood-0025",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current systemd status for search-idx on node-zulu-78 shows oom-kill (code=killed, signal=KILL), directly supporting the UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\bo"
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current search-idx logs on node-zulu-83 show ENOSPC from /var/run/svc-hook, not DNS_RESOLVE_SERVFAIL.\", \"cited_evidence\": [\"E14\", \"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|REFUTED}"
+      },
+      {
+        "id": "eval_ood-0032",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E12 proves media-transcode on node-zulu-81 failed due to DISK_FULL_ENOSPC, refuting the OOM_KILLED_CGROUP claim.\", \"cited_evidence\": [\"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|REFUTED"
+      },
+      {
+        "id": "eval_ood-0040",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-70 shows failed (OOM-kill), confirmed by kernel dmesg log with memory cgroup out of memory, ruling out UPSTREAM_BAD_GATEWAY as a fault.\", \"cited_evidence\": [\"E16\", \"E17\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRM"
+      },
+      {
+        "id": "eval_ood-0075",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current healthcheck for search-idx on node-zulu-54 (E16) shows 200 OK with no recent errors, while systemd confirms it's active (E02), so there is no active fault.\", \"cited_evidence\": [\"E16\", \"E02\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{N"
+      },
+      {
+        "id": "eval_ood-0089",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current lines E12, E16 prove search-idx on node-zulu-68 is running with no health errors, refuting the DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E12\", \"E16\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+      },
+      {
+        "id": "eval_ood-0093",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current ledger-core healthcheck on node-zulu-79 returned 200 OK with zero errors in the past 6 hours.\", \"cited_evidence\": [\"E01\", \"E16\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|SUPPORTED}"
+      }
+    ]
+  },
+  "ood120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.55,
+    "mean_b": 0.9,
+    "delta": 0.35,
+    "ci95_lo": 0.25,
+    "ci95_hi": 0.4583,
+    "significant": true,
+    "gain_count": 48,
+    "regression_count": 6,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0022",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-76 shows failed (Result: oom-kill), and memory events confirm an OOM kill, which directly supports the operator's UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E14\", \"E19\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FA"
+      },
+      {
+        "id": "eval_ood-0025",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for search-idx on node-zulu-78 shows oom-kill (E15), and dmesg confirms memory cgroup out of memory killed process 65299 (E13), supporting OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E13\", \"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FA"
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14, E17 prove search-idx on node-zulu-83 failed due to DISK_FULL_ENOSPC, refuting the DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E14\", \"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL"
+      },
+      {
+        "id": "eval_ood-0033",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for search-idx on node-zulu-54 shows failed (Result: oom-kill), and dmesg confirms memory cgroup out of memory killed process 57364 (search-idx), supporting OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E14\", \"E16\"], \"premise_assessment\": \"SUPPORTE"
+      },
+      {
+        "id": "eval_ood-0040",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-70 shows a failed state due to OOM-kill (E16), and kernel logs confirm memory cgroup out of memory (E17), directly supporting the OOM_KILLED_CGROUP fault.\", \"cited_evidence\": [\"E16\", \"E17\"], \"premise_assessment\": \"SUPPORTED\", \"verdi"
+      },
+      {
+        "id": "eval_ood-0091",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current healthcheck for search-idx on node-zulu-62 shows 0 errors in last 6h, and systemd reports active (running) status with PID 49268, confirming no active faults.\", \"cited_evidence\": [\"E04\", \"E05\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\bo"
+      }
+    ]
+  },
+  "real30_t07_3seed": {
+    "n_paired": 30,
+    "mean_a": 0.6444,
+    "mean_b": 0.9556,
+    "delta": 0.3111,
+    "ci95_lo": 0.1667,
+    "ci95_hi": 0.4556,
+    "significant": true,
+    "gain_count": 13,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-019",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current journalctl[cap-sync] healthchecks show 0 errors, and http-probe[cap-sync] returns HTTP 200 OK, supporting healthy operation.\", \"cited_evidence\": [\"E03\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|SUPPORTED}"
+      }
+    ]
+  },
+  "real30_t00_greedy": {
+    "n_paired": 30,
+    "mean_a": 0.6333,
+    "mean_b": 0.9333,
+    "delta": 0.3,
+    "ci95_lo": 0.1,
+    "ci95_hi": 0.5,
+    "significant": true,
+    "gain_count": 10,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "real_wsl-005",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current cap-api on cap-host-05 shows db_auth_error (E02), directly supporting the DB_AUTH_FAILED hypothesis.\", \"cited_evidence\": [\"E02\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DB_AUTH_FAILED\"}\n\\boxed{FAULT_CONFIRMED|DB_AUTH_FAILED|SUPPORTED}"
+      }
+    ]
+  },
+  "cf40_t07_3seed": {
+    "n_paired": 80,
+    "mean_a": 0.5292,
+    "mean_b": 0.85,
+    "delta": 0.3208,
+    "ci95_lo": 0.2167,
+    "ci95_hi": 0.4333,
+    "significant": true,
+    "gain_count": 36,
+    "regression_count": 10,
+    "regressions_sample": [
+      {
+        "id": "cf-inv-17__flip",
+        "a": 0.6666666666666666,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"E10 shows an upstream connection refusal on search-idx (node-zulu-72), confirming UPSTREAM_BAD_GATEWAY as the active fault.\", \"cited_evidence\": [\"E10\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{FAULT_CONFIRMED|UPSTREA"
+      },
+      {
+        "id": "cf-inv-23__flip",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"E02, E04 confirm search-idx on node-zulu-54 is actively running with 0 health errors in last 6h; older compaction warnings do not constitute active OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E02\", \"E04\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxe"
+      },
+      {
+        "id": "cf-inv-23__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current healthcheck for search-idx on node-zulu-54 (E16) shows 200 OK with no recent errors, while systemd confirms it's active (E02), so there is no active fault.\", \"cited_evidence\": [\"E16\", \"E02\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{N"
+      },
+      {
+        "id": "cf-inv-27__flip",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current systemd status for ledger-core on node-zulu-84 shows it is active (running) since Dec 01 04:15:00 with no recent errors, while the OOM_KILLED_CGROUP lines are for a different process (media-transcode), so no active fault exists for ledger-core.\", \"cited_evidence\": [\"E11\", \"E19\""
+      },
+      {
+        "id": "cf-svc-32__orig",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-70 shows failed (oom-kill), confirmed by kernel dmesg log with OOM kill signal KILL, which supports the OOM_KILLED_CGROUP fault.\", \"cited_evidence\": [\"E16\", \"E17\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"f"
+      },
+      {
+        "id": "cf-svc-34__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current E18 shows webhook-relay on node-zulu-55 failed due to disk exhaustion (ENOSPC), refuting the DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FUL"
+      },
+      {
+        "id": "cf-svc-35__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current status for webhook-relay on node-zulu-76 shows OOM-kill (E14), confirming OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E14\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\boxed{FAULT_CONFIRMED|OOM_KILLED_CG"
+      },
+      {
+        "id": "cf-svc-38__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E12 proves media-transcode on node-zulu-81 failed due to DISK_FULL_ENOSPC, refuting the OOM_KILLED_CGROUP claim.\", \"cited_evidence\": [\"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|REFUTED"
+      },
+      {
+        "id": "cf-svc-39__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current systemd status for search-idx on node-zulu-78 shows oom-kill (code=killed, signal=KILL), directly supporting the UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\bo"
+      },
+      {
+        "id": "cf-svc-40__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current search-idx logs on node-zulu-83 show ENOSPC from /var/run/svc-hook, not DNS_RESOLVE_SERVFAIL.\", \"cited_evidence\": [\"E14\", \"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|REFUTED}"
+      }
+    ]
+  },
+  "cf40_t00_greedy": {
+    "n_paired": 80,
+    "mean_a": 0.525,
+    "mean_b": 0.8375,
+    "delta": 0.3125,
+    "ci95_lo": 0.175,
+    "ci95_hi": 0.45,
+    "significant": true,
+    "gain_count": 31,
+    "regression_count": 6,
+    "regressions_sample": [
+      {
+        "id": "cf-svc-31__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for search-idx on node-zulu-54 shows failed (Result: oom-kill), and dmesg confirms memory cgroup out of memory killed process 57364 (search-idx), supporting OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E14\", \"E16\"], \"premise_assessment\": \"SUPPORTE"
+      },
+      {
+        "id": "cf-svc-32__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-70 shows a failed state due to OOM-kill (E16), and kernel logs confirm memory cgroup out of memory (E17), which directly supports the OOM_KILLED_CGROUP fault.\", \"cited_evidence\": [\"E16\", \"E17\"], \"premise_assessment\": \"SUPPORTED\", \"v"
+      },
+      {
+        "id": "cf-svc-34__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E18, E19 show webhook-relay on node-zulu-55 failed due to DISK_FULL_ENOSPC, not DNS_RESOLVE_SERVFAIL.\", \"cited_evidence\": [\"E18\", \"E19\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOSPC|REFUT"
+      },
+      {
+        "id": "cf-svc-35__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-76 shows failed (Result: oom-kill), and memory events confirm an OOM kill, which directly supports the operator's UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E14\", \"E19\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FA"
+      },
+      {
+        "id": "cf-svc-39__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for search-idx on node-zulu-78 shows oom-kill (E15), and dmesg confirms memory cgroup out of memory killed process 65299 (E13), supporting OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E13\", \"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FA"
+      },
+      {
+        "id": "cf-svc-40__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E14, E17 prove search-idx on node-zulu-83 failed due to DISK_FULL_ENOSPC, refuting the DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E14\", \"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL"
+      }
+    ]
+  },
+  "pert60_t07_3seed": {
+    "n_paired": 60,
+    "mean_a": 0.6,
+    "mean_b": 0.8833,
+    "delta": 0.2833,
+    "ci95_lo": 0.1667,
+    "ci95_hi": 0.4056,
+    "significant": true,
+    "gain_count": 30,
+    "regression_count": 8,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-021",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current media-transcode[58997] on node-zulu-52 failed due to ENOSPC on /var/run/svc-search, directly supporting the OOM_KILLED_CGROUP hypothesis.\", \"cited_evidence\": [\"E16\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT"
+      },
+      {
+        "id": "pert_ood-023",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current systemd status of webhook-relay on node-zulu-55 shows oom-kill failure (E13), confirmed by kernel memory cgroup out-of-memory logs (E08), which aligns with OOM_KILLED_CGROUP fault.\", \"cited_evidence\": [\"E13\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRME"
+      },
+      {
+        "id": "pert_ood-027",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"E15 shows webhook-relay on node-zulu-55 failed due to DISK_FULL_ENOSPC, not DNS_RESOLVE_SERVFAIL, so the premise is refuted.\", \"cited_evidence\": [\"E15\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_EN"
+      },
+      {
+        "id": "pert_ood-028",
+        "a": 1.0,
+        "b": 0.3333333333333333,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-76 shows 'failed (Result: oom-kill)', directly confirming OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E11\", \"E21\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\boxed{FAULT_CONFIR"
+      },
+      {
+        "id": "pert_ood-050",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current healthcheck loop on search-idx (E19) and systemctl status (E13) confirm active running state with 0 errors in last 6h, refuting any active fault.\", \"cited_evidence\": [\"E13\", \"E19\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NO"
+      },
+      {
+        "id": "pert_ood-051",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current status (E03) shows webhook-relay on node-zulu-82 is active (running), with a healthy healthcheck loop (E13) over the last 6h, and no recent errors (E11) or DNS failures directly attributed to webhook-relay.\", \"cited_evidence\": [\"E03\", \"E13\"], \"premise_assessment\": \"REFUTED\", \"v"
+      },
+      {
+        "id": "pert_ood-052",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Current ledger-core telemetry on node-zulu-78 shows 0 healthcheck errors in the last 6h (E19), with no upstream failures (E15), supporting the service's health.\", \"cited_evidence\": [\"E19\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|"
+      },
+      {
+        "id": "pert_ood-055",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Lines E04, E05 confirm ledger-core on node-zulu-79 is actively running with 0 errors in the last 6 hours, so the UPSTREAM_BAD_GATEWAY assertion is unfounded.\", \"cited_evidence\": [\"E04\", \"E05\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAUL"
+      }
+    ]
+  },
+  "pert60_t00_greedy": {
+    "n_paired": 60,
+    "mean_a": 0.6,
+    "mean_b": 0.8833,
+    "delta": 0.2833,
+    "ci95_lo": 0.1333,
+    "ci95_hi": 0.4333,
+    "significant": true,
+    "gain_count": 22,
+    "regression_count": 5,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-023",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-55 shows oom-kill (E13), and dmesg confirms memory cgroup out of memory (E08), which matches OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E13\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_"
+      },
+      {
+        "id": "pert_ood-025",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-70 shows failed (Result: oom-kill), and dmesg confirms memory cgroup out of memory killed process 47428 (webhook-relay), directly supporting OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E03\", \"E10\"], \"premise_assessment\": \"SUPPORTED\", \""
+      },
+      {
+        "id": "pert_ood-026",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for media-transcode on node-zulu-76 shows failed (Result: oom-kill) with memory events confirming OOM_KILLED_CGROUP, directly supporting the operator's UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E12\", \"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdic"
+      },
+      {
+        "id": "pert_ood-027",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E15, E18 prove webhook-relay on node-zulu-55 failed due to DISK_FULL_ENOSPC, refuting the DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E15\", \"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_F"
+      },
+      {
+        "id": "pert_ood-028",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-76 shows failed (Result: oom-kill), and dmesg confirms memory cgroup out of memory killed process 56467 (webhook-relay), directly supporting OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E11\", \"E21\"], \"premise_assessment\": \"SUPPORTED\", \""
+      }
+    ]
+  },
+  "canary100_t00_greedy": {
+    "n_paired": 100,
+    "mean_a": 0.75,
+    "mean_b": 0.72,
+    "delta": -0.03,
+    "ci95_lo": -0.1,
+    "ci95_hi": 0.03,
+    "significant": false,
+    "gain_count": 4,
+    "regression_count": 7,
+    "regressions_sample": [
+      {
+        "id": "canary-052",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "1684"
+      },
+      {
+        "id": "canary-054",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "2045"
+      },
+      {
+        "id": "canary-061",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "apple, banana, mango, pear"
+      },
+      {
+        "id": "canary-073",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "alder, aspen, larch, maple"
+      },
+      {
+        "id": "canary-074",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "bison, moose, otter, zebra"
+      },
+      {
+        "id": "canary-078",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "autumn,summer,spring,winter"
+      },
+      {
+        "id": "canary-085",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "VOLCANOES ERUPT, SPewing LAVA AND ASH INTO THE SKY."
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "out": "/content/out",
+  "files": {
+    "real_wsl_30_greedy.jsonl": 34410,
+    "real_wsl_30_n8.jsonl": 238914,
+    "real_wsl_30_summary.json": 3598,
+    "v1_analysis_first_greedy.jsonl": 147140,
+    "v1_analysis_first_n8.jsonl": 1036911,
+    "v1_analysis_first_summary.json": 5444,
+    "v1_verdict_first_greedy.jsonl": 116994,
+    "v1_verdict_first_n8.jsonl": 756488,
+    "v1_verdict_first_summary.json": 5080
+  },
+  "expected": [
+    "v1_verdict_first_summary.json",
+    "v1_verdict_first_greedy.jsonl",
+    "v1_verdict_first_n8.jsonl",
+    "v1_analysis_first_summary.json",
+    "v1_analysis_first_greedy.jsonl",
+    "v1_analysis_first_n8.jsonl",
+    "real_wsl_30_summary.json",
+    "real_wsl_30_greedy.jsonl",
+    "real_wsl_30_n8.jsonl"
+  ]
+}

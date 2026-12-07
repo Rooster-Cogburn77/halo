@@ -1,0 +1,21 @@
+{
+  "model": "base",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.75,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.75,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_canary100_t00_rows.jsonl",
+  "rows_bytes": 21665,
+  "rows_sha256": "781123d018839fc98c34e57bf89a1df6810b6f9aadec513f25c9c7fa03afd3e8"
+}

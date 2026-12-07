@@ -1,0 +1,21 @@
+{
+  "model": "light_12",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.73,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.73,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "light_12_canary100_t00_rows.jsonl",
+  "rows_bytes": 21583,
+  "rows_sha256": "4e87688b3a1f636fe948456ca7007c0115e36c933d8ed285fcb89301f3e4270d"
+}

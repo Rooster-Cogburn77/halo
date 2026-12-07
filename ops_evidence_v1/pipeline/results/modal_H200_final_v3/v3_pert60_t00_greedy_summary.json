@@ -1,0 +1,23 @@
+{
+  "model": "v3",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.9,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.9
+    }
+  },
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "top_k": -1,
+  "max_tokens": 448,
+  "rows_file": "v3_pert60_t00_greedy_rows.jsonl",
+  "rows_bytes": 32514,
+  "rows_sha256": "67fa3fea335e1f32d53696c25f13901d241822214d34d3bfc0aa54c0a126b094"
+}

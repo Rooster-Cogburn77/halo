@@ -1,0 +1,22 @@
+{
+  "model": "light_6",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.5,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.5,
+      "pair_pass_rate": 0.2
+    }
+  },
+  "mean_pair_pass_rate": 0.2,
+  "temperature": 0.0,
+  "rows_file": "light_6_cf40_t00_greedy_rows.jsonl",
+  "rows_bytes": 62430,
+  "rows_sha256": "47855aecbee9057c6a44de44ba0ec11a5a8d6ba35bcf8aa4af9a579601c1e20e"
+}

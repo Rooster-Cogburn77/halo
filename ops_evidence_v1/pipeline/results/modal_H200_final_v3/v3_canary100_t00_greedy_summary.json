@@ -1,0 +1,24 @@
+{
+  "model": "v3",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.74,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.74,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "top_k": -1,
+  "max_tokens": 256,
+  "rows_file": "v3_canary100_t00_greedy_rows.jsonl",
+  "rows_bytes": 21564,
+  "rows_sha256": "6b24ac7ae3b566266a439ea99992117f003d7864d262e0f0b066dd6013c79bcc"
+}

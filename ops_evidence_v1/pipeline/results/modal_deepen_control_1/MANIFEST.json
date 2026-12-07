@@ -1,0 +1,64 @@
+{
+ "CONTROL.md": {
+  "bytes": 931,
+  "sha256": "5ac9b1db5cab92129faf8e9906eb006fe1b12a398049d92a9546789afb12b3f5"
+ },
+ "base_meta_rows.jsonl": {
+  "bytes": 129449,
+  "sha256": "093dbffb91f34398cbd8a9e5e2667a9e7e1c2c2e246965a1b560dbecca4701d8"
+ },
+ "base_meta_summary.json": {
+  "bytes": 1280,
+  "sha256": "5a26b44dc552356493e762cbd8c4e77f021f72e139e38c01c97a6bddcff50445"
+ },
+ "base_plain_rows.jsonl": {
+  "bytes": 97252,
+  "sha256": "56b24b584cb3ada543f9756fd908163a05f578a34fa9d233657761f931867c01"
+ },
+ "base_plain_summary.json": {
+  "bytes": 1283,
+  "sha256": "06d08737be2e901602680fd8f33e2fbde474e92653c21711e8e72b28a2c9894a"
+ },
+ "comparison.json": {
+  "bytes": 781,
+  "sha256": "961e60b297cb4d32ca14c0f261e7a41c56fee9b32f852b6f1240b74c14121da2"
+ },
+ "inputs": {
+  "deepen_control.py": "bc699aed15c299bb9334957037d8262a94e9b560d982b29e70250c6a90a10c58",
+  "deepen_vocabulary.json": "665774582b033f25666cbd13d955dd4317193727e2db67f43d1bc46bc0c7b6d6",
+  "eval_deepen_44.jsonl": "6d4299257e2687b690e4c8d04328855b313c52bcbf43cfe7a1cf4b622879bf07"
+ },
+ "n_items": 44,
+ "prompts.json": {
+  "bytes": 9580,
+  "sha256": "7ceb6e3098c35e18cb36b9eac610d0ae7fd7f6a91ab7f51fe5e6c02340705811"
+ },
+ "served": {
+  "base": "base",
+  "v3": "v3"
+ },
+ "v3_meta_rows.jsonl": {
+  "bytes": 78530,
+  "sha256": "5d0e1e83d77bb1b8596feb32808a9e06d39c25014586e0c309b2b0b3d2862027"
+ },
+ "v3_meta_summary.json": {
+  "bytes": 1270,
+  "sha256": "bc2b27680f9693a56f0305ee39cc12fbcc0a7656eec953bc10dba8148b626494"
+ },
+ "v3_plain_rows.jsonl": {
+  "bytes": 61300,
+  "sha256": "f2b07484f9c3b058cb7c884a9c34ab2cbd3d26b35900fef008fc612f86df7c2f"
+ },
+ "v3_plain_summary.json": {
+  "bytes": 1274,
+  "sha256": "8dcb52bfbe5fb3e4cf822f2e9bf1d8c241fbca26173a76cc3e7c5c0c28d42b9f"
+ },
+ "vllm_base.log": {
+  "bytes": 40994,
+  "sha256": "61e52cfb7d0d315fc51575efe4a82947f6b1c689e84db00162d6175a97db9476"
+ },
+ "vllm_v3.log": {
+  "bytes": 38830,
+  "sha256": "1cb6e2db3e6b31e1fe7e7b514d38ba9813bc1130dc0996dfa5a1af511499dd31"
+ }
+}

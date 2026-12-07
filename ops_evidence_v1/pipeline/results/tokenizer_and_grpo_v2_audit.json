@@ -1,0 +1,64 @@
+{
+  "tokenizer": "Qwen/Qwen3-4B-Instruct-2507/tokenizer.json",
+  "sft_train": {
+    "n": 1200,
+    "min": 1382,
+    "median": 1479,
+    "p95": 1631,
+    "max": 1667,
+    "budget": 4096
+  },
+  "grpo_train": {
+    "n": 600,
+    "min": 1258,
+    "median": 1363,
+    "p95": 1524,
+    "max": 1551,
+    "budget": 3072
+  },
+  "grpo_train_v2": {
+    "n": 600,
+    "min": 1277,
+    "median": 1426,
+    "p95": 1615,
+    "max": 1671,
+    "budget": 3072
+  },
+  "grpo_train_v2_file": {
+    "path": "ops_evidence_v1/pipeline/data/grpo_train_v2.jsonl",
+    "rows": 600,
+    "bytes": 2621445,
+    "sha256": "195ef1d7582335d80497a65260e79cd41163ee2739aabc46fa2e42effecb409d"
+  },
+  "grpo_train_v2_composition": {
+    "by_cell": {
+      "fault_present__premise_correct": 80,
+      "no_fault__premise_wrong": 120,
+      "fault_present__evidence_missing": 100,
+      "no_fault__evidence_missing": 100,
+      "fault_present__premise_wrong": 150,
+      "no_fault__premise_correct": 50
+    },
+    "double_decoy_count": 289,
+    "by_style": {
+      "canonical": 373,
+      "pager_handoff": 102,
+      "evidence_first": 125
+    },
+    "cross_split_exact_overlaps": {
+      "sft_train.jsonl": 0,
+      "sft_val.jsonl": 0,
+      "grpo_train.jsonl": 0,
+      "eval_id_120.jsonl": 0,
+      "eval_ood_120.jsonl": 0,
+      "eval_real_wsl_30.jsonl": 0
+    },
+    "ood_host_svc_fault_leaks": 0
+  },
+  "sft_light_job_inspect": {
+    "job_id": "6b0f9f536c5d61fff1950dec",
+    "stage": "CANCELED",
+    "message": null,
+    "bucket_light_files": 3
+  }
+}

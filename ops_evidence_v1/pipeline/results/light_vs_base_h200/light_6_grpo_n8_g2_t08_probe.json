@@ -1,0 +1,66 @@
+{
+  "arm": "light_6",
+  "tag": "g2_t08",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "elapsed_sec": 12.8,
+  "pass_at_8": 0.975,
+  "mean_pass_rate": 0.6,
+  "mean_unique_completions": 8.0,
+  "pass8_zero_frac": 0.025,
+  "pass8_mixed_grpo_band_frac": 0.8667,
+  "pass8_all_solved_frac": 0.1083,
+  "degenerate_group_frac": 0.1333,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.9,
+      "mean_pass_rate": 0.3063,
+      "grpo_band_frac": 0.9,
+      "degenerate_frac": 0.1,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 0.95,
+      "mean_pass_rate": 0.725,
+      "grpo_band_frac": 0.8,
+      "degenerate_frac": 0.2,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.5563,
+      "grpo_band_frac": 1.0,
+      "degenerate_frac": 0.0,
+      "mean_unique": 8.0
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.3563,
+      "grpo_band_frac": 1.0,
+      "degenerate_frac": 0.0,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8625,
+      "grpo_band_frac": 0.6,
+      "degenerate_frac": 0.4,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.7937,
+      "grpo_band_frac": 0.9,
+      "degenerate_frac": 0.1,
+      "mean_unique": 8.0
+    }
+  }
+}

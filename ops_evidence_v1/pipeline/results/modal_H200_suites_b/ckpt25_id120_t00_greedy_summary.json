@@ -1,0 +1,23 @@
+{
+  "model": "ckpt25",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.9583,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.9583
+    }
+  },
+  "temperature": 0.0,
+  "top_p": 1.0,
+  "top_k": -1,
+  "max_tokens": 448,
+  "rows_file": "ckpt25_id120_t00_greedy_rows.jsonl",
+  "rows_bytes": 62286,
+  "rows_sha256": "6249edc869d008ade184d1e9344c262df1d3ac9276c49ec3f79a9085a12bc334"
+}

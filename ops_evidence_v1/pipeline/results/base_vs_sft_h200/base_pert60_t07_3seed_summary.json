@@ -1,0 +1,30 @@
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.6055,
+  "std_across_seeds": 0.0314,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.65
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.5833
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.5833
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 222329,
+  "rows_sha256": "0dd269151f1008f8fe2d48450d1d9a4565e288229b3c7be0d62fdc28c71e18e6"
+}

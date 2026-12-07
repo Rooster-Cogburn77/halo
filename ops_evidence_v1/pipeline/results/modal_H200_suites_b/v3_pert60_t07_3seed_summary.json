@@ -1,0 +1,33 @@
+{
+  "model": "v3",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.8722,
+  "std_across_seeds": 0.0208,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.9
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.8667
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.85
+    }
+  },
+  "temperature": 0.7,
+  "top_p": 0.95,
+  "top_k": 20,
+  "max_tokens": 448,
+  "rows_file": "v3_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 98800,
+  "rows_sha256": "d120bb8e54511aa9428942eaa8c3cdac70934584e5a3d8c32e15f77d3edf93a7"
+}

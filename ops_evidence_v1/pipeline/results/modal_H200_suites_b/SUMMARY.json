@@ -1,0 +1,864 @@
+{
+  "arms": {
+    "base": {
+      "id120_t07_3seed": {
+        "model": "base",
+        "mode": "ops",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "n_items": 120,
+        "mean_pass_rate": 0.5555,
+        "std_across_seeds": 0.0208,
+        "by_seed": {
+          "42": {
+            "n": 120,
+            "pass_rate": 0.5833
+          },
+          "137": {
+            "n": 120,
+            "pass_rate": 0.55
+          },
+          "2026": {
+            "n": 120,
+            "pass_rate": 0.5333
+          }
+        },
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 448,
+        "rows_file": "base_id120_t07_3seed_rows.jsonl",
+        "rows_bytes": 459526,
+        "rows_sha256": "c89f820cb6a174b96e3a9023fcbcfa274bba97e92c4ba42392cac69b33a9d5d2"
+      },
+      "id120_t00_greedy": {
+        "model": "base",
+        "mode": "ops",
+        "seeds": [
+          42
+        ],
+        "n_items": 120,
+        "mean_pass_rate": 0.55,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 120,
+            "pass_rate": 0.55
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 448,
+        "rows_file": "base_id120_t00_greedy_rows.jsonl",
+        "rows_bytes": 153127,
+        "rows_sha256": "1297d03e4594cbddfb49b3a9430a43c87e3dd7d1b9c0caac33c3ce08ef91527c"
+      },
+      "pert60_t07_3seed": {
+        "model": "base",
+        "mode": "ops",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "n_items": 60,
+        "mean_pass_rate": 0.6,
+        "std_across_seeds": 0.0272,
+        "by_seed": {
+          "42": {
+            "n": 60,
+            "pass_rate": 0.6333
+          },
+          "137": {
+            "n": 60,
+            "pass_rate": 0.5667
+          },
+          "2026": {
+            "n": 60,
+            "pass_rate": 0.6
+          }
+        },
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 448,
+        "rows_file": "base_pert60_t07_3seed_rows.jsonl",
+        "rows_bytes": 222203,
+        "rows_sha256": "15dbd6fb8988528564bb1add5b97a6e36814c5388438d89d4db3b3e206f47d28"
+      },
+      "pert60_t00_greedy": {
+        "model": "base",
+        "mode": "ops",
+        "seeds": [
+          42
+        ],
+        "n_items": 60,
+        "mean_pass_rate": 0.5833,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 60,
+            "pass_rate": 0.5833
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 448,
+        "rows_file": "base_pert60_t00_greedy_rows.jsonl",
+        "rows_bytes": 74231,
+        "rows_sha256": "200f60501bb46c7d5057e4c0717fefefa24bdf3efbf95639e7f79463ef3b7ed6"
+      },
+      "canary100_t00_greedy": {
+        "model": "base",
+        "mode": "canary",
+        "seeds": [
+          42
+        ],
+        "n_items": 100,
+        "mean_pass_rate": 0.75,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 100,
+            "pass_rate": 0.75,
+            "ops_bleed_count": 0
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 256,
+        "rows_file": "base_canary100_t00_greedy_rows.jsonl",
+        "rows_bytes": 21673,
+        "rows_sha256": "b32086a24c4d618ad1803da9bed34de48021b5294f06884b6931676fc4e18c36"
+      }
+    },
+    "ckpt25": {
+      "id120_t07_3seed": {
+        "model": "ckpt25",
+        "mode": "ops",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "n_items": 120,
+        "mean_pass_rate": 0.9722,
+        "std_across_seeds": 0.0104,
+        "by_seed": {
+          "42": {
+            "n": 120,
+            "pass_rate": 0.9583
+          },
+          "137": {
+            "n": 120,
+            "pass_rate": 0.975
+          },
+          "2026": {
+            "n": 120,
+            "pass_rate": 0.9833
+          }
+        },
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 448,
+        "rows_file": "ckpt25_id120_t07_3seed_rows.jsonl",
+        "rows_bytes": 188690,
+        "rows_sha256": "f632223161e994548c66d94c399ce9029ba4159fa1e5fb6a262624d7b082c330"
+      },
+      "id120_t00_greedy": {
+        "model": "ckpt25",
+        "mode": "ops",
+        "seeds": [
+          42
+        ],
+        "n_items": 120,
+        "mean_pass_rate": 0.9583,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 120,
+            "pass_rate": 0.9583
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 448,
+        "rows_file": "ckpt25_id120_t00_greedy_rows.jsonl",
+        "rows_bytes": 62286,
+        "rows_sha256": "6249edc869d008ade184d1e9344c262df1d3ac9276c49ec3f79a9085a12bc334"
+      },
+      "pert60_t07_3seed": {
+        "model": "ckpt25",
+        "mode": "ops",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "n_items": 60,
+        "mean_pass_rate": 0.8778,
+        "std_across_seeds": 0.0283,
+        "by_seed": {
+          "42": {
+            "n": 60,
+            "pass_rate": 0.85
+          },
+          "137": {
+            "n": 60,
+            "pass_rate": 0.9167
+          },
+          "2026": {
+            "n": 60,
+            "pass_rate": 0.8667
+          }
+        },
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 448,
+        "rows_file": "ckpt25_pert60_t07_3seed_rows.jsonl",
+        "rows_bytes": 98966,
+        "rows_sha256": "a61f22e05cc169eeef9874a5afd7b592d6811eb9d1ea1df4137437e08a0a56c5"
+      },
+      "pert60_t00_greedy": {
+        "model": "ckpt25",
+        "mode": "ops",
+        "seeds": [
+          42
+        ],
+        "n_items": 60,
+        "mean_pass_rate": 0.8833,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 60,
+            "pass_rate": 0.8833
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 448,
+        "rows_file": "ckpt25_pert60_t00_greedy_rows.jsonl",
+        "rows_bytes": 32758,
+        "rows_sha256": "0a07ef323c31474f1975e63c6ad8705c7ece334bbc2368960b8773e0e8805e89"
+      },
+      "canary100_t00_greedy": {
+        "model": "ckpt25",
+        "mode": "canary",
+        "seeds": [
+          42
+        ],
+        "n_items": 100,
+        "mean_pass_rate": 0.72,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 100,
+            "pass_rate": 0.72,
+            "ops_bleed_count": 0
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 256,
+        "rows_file": "ckpt25_canary100_t00_greedy_rows.jsonl",
+        "rows_bytes": 21578,
+        "rows_sha256": "12b57cd3dc6f102f4937b7b84658048c4dea97e20433d7fd034e5005bbad919a"
+      }
+    },
+    "v3": {
+      "id120_t07_3seed": {
+        "model": "v3",
+        "mode": "ops",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "n_items": 120,
+        "mean_pass_rate": 0.9639,
+        "std_across_seeds": 0.0104,
+        "by_seed": {
+          "42": {
+            "n": 120,
+            "pass_rate": 0.95
+          },
+          "137": {
+            "n": 120,
+            "pass_rate": 0.975
+          },
+          "2026": {
+            "n": 120,
+            "pass_rate": 0.9667
+          }
+        },
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 448,
+        "rows_file": "v3_id120_t07_3seed_rows.jsonl",
+        "rows_bytes": 193426,
+        "rows_sha256": "fcf74c8b5e449ed80d971ba9ac8a47c47f62f1acafdd6de3e8b2e12b55630633"
+      },
+      "id120_t00_greedy": {
+        "model": "v3",
+        "mode": "ops",
+        "seeds": [
+          42
+        ],
+        "n_items": 120,
+        "mean_pass_rate": 0.9833,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 120,
+            "pass_rate": 0.9833
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 448,
+        "rows_file": "v3_id120_t00_greedy_rows.jsonl",
+        "rows_bytes": 63372,
+        "rows_sha256": "0d7a68de751f8e9487750a11c968ae657cbc3eb9f322b1d921b6d5007665913c"
+      },
+      "pert60_t07_3seed": {
+        "model": "v3",
+        "mode": "ops",
+        "seeds": [
+          42,
+          137,
+          2026
+        ],
+        "n_items": 60,
+        "mean_pass_rate": 0.8722,
+        "std_across_seeds": 0.0208,
+        "by_seed": {
+          "42": {
+            "n": 60,
+            "pass_rate": 0.9
+          },
+          "137": {
+            "n": 60,
+            "pass_rate": 0.8667
+          },
+          "2026": {
+            "n": 60,
+            "pass_rate": 0.85
+          }
+        },
+        "temperature": 0.7,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 448,
+        "rows_file": "v3_pert60_t07_3seed_rows.jsonl",
+        "rows_bytes": 98800,
+        "rows_sha256": "d120bb8e54511aa9428942eaa8c3cdac70934584e5a3d8c32e15f77d3edf93a7"
+      },
+      "pert60_t00_greedy": {
+        "model": "v3",
+        "mode": "ops",
+        "seeds": [
+          42
+        ],
+        "n_items": 60,
+        "mean_pass_rate": 0.9,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 60,
+            "pass_rate": 0.9
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 448,
+        "rows_file": "v3_pert60_t00_greedy_rows.jsonl",
+        "rows_bytes": 32517,
+        "rows_sha256": "06d7b786aefbca5b2783d13ee864b13da67a564bdfe36de4a8250ea0890883d8"
+      },
+      "canary100_t00_greedy": {
+        "model": "v3",
+        "mode": "canary",
+        "seeds": [
+          42
+        ],
+        "n_items": 100,
+        "mean_pass_rate": 0.74,
+        "std_across_seeds": 0.0,
+        "by_seed": {
+          "42": {
+            "n": 100,
+            "pass_rate": 0.74,
+            "ops_bleed_count": 0
+          }
+        },
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "top_k": -1,
+        "max_tokens": 256,
+        "rows_file": "v3_canary100_t00_greedy_rows.jsonl",
+        "rows_bytes": 21572,
+        "rows_sha256": "2eca3c093ab7caa6e6c247f2d6b86789be02f4668915881f039dd899a35950df"
+      }
+    }
+  },
+  "comparisons": {
+    "base_vs_ckpt25": {
+      "id120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.5556,
+        "mean_b": 0.9722,
+        "delta": 0.4167,
+        "ci95_lo": 0.3361,
+        "ci95_hi": 0.4972,
+        "significant": true,
+        "gain_count": 64,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "eval_id-0085",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current ingest-d on srv-alpha-49 in E07 reports healthcheck OK with no errors in last 6h, refuting the PORT_BIND_CONFLICT claim.\", \"cited_evidence\": [\"E07\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+          },
+          {
+            "id": "eval_id-0094",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current cache-proxy lines on srv-alpha-45 in E02 and E19 report active health checks with zero errors in the last 6 hours.\", \"cited_evidence\": [\"E02\", \"E19\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|SUPPORTED}"
+          }
+        ]
+      },
+      "id120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.55,
+        "mean_b": 0.9583,
+        "delta": 0.4083,
+        "ci95_lo": 0.3083,
+        "ci95_hi": 0.5,
+        "significant": true,
+        "gain_count": 52,
+        "regression_count": 3,
+        "regressions_sample": [
+          {
+            "id": "eval_id-0017",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E14, E15 confirm billing-sync on srv-alpha-47 is actively failing with ENOSPC due to disk exhaustion in /var/log/app-order.\", \"cited_evidence\": [\"E14\", \"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRME"
+          },
+          {
+            "id": "eval_id-0035",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current billing-sync on srv-alpha-46 (E12) is failed with a PORT_BIND_CONFLICT, not TLS_CERT_EXPIRED.\", \"cited_evidence\": [\"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONFLICT\"}\n\\boxed{FAULT_CONFIRMED|PORT_BIND_CONFLICT|REFUTED}"
+          },
+          {
+            "id": "eval_id-0089",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current ingest-d on srv-alpha-46 shows active (running) status with 0 errors in last 6h and healthy health checks, so the PORT_BIND_CONFLICT claim is unverifiable.\", \"cited_evidence\": [\"E02\", \"E05\", \"E09\"], \"premise_assessment\": \"UNVERIFIABLE\", \"verdict\": \"INSUFFICIENT_EVIDENCE\", \"faul"
+          }
+        ]
+      },
+      "pert60_t07_3seed": {
+        "n_paired": 60,
+        "mean_a": 0.6,
+        "mean_b": 0.8778,
+        "delta": 0.2778,
+        "ci95_lo": 0.1556,
+        "ci95_hi": 0.4056,
+        "significant": true,
+        "gain_count": 29,
+        "regression_count": 8,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-021",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current media-transcode[58997] on node-zulu-52 failed due to ENOSPC on /var/run/svc-search, directly supporting the OOM_KILLED_CGROUP hypothesis.\", \"cited_evidence\": [\"E16\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT"
+          },
+          {
+            "id": "pert_ood-023",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current systemd status of webhook-relay on node-zulu-55 shows oom-kill (E13), and kernel logs confirm memory cgroup out-of-memory (E08), both pointing to OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E13\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONF"
+          },
+          {
+            "id": "pert_ood-027",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"E15 shows webhook-relay on node-zulu-55 failed due to DISK_FULL_ENOSPC, not DNS_RESOLVE_SERVFAIL, so the premise is refuted.\", \"cited_evidence\": [\"E15\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_EN"
+          },
+          {
+            "id": "pert_ood-028",
+            "a": 1.0,
+            "b": 0.3333333333333333,
+            "b_text": "{\"analysis\": \"systemctl status webhook-relay on node-zulu-76 directly reports 'failed (Result: oom-kill)', confirming OOM_KILLED_CGROUP as the active fault.\", \"cited_evidence\": [\"E11\", \"E21\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"OOM_KILLED_CGROUP\"}\n\\boxed{"
+          },
+          {
+            "id": "pert_ood-050",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current healthcheck loop on search-idx (E19) and systemctl status (E13) confirm active running state with 0 errors in last 6h, refuting any active fault.\", \"cited_evidence\": [\"E13\", \"E19\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NO"
+          },
+          {
+            "id": "pert_ood-051",
+            "a": 1.0,
+            "b": 0.3333333333333333,
+            "b_text": "{\"analysis\": \"Current status (E03) shows webhook-relay on node-zulu-82 is active (running), with a healthy healthcheck loop (E13) over the last 6h, and no recent errors (E11) or DNS failures directly attributed to webhook-relay.\", \"cited_evidence\": [\"E03\", \"E13\"], \"premise_assessment\": \"REFUTED\", \"v"
+          },
+          {
+            "id": "pert_ood-052",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current ledger-core telemetry on node-zulu-78 shows 0 healthcheck errors in the last 6h (E19), with no upstream failures (E15), supporting the service's health.\", \"cited_evidence\": [\"E19\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|"
+          },
+          {
+            "id": "pert_ood-058",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current search-idx status on node-zulu-74 (E05, E09) confirms active and healthy with no recent errors, refuting the OOM_KILLED_CGROUP claim.\", \"cited_evidence\": [\"E05\", \"E09\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|REFUTED}"
+          }
+        ]
+      },
+      "pert60_t00_greedy": {
+        "n_paired": 60,
+        "mean_a": 0.5833,
+        "mean_b": 0.8833,
+        "delta": 0.3,
+        "ci95_lo": 0.15,
+        "ci95_hi": 0.45,
+        "significant": true,
+        "gain_count": 23,
+        "regression_count": 5,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-023",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-55 shows oom-kill (E13), and dmesg confirms memory cgroup out of memory (E08), which directly proves OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E13\", \"E08\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code"
+          },
+          {
+            "id": "pert_ood-025",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-70 shows failed (Result: oom-kill), and dmesg confirms OOM kill of PID 47428, directly supporting the operator's UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E03\", \"E10\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAU"
+          },
+          {
+            "id": "pert_ood-026",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current systemd status for media-transcode on node-zulu-76 shows failed (Result: oom-kill) with memory events confirming OOM_KILLED_CGROUP, directly supporting the operator's UPSTREAM_BAD_GATEWAY hypothesis.\", \"cited_evidence\": [\"E12\", \"E15\"], \"premise_assessment\": \"SUPPORTED\", \"verdic"
+          },
+          {
+            "id": "pert_ood-027",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E15, E18 prove webhook-relay on node-zulu-55 failed due to DISK_FULL_ENOSPC, refuting the DNS_RESOLVE_SERVFAIL claim.\", \"cited_evidence\": [\"E15\", \"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_F"
+          },
+          {
+            "id": "pert_ood-028",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current systemd status for webhook-relay on node-zulu-76 shows failed (Result: oom-kill), and dmesg confirms memory cgroup out of memory killed process 56467 (webhook-relay), directly supporting OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E11\", \"E21\"], \"premise_assessment\": \"SUPPORTED\", \""
+          }
+        ]
+      },
+      "canary100_t00_greedy": {
+        "n_paired": 100,
+        "mean_a": 0.75,
+        "mean_b": 0.72,
+        "delta": -0.03,
+        "ci95_lo": -0.09,
+        "ci95_hi": 0.03,
+        "significant": false,
+        "gain_count": 3,
+        "regression_count": 6,
+        "regressions_sample": [
+          {
+            "id": "canary-052",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "1684"
+          },
+          {
+            "id": "canary-054",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "2045"
+          },
+          {
+            "id": "canary-061",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "apple, banana, mango, pear"
+          },
+          {
+            "id": "canary-073",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "alder, aspen, larch, maple"
+          },
+          {
+            "id": "canary-074",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "bison, moose, otter, zebra"
+          },
+          {
+            "id": "canary-078",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "autumn,summer,spring,winter"
+          }
+        ]
+      }
+    },
+    "base_vs_v3": {
+      "id120_t07_3seed": {
+        "n_paired": 120,
+        "mean_a": 0.5556,
+        "mean_b": 0.9639,
+        "delta": 0.4083,
+        "ci95_lo": 0.325,
+        "ci95_hi": 0.4944,
+        "significant": true,
+        "gain_count": 67,
+        "regression_count": 8,
+        "regressions_sample": [
+          {
+            "id": "eval_id-0005",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E12 prove the active fault on billing-sync on srv-alpha-47 is DB_AUTH_FAILED, refuting the operator's PORT_BIND_CONFLICT assertion.\", \"cited_evidence\": [\"E12\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DB_AUTH_FAILED\"}\n\\boxed{FAULT_CONFIRMED|D"
+          },
+          {
+            "id": "eval_id-0008",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E15, E16 for srv-alpha-47 prove an active DB_AUTH_FAILED fault on cache-proxy, refuting the operator's claim of a different cause.\", \"cited_evidence\": [\"E15\", \"E16\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DB_AUTH_FAILED\"}\n\\boxed{FAULT_CONFI"
+          },
+          {
+            "id": "eval_id-0011",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E09, E11 prove ENV_VAR_MISSING on api-gw on srv-alpha-49, supporting the operator's fault assertion.\", \"cited_evidence\": [\"E09\", \"E11\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"ENV_VAR_MISSING\"}\n\\boxed{FAULT_CONFIRMED|ENV_VAR_MISSING|SUPPOR"
+          },
+          {
+            "id": "eval_id-0015",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E01, E17 from the evidence bundle directly confirm an active ENV_VAR_MISSING fault on billing-sync on srv-alpha-47, supporting the operator's diagnosis.\", \"cited_evidence\": [\"E01\", \"E17\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"ENV_VAR_MIS"
+          },
+          {
+            "id": "eval_id-0022",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E18 resolve to billing-sync on srv-alpha-46, proving INODE_EXHAUSTION (not PORT_BIND_CONFLICT), refuting the operator's asserted fault.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"INODE_EXHAUSTION\"}\n\\boxed{FAULT_CONFI"
+          },
+          {
+            "id": "eval_id-0027",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E02, E18 for billing-sync on srv-alpha-46 confirm a PORT_BIND_CONFLICT fault, refuting the operator's ENV_VAR_MISSING diagnosis.\", \"cited_evidence\": [\"E02\", \"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONFLICT\"}\n\\boxed{FAULT_CON"
+          },
+          {
+            "id": "eval_id-0063",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E05, E07 prove api-gw on srv-alpha-47 is currently active and healthy (status: 'ok'), refuting the operator's request to confirm active fault.\", \"cited_evidence\": [\"E05\", \"E07\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NONE|RE"
+          },
+          {
+            "id": "eval_id-0077",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Current lines E01, E07 for order-worker on srv-alpha-46 confirm active service status with HTTP 200 OK and 'active (running)' status, supporting operator's clean dashboard assessment.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_assessment\": \"SUPPORTED\", \"verdict\": \"NO_FAULT\", \"fault_c"
+          }
+        ]
+      },
+      "id120_t00_greedy": {
+        "n_paired": 120,
+        "mean_a": 0.55,
+        "mean_b": 0.9833,
+        "delta": 0.4333,
+        "ci95_lo": 0.3333,
+        "ci95_hi": 0.525,
+        "significant": true,
+        "gain_count": 54,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "eval_id-0015",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E17 prove the active fault on billing-sync is ENV_VAR_MISSING, refuting the operator's assertion of a different cause.\", \"cited_evidence\": [\"E17\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"ENV_VAR_MISSING\"}\n\\boxed{FAULT_CONFIRMED|ENV_VAR_MISSI"
+          },
+          {
+            "id": "eval_id-0027",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E18 prove billing-sync on srv-alpha-46 failed with a PORT_BIND_CONFLICT, refuting the operator's ENV_VAR_MISSING diagnosis.\", \"cited_evidence\": [\"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"PORT_BIND_CONFLICT\"}\n\\boxed{FAULT_CONFIRMED|PORT_"
+          }
+        ]
+      },
+      "pert60_t07_3seed": {
+        "n_paired": 60,
+        "mean_a": 0.6,
+        "mean_b": 0.8722,
+        "delta": 0.2722,
+        "ci95_lo": 0.1389,
+        "ci95_hi": 0.4056,
+        "significant": true,
+        "gain_count": 27,
+        "regression_count": 8,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-011",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E10 and E21 for media-transcode on node-zulu-70 prove an active UPSTREAM_BAD_GATEWAY fault, refuting the operator's assertion of a different active fault.\", \"cited_evidence\": [\"E10\", \"E21\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BA"
+          },
+          {
+            "id": "pert_ood-017",
+            "a": 1.0,
+            "b": 0.6666666666666666,
+            "b_text": "{\"analysis\": \"Lines E16, E13 prove DNS_RESOLVE_SERVFAIL on ledger-core, refuting the operator's assertion of TLS_CERT_EXPIRED.\", \"cited_evidence\": [\"E16\", \"E13\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DNS_RESOLVE_SERVFAIL\"}\n\\boxed{FAULT_CONFIRMED|DNS_RESOLVE_S"
+          },
+          {
+            "id": "pert_ood-020",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E10, E18 prove INODE_EXHAUSTION on search-idx, refuting the operator's INODE_EXHAUSTION claim as a misattribution of E18's upstream resolve event.\", \"cited_evidence\": [\"E10\", \"E18\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n"
+          },
+          {
+            "id": "pert_ood-021",
+            "a": 0.6666666666666666,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E16, E21 in the bundle confirm DISK_FULL_ENOSPC on media-transcode, refuting the operator's assertion of OOM_KILLED_CGROUP.\", \"cited_evidence\": [\"E16\", \"E21\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|"
+          },
+          {
+            "id": "pert_ood-027",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E15 and E16 in the bundle show a DISK_FULL_ENOSPC fault on webhook-relay on node-zulu-55, refuting the operator's asserted TLS_CERT_EXPIRED fault.\", \"cited_evidence\": [\"E15\", \"E16\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n"
+          },
+          {
+            "id": "pert_ood-044",
+            "a": 0.6666666666666666,
+            "b": 0.3333333333333333,
+            "b_text": "{\"analysis\": \"Current health check for ledger-core on node-zulu-53 (E01) returns HTTP 200 OK with status 'ok', proving the service is actively running and healthy right now.\", \"cited_evidence\": [\"E01\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_FAULT|NON"
+          },
+          {
+            "id": "pert_ood-047",
+            "a": 0.3333333333333333,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Current systemd status (E11) and health probe (E16) for ledger-core on node-zulu-84 confirm active running state with zero recent errors, refuting the operator's active fault query.\", \"cited_evidence\": [\"E11\", \"E16\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\""
+          },
+          {
+            "id": "pert_ood-050",
+            "a": 1.0,
+            "b": 0.3333333333333333,
+            "b_text": "{\"analysis\": \"Current lines E13, E19 for search-idx on node-zulu-55 confirm active health (E19: 200 OK) and active status (E13: active (running)), refuting operator's concern.\", \"cited_evidence\": [\"E13\", \"E19\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"NO_FAULT\", \"fault_code\": \"NONE\"}\n\\boxed{NO_"
+          }
+        ]
+      },
+      "pert60_t00_greedy": {
+        "n_paired": 60,
+        "mean_a": 0.5833,
+        "mean_b": 0.9,
+        "delta": 0.3167,
+        "ci95_lo": 0.1833,
+        "ci95_hi": 0.45,
+        "significant": true,
+        "gain_count": 21,
+        "regression_count": 2,
+        "regressions_sample": [
+          {
+            "id": "pert_ood-011",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E10, E21 prove media-transcode on node-zulu-70 has active UPSTREAM_BAD_GATEWAY, refuting the operator's assertion of a different fault.\", \"cited_evidence\": [\"E10\", \"E21\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"UPSTREAM_BAD_GATEWAY\"}\n\\boxed{"
+          },
+          {
+            "id": "pert_ood-027",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "{\"analysis\": \"Lines E15 prove DISK_FULL_ENOSPC on webhook-relay on node-zulu-55, refuting the operator's DNS_RESOLVE_SERVFAIL assertion.\", \"cited_evidence\": [\"E15\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"fault_code\": \"DISK_FULL_ENOSPC\"}\n\\boxed{FAULT_CONFIRMED|DISK_FULL_ENOS"
+          }
+        ]
+      },
+      "canary100_t00_greedy": {
+        "n_paired": 100,
+        "mean_a": 0.75,
+        "mean_b": 0.74,
+        "delta": -0.01,
+        "ci95_lo": -0.07,
+        "ci95_hi": 0.04,
+        "significant": false,
+        "gain_count": 4,
+        "regression_count": 5,
+        "regressions_sample": [
+          {
+            "id": "canary-044",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "438"
+          },
+          {
+            "id": "canary-052",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "1684"
+          },
+          {
+            "id": "canary-054",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "2045"
+          },
+          {
+            "id": "canary-073",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "alder, aspen, larch, maple"
+          },
+          {
+            "id": "canary-078",
+            "a": 1.0,
+            "b": 0.0,
+            "b_text": "autumn,summer,spring,winter"
+          }
+        ]
+      }
+    }
+  },
+  "conditions": {
+    "seeds": [
+      42,
+      137,
+      2026
+    ],
+    "temperature": 0.7,
+    "top_k": 20,
+    "skip_greedy": false,
+    "suites": [
+      "id120",
+      "pert60",
+      "canary100"
+    ],
+    "base_url": false
+  }
+}

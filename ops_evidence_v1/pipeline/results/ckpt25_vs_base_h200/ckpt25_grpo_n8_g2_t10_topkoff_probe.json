@@ -1,0 +1,64 @@
+{
+  "arm": "ckpt25",
+  "n_prompts": 120,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "top_k": -1,
+  "rows_file": "ckpt25_grpo_n8_g2_t10_topkoff_rows.jsonl",
+  "n": 120,
+  "pass_at_8": 1.0,
+  "mean_pass_rate": 0.95,
+  "grpo_band_frac": 0.2167,
+  "degenerate_frac": 0.7833,
+  "mean_unique": 8.0,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9563,
+      "grpo_band_frac": 0.1,
+      "degenerate_frac": 0.9,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.975,
+      "grpo_band_frac": 0.2,
+      "degenerate_frac": 0.8,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8938,
+      "grpo_band_frac": 0.35,
+      "degenerate_frac": 0.65,
+      "mean_unique": 8.0
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9938,
+      "grpo_band_frac": 0.05,
+      "degenerate_frac": 0.95,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9938,
+      "grpo_band_frac": 0.05,
+      "degenerate_frac": 0.95,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8875,
+      "grpo_band_frac": 0.55,
+      "degenerate_frac": 0.45,
+      "mean_unique": 8.0
+    }
+  }
+}

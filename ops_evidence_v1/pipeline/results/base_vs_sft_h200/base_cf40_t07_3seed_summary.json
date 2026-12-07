@@ -1,0 +1,34 @@
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.5208,
+  "std_across_seeds": 0.0328,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.475,
+      "pair_pass_rate": 0.175
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.5375,
+      "pair_pass_rate": 0.225
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.55,
+      "pair_pass_rate": 0.275
+    }
+  },
+  "mean_pair_pass_rate": 0.225,
+  "temperature": 0.7,
+  "rows_file": "base_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 329913,
+  "rows_sha256": "ee5f64af65d90726d4fa1a075b9ddb4ee2b7453e489b30d7881377dc5306207c"
+}

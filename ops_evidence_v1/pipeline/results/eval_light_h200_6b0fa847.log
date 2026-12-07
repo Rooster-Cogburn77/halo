@@ -1,0 +1,685 @@
++ python3 --version && nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+Python 3.12.3
+NVIDIA H200, 143771 MiB, 595.112.13
++ ls -lh /outputs/checkpoints/sft-qwen3-4b-ops-light-v2 /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-6 /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12 /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-18
+/outputs/checkpoints/sft-qwen3-4b-ops-light-v2:
+total 1.5K
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 05:06 README.md
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 05:08 checkpoint-12
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 05:08 checkpoint-18
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 05:08 checkpoint-6
+drwxrwxrwx. 2 nobody nogroup    0 Dec  2 05:08 log
+
+/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 05:07 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 05:07 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 05:07 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 05:07 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 05:07 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 05:07 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 05:07 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 05:07 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup 6.2K Dec  2 05:07 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.8K Dec  2 05:07 training_args.bin
+
+/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-18:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 05:08 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 05:08 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 05:07 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 05:07 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 05:08 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 05:08 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 05:08 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 05:08 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup 8.9K Dec  2 05:08 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.8K Dec  2 05:08 training_args.bin
+
+/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-6:
+total 7.6G
+-rw-rw-rw-. 1 nobody nogroup   21 Dec  2 05:07 README.md
+-rw-rw-rw-. 1 nobody nogroup 2.6K Dec  2 05:07 chat_template.jinja
+-rw-rw-rw-. 1 nobody nogroup 1.6K Dec  2 05:06 config.json
+-rw-rw-rw-. 1 nobody nogroup  213 Dec  2 05:06 generation_config.json
+-rw-rw-rw-. 1 nobody nogroup 7.5G Dec  2 05:07 model.safetensors
+-rw-rw-rw-. 1 nobody nogroup 1.5K Dec  2 05:07 scheduler.pt
+-rw-rw-rw-. 1 nobody nogroup  11M Dec  2 05:07 tokenizer.json
+-rw-rw-rw-. 1 nobody nogroup  695 Dec  2 05:07 tokenizer_config.json
+-rw-rw-rw-. 1 nobody nogroup 3.5K Dec  2 05:07 trainer_state.json
+-rw-rw-rw-. 1 nobody nogroup 5.8K Dec  2 05:07 training_args.bin
+probe rows: {'g1': 120, 'g2': 120}
+=== Starting vLLM: base (Qwen/Qwen3-4B-Instruct-2507) ===
+[wait] vLLM base starting (0s)...
+[wait] vLLM base starting (3s)...
+[wait] vLLM base starting (21s)...
+[wait] vLLM base starting (42s)...
+[wait] vLLM base starting (60s)...
+[wait] vLLM base starting (63s)...
+[wait] vLLM base starting (81s)...
+[wait] vLLM base starting (102s)...
+[wait] vLLM base starting (120s)...
+[wait] vLLM base starting (123s)...
+[wait] vLLM base starting (141s)...
+vLLM READY (159s): {"object":"list","data":[{"id":"base","object":"model","created":1796188400,"owned_by":"vllm","root":"Qwen/Qwen3-4B-Instruct-2507","parent":null,"max_model_len":8192,"permission":[{"id":"modelperm-b14b33301b82e31c","object":"model_permission","created":1796188400,"allow_create_engine":false,"allow_sampling":true,"allow_logprobs":true,"allow_search_indices":false,"allow_view":true,"allow_fine_tuning":false,"organization":"*","group":null,"is_blocking":false}]}]}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_id120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.5444,
+  "std_across_seeds": 0.0157,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.5333
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.5333
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.5667
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_id120_t07_3seed_rows.jsonl",
+  "rows_bytes": 458905,
+  "rows_sha256": "f3bca32c999c85e414946fb34b5c6ae3a2b5de32ce97815dd9eae0f1f891e0b8",
+  "summary_sha256": "0bc7fa3a1035a0200105a3f8f712ee0d5489de7fd65215d56e91c2f74b1b43b2"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_id_120.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_id120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.5333,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.5333
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_id120_t00_greedy_rows.jsonl",
+  "rows_bytes": 151966,
+  "rows_sha256": "4c908c6777d094d55b0f28cf5cb8b12dcf2ad524408bbfc28dd1dae2fdc354c7",
+  "summary_sha256": "2f48a80c6f4091251cfd09a53ddefc8e562bda8bf64fbc232431ae7ea7127072"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_ood120_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.5722,
+  "std_across_seeds": 0.0239,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.6
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.575
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.5417
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_ood120_t07_3seed_rows.jsonl",
+  "rows_bytes": 469216,
+  "rows_sha256": "703f0b1e9a9638fd98be5cd9585ba18716e6be5f1731aa5a05233ea760c119cb",
+  "summary_sha256": "fce27827a0eeef24ed1b1620bc33f709a0f7210f61359beae0b112defd493e43"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_ood_120.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_ood120_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.575,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.575
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_ood120_t00_greedy_rows.jsonl",
+  "rows_bytes": 155416,
+  "rows_sha256": "38b11bf866796c52d098de7b75b5bec33389513f64695c58bdc68dd1e9e986e8",
+  "summary_sha256": "f2c6b4d777201f1d0f117162146391e453239b9a23de8c5c1c32dabdc2f99ea4"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_real30_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.6222,
+  "std_across_seeds": 0.0416,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.5667
+    },
+    "137": {
+      "n": 30,
+      "pass_rate": 0.6667
+    },
+    "2026": {
+      "n": 30,
+      "pass_rate": 0.6333
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_real30_t07_3seed_rows.jsonl",
+  "rows_bytes": 102214,
+  "rows_sha256": "e173e41aaa4cb0efd2294240f0a0a609b8476bda8d1a8328d0266edfa7775bee",
+  "summary_sha256": "245390cc8c9966d01663c323e0ea1f4ba95caf9fc0a48d719fe716df304121f4"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_real_wsl_30.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_real30_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.6,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.6
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_real30_t00_greedy_rows.jsonl",
+  "rows_bytes": 33960,
+  "rows_sha256": "597420391708e2682d26276f33592918ce3ed1f38bfb9da0a62b1392dfb039e3",
+  "summary_sha256": "aecb455f00b27dacba6cd01aea8ee343ff8c40fdf7bc902469464e7cb558cfe6"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_cf40_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.525,
+  "std_across_seeds": 0.0177,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.5125,
+      "pair_pass_rate": 0.2
+    },
+    "137": {
+      "n": 80,
+      "pass_rate": 0.5125,
+      "pair_pass_rate": 0.175
+    },
+    "2026": {
+      "n": 80,
+      "pass_rate": 0.55,
+      "pair_pass_rate": 0.275
+    }
+  },
+  "mean_pair_pass_rate": 0.2167,
+  "temperature": 0.7,
+  "rows_file": "base_cf40_t07_3seed_rows.jsonl",
+  "rows_bytes": 327577,
+  "rows_sha256": "345ca2c0806e6306aaf8a219c209faad1dd03406a3d92aa41a98d90da322af04",
+  "summary_sha256": "21cc4ba1114eb73b4724d659f9c4b1e090de1913c538c073da4e2417fda1eec7"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_counterfactual_40pairs.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_cf40_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 80,
+  "mean_pass_rate": 0.4875,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 80,
+      "pass_rate": 0.4875,
+      "pair_pass_rate": 0.175
+    }
+  },
+  "mean_pair_pass_rate": 0.175,
+  "temperature": 0.0,
+  "rows_file": "base_cf40_t00_greedy_rows.jsonl",
+  "rows_bytes": 108119,
+  "rows_sha256": "180b65208fcd6f46d2a21a5afe44fda636d0def929664b2444a300b7b75403f5",
+  "summary_sha256": "c8e64bb8cef40a8aaadb096dfed1eb568efd588782c6f82678f6e5fc5e421108"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_pert60_t07_3seed --mode ops --seeds 42,137,2026 --temperature 0.7 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.6167,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.6167
+    },
+    "137": {
+      "n": 60,
+      "pass_rate": 0.6167
+    },
+    "2026": {
+      "n": 60,
+      "pass_rate": 0.6167
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_pert60_t07_3seed_rows.jsonl",
+  "rows_bytes": 222754,
+  "rows_sha256": "c9b47762675bdbd473d3dc84012a7baddc4ea870d18b113dc477a68b1958a9fe",
+  "summary_sha256": "8c70cbd47bdfc44dd9ac40fe38332285b083be2ed2ea524a29b7d62d72ab26b4"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_perturbed_60.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_pert60_t00_greedy --mode ops --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42
+  ],
+  "n_items": 60,
+  "mean_pass_rate": 0.6,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 60,
+      "pass_rate": 0.6
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_pert60_t00_greedy_rows.jsonl",
+  "rows_bytes": 74985,
+  "rows_sha256": "7ec61ba89fb10863da0d0f1692b4a5cf06ac1fbdd34752e834f0e72c65c53a6f",
+  "summary_sha256": "786b5bfe7067240fc5cd83f118ea0d7f7ae59f97f4e5ef65c44cf56a91582ebc"
+}
++ python3 /pipeline/eval_ops.py eval --base-url http://127.0.0.1:8000/v1 --model base --input /pipeline/data/eval_canary_100.jsonl --out-dir /outputs/eval/light_vs_base_h200 --tag base_canary100_t00 --mode canary --seeds 42 --temperature 0.0 --concurrency 32
+{
+  "model": "base",
+  "mode": "canary",
+  "seeds": [
+    42
+  ],
+  "n_items": 100,
+  "mean_pass_rate": 0.75,
+  "std_across_seeds": 0.0,
+  "by_seed": {
+    "42": {
+      "n": 100,
+      "pass_rate": 0.75,
+      "ops_bleed_count": 0
+    }
+  },
+  "temperature": 0.0,
+  "rows_file": "base_canary100_t00_rows.jsonl",
+  "rows_bytes": 21649,
+  "rows_sha256": "fdfb1eda161dfa5e19904da2002f479028b7d31cde1a25e602e5cfe55726bdea",
+  "summary_sha256": "44a20ca2fe0fb8651bb56b02e12adee3f7c524278c553859924c84f3d63081cb"
+}
+=== GRPO PROBE base (g1_t08: T=0.8, top_p=0.95) ===
+{
+  "arm": "base",
+  "tag": "g1_t08",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "elapsed_sec": 24.4,
+  "pass_at_8": 0.775,
+  "mean_pass_rate": 0.6531,
+  "mean_unique_completions": 8.0,
+  "pass8_zero_frac": 0.225,
+  "pass8_mixed_grpo_band_frac": 0.2833,
+  "pass8_all_solved_frac": 0.4917,
+  "degenerate_group_frac": 0.7167,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.15,
+      "mean_pass_rate": 0.0563,
+      "grpo_band_frac": 0.15,
+      "degenerate_frac": 0.85,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9563,
+      "grpo_band_frac": 0.1,
+      "degenerate_frac": 0.9,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9062,
+      "grpo_band_frac": 0.35,
+      "degenerate_frac": 0.65,
+      "mean_unique": 8.0
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.5,
+      "mean_pass_rate": 0.125,
+      "grpo_band_frac": 0.5,
+      "degenerate_frac": 0.5,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9812,
+      "grpo_band_frac": 0.15,
+      "degenerate_frac": 0.85,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8938,
+      "grpo_band_frac": 0.45,
+      "degenerate_frac": 0.55,
+      "mean_unique": 8.0
+    }
+  }
+}
+=== GRPO PROBE base (g1_t10: T=1.0, top_p=1.0) ===
+{
+  "arm": "base",
+  "tag": "g1_t10",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "elapsed_sec": 20.8,
+  "pass_at_8": 0.8333,
+  "mean_pass_rate": 0.6354,
+  "mean_unique_completions": 8.0,
+  "pass8_zero_frac": 0.1667,
+  "pass8_mixed_grpo_band_frac": 0.3917,
+  "pass8_all_solved_frac": 0.4417,
+  "degenerate_group_frac": 0.6083,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.35,
+      "mean_pass_rate": 0.075,
+      "grpo_band_frac": 0.35,
+      "degenerate_frac": 0.65,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9313,
+      "grpo_band_frac": 0.2,
+      "degenerate_frac": 0.8,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.875,
+      "grpo_band_frac": 0.3,
+      "degenerate_frac": 0.7,
+      "mean_unique": 8.0
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.65,
+      "mean_pass_rate": 0.1437,
+      "grpo_band_frac": 0.65,
+      "degenerate_frac": 0.35,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9563,
+      "grpo_band_frac": 0.2,
+      "degenerate_frac": 0.8,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8313,
+      "grpo_band_frac": 0.65,
+      "degenerate_frac": 0.35,
+      "mean_unique": 8.0
+    }
+  }
+}
+=== GRPO PROBE base (g2_t08: T=0.8, top_p=0.95) ===
+{
+  "arm": "base",
+  "tag": "g2_t08",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "elapsed_sec": 20.5,
+  "pass_at_8": 0.8333,
+  "mean_pass_rate": 0.6312,
+  "mean_unique_completions": 8.0,
+  "pass8_zero_frac": 0.1667,
+  "pass8_mixed_grpo_band_frac": 0.4,
+  "pass8_all_solved_frac": 0.4333,
+  "degenerate_group_frac": 0.6,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.35,
+      "mean_pass_rate": 0.0563,
+      "grpo_band_frac": 0.35,
+      "degenerate_frac": 0.65,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 0.95,
+      "mean_pass_rate": 0.7688,
+      "grpo_band_frac": 0.35,
+      "degenerate_frac": 0.65,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 0.95,
+      "mean_pass_rate": 0.8438,
+      "grpo_band_frac": 0.25,
+      "degenerate_frac": 0.75,
+      "mean_unique": 8.0
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.75,
+      "mean_pass_rate": 0.2687,
+      "grpo_band_frac": 0.75,
+      "degenerate_frac": 0.25,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9812,
+      "grpo_band_frac": 0.15,
+      "degenerate_frac": 0.85,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8688,
+      "grpo_band_frac": 0.55,
+      "degenerate_frac": 0.45,
+      "mean_unique": 8.0
+    }
+  }
+}
+=== GRPO PROBE base (g2_t10: T=1.0, top_p=1.0) ===
+{
+  "arm": "base",
+  "tag": "g2_t10",
+  "n_prompts": 120,
+  "n_samples": 8,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "elapsed_sec": 19.1,
+  "pass_at_8": 0.85,
+  "mean_pass_rate": 0.6302,
+  "mean_unique_completions": 8.0,
+  "pass8_zero_frac": 0.15,
+  "pass8_mixed_grpo_band_frac": 0.4583,
+  "pass8_all_solved_frac": 0.3917,
+  "degenerate_group_frac": 0.5417,
+  "by_cell": {
+    "fault_present__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.3,
+      "mean_pass_rate": 0.05,
+      "grpo_band_frac": 0.3,
+      "degenerate_frac": 0.7,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.775,
+      "grpo_band_frac": 0.45,
+      "degenerate_frac": 0.55,
+      "mean_unique": 8.0
+    },
+    "fault_present__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.8562,
+      "grpo_band_frac": 0.4,
+      "degenerate_frac": 0.6,
+      "mean_unique": 8.0
+    },
+    "no_fault__evidence_missing": {
+      "n": 20,
+      "pass_at_8": 0.8,
+      "mean_pass_rate": 0.25,
+      "grpo_band_frac": 0.8,
+      "degenerate_frac": 0.2,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_correct": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.95,
+      "grpo_band_frac": 0.3,
+      "degenerate_frac": 0.7,
+      "mean_unique": 8.0
+    },
+    "no_fault__premise_wrong": {
+      "n": 20,
+      "pass_at_8": 1.0,
+      "mean_pass_rate": 0.9,
+      "grpo_band_frac": 0.5,
+      "degenerate_frac": 0.5,
+      "mean_unique": 8.0
+    }
+  }
+}
+=== Starting vLLM: light_6 (/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-6) ===
+[wait] vLLM light_6 starting (0s)...
+[wait] vLLM light_6 starting (3s)...
+Traceback (most recent call last):
+  File "/pipeline/light_eval_driver.py", line 153, in <module>
+    proc, log_f = start_vllm(model_path, arm_name, f"vllm_{arm_name}.log", tokenizer_path=tok_path)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/pipeline/light_eval_driver.py", line 45, in start_vllm
+    raise RuntimeError(f"vLLM exited rc={proc.returncode} for {served_name}:\n{tail}")
+RuntimeError: vLLM exited rc=1 for light_6:
+    async with build_async_engine_client_from_engine_args(
+  File "/usr/lib/python3.12/contextlib.py", line 210, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/entrypoints/launchers/api_server/entry.py", line 95, in build_async_engine_client_from_engine_args
+    async_llm = AsyncLLM.from_vllm_config(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/async_llm.py", line 255, in from_vllm_config
+    return cls(
+           ^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/v1/engine/async_llm.py", line 158, in __init__
+    self.renderer = renderer = renderer_from_config(self.vllm_config)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/renderers/registry.py", line 86, in renderer_from_config
+    tokenizer = cached_tokenizer_from_config(model_config, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tokenizers/registry.py", line 291, in cached_tokenizer_from_config
+    return cached_get_tokenizer(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tokenizers/registry.py", line 265, in get_tokenizer
+    tokenizer = tokenizer_cls_.from_pretrained(tokenizer_name, *args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tokenizers/hf.py", line 209, in from_pretrained
+    raise e
+  File "/usr/local/lib/python3.12/dist-packages/vllm/tokenizers/hf.py", line 181, in from_pretrained
+    tokenizer = AutoTokenizer.from_pretrained(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/models/auto/tokenization_auto.py", line 990, in from_pretrained
+    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/tokenization_utils_base.py", line 1739, in from_pretrained
+    return cls._from_pretrained(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/tokenization_utils_base.py", line 1933, in _from_pretrained
+    tokenizer = cls(*init_inputs, **init_kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/transformers/tokenization_utils_tokenizers.py", line 412, in __init__
+    raise ValueError(
+ValueError: Couldn't instantiate the backend tokenizer from one of: 
+(1) a `tokenizers` library serialization file, 
+(2) a slow tokenizer instance to convert or 
+(3) an equivalent slow tokenizer class to instantiate and convert. 
+You need to have sentencepiece or tiktoken installed to convert a slow tokenizer to a fast one.
+

@@ -1,0 +1,30 @@
+{
+  "model": "light_12",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 120,
+  "mean_pass_rate": 0.6778,
+  "std_across_seeds": 0.0078,
+  "by_seed": {
+    "42": {
+      "n": 120,
+      "pass_rate": 0.6833
+    },
+    "137": {
+      "n": 120,
+      "pass_rate": 0.6667
+    },
+    "2026": {
+      "n": 120,
+      "pass_rate": 0.6833
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "light_12_ood120_t07_3seed_rows.jsonl",
+  "rows_bytes": 210238,
+  "rows_sha256": "34e93082a86e6b1b4fe63e5119714971292d9588b147b2de567847e93b120caf"
+}

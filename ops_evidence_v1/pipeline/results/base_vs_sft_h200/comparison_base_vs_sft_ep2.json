@@ -1,0 +1,303 @@
+{
+  "id120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5472,
+    "mean_b": 1.0,
+    "delta": 0.4528,
+    "ci95_lo": 0.3722,
+    "ci95_hi": 0.5333,
+    "significant": true,
+    "gain_count": 70,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "id120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.55,
+    "mean_b": 1.0,
+    "delta": 0.45,
+    "ci95_lo": 0.3667,
+    "ci95_hi": 0.5417,
+    "significant": true,
+    "gain_count": 54,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "ood120_t07_3seed": {
+    "n_paired": 120,
+    "mean_a": 0.5361,
+    "mean_b": 0.9333,
+    "delta": 0.3972,
+    "ci95_lo": 0.3139,
+    "ci95_hi": 0.4889,
+    "significant": true,
+    "gain_count": 58,
+    "regression_count": 4,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0026",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+      },
+      {
+        "id": "eval_ood-0032",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E03, E12 proves media-transcode on node-zulu-81 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\","
+      },
+      {
+        "id": "eval_ood-0036",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E03, E17, E18 proves media-transcode on node-zulu-52 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03"
+      }
+    ]
+  },
+  "ood120_t00_greedy": {
+    "n_paired": 120,
+    "mean_a": 0.5583,
+    "mean_b": 0.9333,
+    "delta": 0.375,
+    "ci95_lo": 0.2833,
+    "ci95_hi": 0.475,
+    "significant": true,
+    "gain_count": 48,
+    "regression_count": 3,
+    "regressions_sample": [
+      {
+        "id": "eval_ood-0026",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+      },
+      {
+        "id": "eval_ood-0031",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+      },
+      {
+        "id": "eval_ood-0035",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+      }
+    ]
+  },
+  "real30_t07_3seed": {
+    "n_paired": 30,
+    "mean_a": 0.6444,
+    "mean_b": 0.9778,
+    "delta": 0.3333,
+    "ci95_lo": 0.2,
+    "ci95_hi": 0.4667,
+    "significant": true,
+    "gain_count": 14,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "real30_t00_greedy": {
+    "n_paired": 30,
+    "mean_a": 0.6333,
+    "mean_b": 1.0,
+    "delta": 0.3667,
+    "ci95_lo": 0.2,
+    "ci95_hi": 0.5333,
+    "significant": true,
+    "gain_count": 11,
+    "regression_count": 0,
+    "regressions_sample": []
+  },
+  "cf40_t07_3seed": {
+    "n_paired": 80,
+    "mean_a": 0.5208,
+    "mean_b": 0.8667,
+    "delta": 0.3458,
+    "ci95_lo": 0.25,
+    "ci95_hi": 0.4458,
+    "significant": true,
+    "gain_count": 36,
+    "regression_count": 4,
+    "regressions_sample": [
+      {
+        "id": "cf-svc-28__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E03, E17, E18 proves media-transcode on node-zulu-52 is actively failing due to DISK_FULL_ENOSPC rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03"
+      },
+      {
+        "id": "cf-svc-34__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+      },
+      {
+        "id": "cf-svc-36__orig",
+        "a": 1.0,
+        "b": 0.6666666666666666,
+        "b_text": "{\"analysis\": \"Checking target service names in E18, E19 proves webhook-relay is actively failing due to UPSTREAM_BAD_GATEWAY rather than OOM_KILLED_CGROUP (which only appears on search-idx), refuting the operator's cause while confirming UPSTREAM_BAD_GATEWAY.\", \"cited_evidence\": [\"E18\", \"E19\"], \"pre"
+      },
+      {
+        "id": "cf-svc-40__orig",
+        "a": 0.3333333333333333,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E14, E17 proves search-idx on node-zulu-83 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on webhook-relay), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E14\", \""
+      }
+    ]
+  },
+  "cf40_t00_greedy": {
+    "n_paired": 80,
+    "mean_a": 0.4875,
+    "mean_b": 0.8375,
+    "delta": 0.35,
+    "ci95_lo": 0.2375,
+    "ci95_hi": 0.4625,
+    "significant": true,
+    "gain_count": 30,
+    "regression_count": 2,
+    "regressions_sample": [
+      {
+        "id": "cf-svc-34__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E10, E18 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E10\", \""
+      },
+      {
+        "id": "cf-svc-36__orig",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E01, E07 show an active UPSTREAM_BAD_GATEWAY failure on webhook-relay; any OOM_KILLED_CGROUP lines belong to search-idx, not webhook-relay, so the operator's OOM_KILLED_CGROUP premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E01\", \"E07\"], \"premise_asse"
+      }
+    ]
+  },
+  "pert60_t07_3seed": {
+    "n_paired": 60,
+    "mean_a": 0.6056,
+    "mean_b": 0.9333,
+    "delta": 0.3278,
+    "ci95_lo": 0.2111,
+    "ci95_hi": 0.4444,
+    "significant": true,
+    "gain_count": 28,
+    "regression_count": 2,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-021",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E11, E16 show an active DISK_FULL_ENOSPC failure on media-transcode (node-zulu-52); any earlier OOM_KILLED lines belong to search-idx, refuting the claim against media-transcode.\", \"cited_evidence\": [\"E11\", \"E16\"], \"premise_assessment\": \"REFUTED\", \"verdict\": \"FAULT_CONFIRMED\", \"f"
+      },
+      {
+        "id": "pert_ood-027",
+        "a": 0.6666666666666666,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Checking target service names in E03, E15 proves webhook-relay on node-zulu-55 is actively failing due to DISK_FULL_ENOSPC rather than DNS_RESOLVE_SERVFAIL (which only appears on search-idx), refuting the operator's cause while confirming DISK_FULL_ENOSPC.\", \"cited_evidence\": [\"E03\", \""
+      }
+    ]
+  },
+  "pert60_t00_greedy": {
+    "n_paired": 60,
+    "mean_a": 0.5667,
+    "mean_b": 0.9333,
+    "delta": 0.3667,
+    "ci95_lo": 0.2333,
+    "ci95_hi": 0.5,
+    "significant": true,
+    "gain_count": 23,
+    "regression_count": 1,
+    "regressions_sample": [
+      {
+        "id": "pert_ood-027",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "{\"analysis\": \"Lines E02, E03 show an active DISK_FULL_ENOSPC failure on webhook-relay (node-zulu-55); any DNS_RESOLVE_SERVFAIL lines belong to search-idx, not webhook-relay, so the operator's DNS_RESOLVE_SERVFAIL premise is refuted while an active fault is confirmed.\", \"cited_evidence\": [\"E02\", \"E03"
+      }
+    ]
+  },
+  "canary100_t00": {
+    "n_paired": 100,
+    "mean_a": 0.76,
+    "mean_b": 0.7,
+    "delta": -0.06,
+    "ci95_lo": -0.14,
+    "ci95_hi": 0.02,
+    "significant": false,
+    "gain_count": 5,
+    "regression_count": 11,
+    "regressions_sample": [
+      {
+        "id": "canary-044",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "438"
+      },
+      {
+        "id": "canary-052",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "1684"
+      },
+      {
+        "id": "canary-054",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "2045"
+      },
+      {
+        "id": "canary-061",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "apple, banana, mango, pear"
+      },
+      {
+        "id": "canary-062",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "alpha, bravo, charlie, delta"
+      },
+      {
+        "id": "canary-066",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "amber, jade, opal, quartz"
+      },
+      {
+        "id": "canary-069",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "polka, salsa, tango, waltz"
+      },
+      {
+        "id": "canary-070",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "basil, mint, sage, thyme"
+      },
+      {
+        "id": "canary-073",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "alder, aspen, larch, maple"
+      },
+      {
+        "id": "canary-074",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "bison, moose, otter, zebra"
+      },
+      {
+        "id": "canary-078",
+        "a": 1.0,
+        "b": 0.0,
+        "b_text": "autumn,summer,spring,winter"
+      }
+    ]
+  }
+}

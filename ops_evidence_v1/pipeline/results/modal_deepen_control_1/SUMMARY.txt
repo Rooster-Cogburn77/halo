@@ -1,0 +1,7 @@
+[accept] base plain: n 44, parse errors 0 (<= 4), mean item F1 0.664 -> PASS
+[accept] base meta: n 44, parse errors 0 (<= 4), mean item F1 0.637 -> PASS
+[accept] v3 plain: n 44, parse errors 0 (<= 4), mean item F1 0.561 -> PASS
+[accept] v3 meta: n 44, parse errors 0 (<= 4), mean item F1 0.598 -> PASS
+[accept] arms served: {'base': 'base', 'v3': 'v3'} -> PASS
+[accept] credential-like names in the sandbox environment report: none -> PASS
+[accept] overall -> PASS

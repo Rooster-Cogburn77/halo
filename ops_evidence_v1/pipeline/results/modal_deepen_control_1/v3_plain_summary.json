@@ -1,0 +1,53 @@
+{
+  "parse_errors": 0,
+  "mean_item_f1": 0.5612,
+  "mean_coverage": 0.7614,
+  "fields": {
+    "unstated": {
+      "precision": 0.5652,
+      "recall": 0.5,
+      "f1": 0.527,
+      "false_positives_per_item": 1.6136
+    },
+    "raw_sources": {
+      "precision": 0.8864,
+      "recall": 0.4708,
+      "f1": 0.6095,
+      "false_positives_per_item": 0.25
+    },
+    "methods_tools": {
+      "precision": 0.8295,
+      "recall": 0.4295,
+      "f1": 0.5557,
+      "false_positives_per_item": 0.4091
+    },
+    "validators": {
+      "precision": 0.8485,
+      "recall": 0.4125,
+      "f1": 0.5528,
+      "false_positives_per_item": 0.3182
+    }
+  },
+  "by_fault_class": {
+    "DB_AUTH_FAILED": 0.5804,
+    "DISK_FULL_ENOSPC": 0.4774,
+    "DNS_RESOLVE_SERVFAIL": 0.616,
+    "ENV_VAR_MISSING": 0.6054,
+    "INODE_EXHAUSTION": 0.5012,
+    "NONE": 0.6553,
+    "OOM_KILLED_CGROUP": 0.4752,
+    "PORT_BIND_CONFLICT": 0.5305,
+    "READONLY_FS_MOUNT": 0.5248,
+    "TLS_CERT_EXPIRED": 0.6064,
+    "UPSTREAM_BAD_GATEWAY": 0.6012
+  },
+  "arm": "v3",
+  "condition": "plain",
+  "n": 44,
+  "rows_file": "v3_plain_rows.jsonl",
+  "rows_bytes": 61300,
+  "rows_sha256": "f2b07484f9c3b058cb7c884a9c34ab2cbd3d26b35900fef008fc612f86df7c2f",
+  "temperature": 0.0,
+  "seed": 42,
+  "max_tokens": 900
+}

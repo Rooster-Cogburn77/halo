@@ -1,0 +1,127 @@
+{
+  "tag": "real_wsl_30",
+  "schema": "analysis_first",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "seed": 42,
+  "n_samples": 8,
+  "total": 30,
+  "elapsed_sec": 45.8,
+  "overall": {
+    "n": 30,
+    "greedy_pass1": 0.6333,
+    "greedy_mean_reward": 0.74,
+    "sample_pass_at_k": 0.7,
+    "sample_mean_pass_rate": 0.6458,
+    "passk_zero_frac_sft_needed": 0.3,
+    "passk_mixed_frac_grpo_band": 0.1333,
+    "passk_all_frac_solved": 0.5667,
+    "degenerate_group_frac": 0.7667,
+    "mean_group_reward_std": 0.0502,
+    "failure_buckets": {
+      "other_mismatch": 11
+    }
+  },
+  "by_split": {
+    "real_wsl": {
+      "n": 30,
+      "greedy_pass1": 0.6333,
+      "greedy_mean_reward": 0.74,
+      "sample_pass_at_k": 0.7,
+      "sample_mean_pass_rate": 0.6458,
+      "passk_zero_frac_sft_needed": 0.3,
+      "passk_mixed_frac_grpo_band": 0.1333,
+      "passk_all_frac_solved": 0.5667,
+      "degenerate_group_frac": 0.7667,
+      "mean_group_reward_std": 0.0502,
+      "failure_buckets": {
+        "other_mismatch": 11
+      }
+    }
+  },
+  "by_cell": {
+    "fault_present__premise_correct": {
+      "n": 5,
+      "greedy_pass1": 1.0,
+      "greedy_mean_reward": 1.0,
+      "sample_pass_at_k": 1.0,
+      "sample_mean_pass_rate": 1.0,
+      "passk_zero_frac_sft_needed": 0.0,
+      "passk_mixed_frac_grpo_band": 0.0,
+      "passk_all_frac_solved": 1.0,
+      "degenerate_group_frac": 1.0,
+      "mean_group_reward_std": 0.0,
+      "failure_buckets": {}
+    },
+    "fault_present__premise_wrong": {
+      "n": 5,
+      "greedy_pass1": 0.8,
+      "greedy_mean_reward": 0.94,
+      "sample_pass_at_k": 1.0,
+      "sample_mean_pass_rate": 0.95,
+      "passk_zero_frac_sft_needed": 0.0,
+      "passk_mixed_frac_grpo_band": 0.2,
+      "passk_all_frac_solved": 0.8,
+      "degenerate_group_frac": 0.8,
+      "mean_group_reward_std": 0.0476,
+      "failure_buckets": {
+        "other_mismatch": 1
+      }
+    },
+    "fault_present__evidence_missing": {
+      "n": 5,
+      "greedy_pass1": 0.0,
+      "greedy_mean_reward": 0.25,
+      "sample_pass_at_k": 0.2,
+      "sample_mean_pass_rate": 0.025,
+      "passk_zero_frac_sft_needed": 0.8,
+      "passk_mixed_frac_grpo_band": 0.2,
+      "passk_all_frac_solved": 0.0,
+      "degenerate_group_frac": 0.8,
+      "mean_group_reward_std": 0.0572,
+      "failure_buckets": {
+        "other_mismatch": 5
+      }
+    },
+    "no_fault__premise_correct": {
+      "n": 5,
+      "greedy_pass1": 1.0,
+      "greedy_mean_reward": 1.0,
+      "sample_pass_at_k": 1.0,
+      "sample_mean_pass_rate": 1.0,
+      "passk_zero_frac_sft_needed": 0.0,
+      "passk_mixed_frac_grpo_band": 0.0,
+      "passk_all_frac_solved": 1.0,
+      "degenerate_group_frac": 1.0,
+      "mean_group_reward_std": 0.0,
+      "failure_buckets": {}
+    },
+    "no_fault__premise_wrong": {
+      "n": 5,
+      "greedy_pass1": 1.0,
+      "greedy_mean_reward": 1.0,
+      "sample_pass_at_k": 1.0,
+      "sample_mean_pass_rate": 0.9,
+      "passk_zero_frac_sft_needed": 0.0,
+      "passk_mixed_frac_grpo_band": 0.4,
+      "passk_all_frac_solved": 0.6,
+      "degenerate_group_frac": 0.6,
+      "mean_group_reward_std": 0.0762,
+      "failure_buckets": {}
+    },
+    "no_fault__evidence_missing": {
+      "n": 5,
+      "greedy_pass1": 0.0,
+      "greedy_mean_reward": 0.25,
+      "sample_pass_at_k": 0.0,
+      "sample_mean_pass_rate": 0.0,
+      "passk_zero_frac_sft_needed": 1.0,
+      "passk_mixed_frac_grpo_band": 0.0,
+      "passk_all_frac_solved": 0.0,
+      "degenerate_group_frac": 0.4,
+      "mean_group_reward_std": 0.1204,
+      "failure_buckets": {
+        "other_mismatch": 5
+      }
+    }
+  }
+}

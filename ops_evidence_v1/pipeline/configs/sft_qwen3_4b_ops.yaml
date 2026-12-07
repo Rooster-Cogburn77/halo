@@ -1,0 +1,50 @@
+# Halo 1.3.0 SFT (Full-FT on 1x H200, ~3-5 min) — Qwen/Qwen3-4B-Instruct-2507 on ops_evidence_v1
+#
+# HF Jobs launch (pipeline mounted read-only, outputs on a private bucket):
+#   hf jobs run --detach --name ops-sft --flavor h200 --timeout 2h --secrets HF_TOKEN \
+#     -v ./pipeline:/pipeline:ro -v hf://buckets/<YOUR_USER>/halo-runs:/outputs \
+#     public.ecr.aws/whitecircle/halo:hopper-1.3.0 -- \
+#     uvx whitehalo==1.3.0 launch sft /pipeline/configs/sft_qwen3_4b_ops.yaml
+#   (bucket: `hf buckets create halo-runs --private`; the job must commit/flush outputs before exit)
+#
+# Fixed 2026-12-01 (GLM audit): absolute container paths (Halo resolves relative paths against /workspace,
+# which on Jobs is the image's Halo, not this pipeline); explicit seed (the manifest's result.seed is the
+# training command's seed). warmup_steps stays 0.05 on purpose: Halo defines warmup_steps < 1 as a fraction
+# of the run and declares no warmup_ratio (agent-docs/training-methods/sft.md:86) — an earlier edit here
+# switched it to warmup_ratio on stock-HF semantics and was reverted after [AGY] caught it.
+# Optional LoRA fallback for 24-48 GB GPU: add use_peft: true, lora_r: 64, lora_alpha: 128, learning_rate: 1.0e-04
+
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+seed: 42
+
+dataset:
+  - /pipeline/data/sft_train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.05
+
+max_length: 4096
+packing: true
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4
+num_train_epochs: 2.0
+learning_rate: 5.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 0.05
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+output_dir: /outputs/checkpoints/sft-qwen3-4b-ops-v1
+eval_strategy: steps
+eval_steps: 50
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+
+logging_steps: 1
+logging_first_step: true
+report_to: []
+dataloader_num_workers: 4

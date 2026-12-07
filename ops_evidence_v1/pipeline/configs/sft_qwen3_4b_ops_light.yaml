@@ -1,0 +1,40 @@
+# Halo 1.3.0 Light SFT Warm-Start (1x H200) — Qwen/Qwen3-4B-Instruct-2507 on ops_evidence_v1
+# Calibrated directly from verified sft_h200_run1.log (lr=5e-6 hit loss=0.286/entropy=0.435 at step 10,
+# loss=0.061/entropy=0.097 at step 15, and collapsed to 95-99% GRPO-degenerate by step 36-72).
+# At lr=3.0e-06 with save_steps=6 and max_steps=18, checkpoints 6/12/18 bracket the active GRPO band.
+
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+seed: 42
+
+dataset:
+  - /pipeline/data/sft_train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+assistant_message_template: "<|im_start|>assistant\n"
+test_size: 0.05
+
+max_length: 4096
+packing: true
+per_device_train_batch_size: 4
+per_device_eval_batch_size: 4
+gradient_accumulation_steps: 4
+max_steps: 18
+learning_rate: 3.0e-06
+lr_scheduler_type: cosine
+warmup_steps: 2
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+output_dir: /outputs/checkpoints/sft-qwen3-4b-ops-light-v2
+eval_strategy: steps
+eval_steps: 6
+save_strategy: steps
+save_steps: 6
+save_total_limit: 3
+save_only_model: true
+
+logging_steps: 1
+logging_first_step: true
+report_to: []
+dataloader_num_workers: 4

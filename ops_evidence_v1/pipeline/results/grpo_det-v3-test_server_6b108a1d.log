@@ -1,0 +1,702 @@
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:347] 
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:347]        █     █     █▄   ▄█
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:347]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.32.0
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:347]   █▄█▀ █     █     █     █  model   /outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:347]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:347] 
+(APIServer pid=1) INFO 12-02 21:14:20 [api_utils.py:286] non-default args: {'model_tag': '/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12', 'return_tokens_as_token_ids': True, 'model': '/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12', 'logprobs_mode': 'processed_logprobs', 'enable_prefix_caching': True, 'weight_transfer_config': WeightTransferConfig(backend='nccl')}
+(APIServer pid=1) INFO 12-02 21:14:30 [model.py:733] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=1) INFO 12-02 21:14:30 [model.py:2152] Using max model len 262144
+(APIServer pid=1) INFO 12-02 21:14:30 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(APIServer pid=1) INFO 12-02 21:14:31 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=859) INFO 12-02 21:14:42 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12', speculative_config=None, tokenizer='/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=262144, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/outputs/checkpoints/sft-qwen3-4b-ops-light-v2/checkpoint-12, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=859) INFO 12-02 21:14:43 [nccl.py:27] Found nccl from environment variable VLLM_NCCL_SO_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib/libnccl.so.2
+(EngineCore pid=859) INFO 12-02 21:14:44 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_535a473b1fc74277baa1f74613b27d41 backend=nccl
+(EngineCore pid=859) INFO 12-02 21:14:44 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=859) INFO 12-02 21:14:44 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=859) INFO 12-02 21:14:45 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=859) INFO 12-02 21:14:46 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=859) INFO 12-02 21:14:46 [flash_attn.py:1117] Using FlashAttention version 3
+(EngineCore pid=859) INFO 12-02 21:14:47 [base_loader.py:82] Initializing model took 1.376737 seconds
+(EngineCore pid=859) INFO 12-02 21:14:48 [weight_utils.py:1108] Filesystem type for checkpoints: FUSE. Checkpoint size: 7.49 GiB. Available RAM: 235.55 GiB.
+(EngineCore pid=859) INFO 12-02 21:14:48 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (FUSE) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+[A
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:20<00:00, 20.78s/it]
+[ALoading safetensors checkpoint shards: 100% Completed | 1/1 [00:20<00:00, 20.78s/it]
+
+(EngineCore pid=859) INFO 12-02 21:15:09 [default_loader.py:501] Loading weights took 20.98 seconds
+(EngineCore pid=859) INFO 12-02 21:15:10 [model_runner.py:424] Model loading took 7.64 GiB memory and 24.675316 seconds
+(EngineCore pid=859) INFO 12-02 21:15:10 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=859) INFO 12-02 21:15:10 [factory.py:116] Creating weight transfer engine: NCCLWeightTransferEngine
+(EngineCore pid=859) INFO 12-02 21:15:10 [torch_utils.py:295] Reducing Torch threads from 23 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=859) INFO 12-02 21:15:10 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=859) INFO 12-02 21:15:11 [monitor.py:40] [backbone] Starting torch.compile
+(EngineCore pid=859) INFO 12-02 21:15:17 [backends.py:1104] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/c0f44ba2fb/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=859) INFO 12-02 21:15:17 [backends.py:1166] [backbone] Dynamo bytecode transform time: 6.22 s
+(EngineCore pid=859) INFO 12-02 21:15:36 [backends.py:398] [backbone] Compiling a graph for compile range (1, 8192) takes 19.46 s
+(EngineCore pid=859) INFO 12-02 21:15:40 [backends.py:927] collected artifacts: 37 entries, 3 artifacts, 5912445 bytes total
+(EngineCore pid=859) INFO 12-02 21:15:40 [decorators.py:743] [backbone] saved AOT compiled function to /root/.cache/vllm/torch_compile_cache/torch_aot_compile/91879b39541ab0646201c71c94b27d80d54a5de3ec7ee055d2bb9392aad5725b/rank_0_0/model
+(EngineCore pid=859) INFO 12-02 21:15:40 [monitor.py:62] [backbone] torch.compile took 29.76 s in total
+(EngineCore pid=859) INFO 12-02 21:15:41 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.16 s
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s][A
+Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:01<00:03, 11.71it/s][A
+Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:02<00:02, 12.09it/s][A
+Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:03<00:00, 12.08it/s][ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:04<00:00, 12.33it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s][ACapturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 34.17it/s]
+(EngineCore pid=859) INFO 12-02 21:15:47 [model_runner.py:1127] Graph capturing finished in 5 secs, took 0.59 GiB
+(EngineCore pid=859) INFO 12-02 21:15:48 [gpu_worker.py:759] Available KV cache memory: 118.41 GiB
+(EngineCore pid=859) INFO 12-02 21:15:48 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9135 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9265. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=859) INFO 12-02 21:15:48 [kv_cache_utils.py:2327] GPU KV cache size: 862,192 tokens, Maximum concurrency for 262,144 tokens per request: 3.29x
+(EngineCore pid=859) INFO 12-02 21:15:48 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=859) INFO 12-02 21:15:48 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+(EngineCore pid=859) INFO 12-02 21:15:48 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=859) INFO 12-02 21:15:48 [kernel_warmup.py:460] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.7.0.post1/90a/b86fe7ae2692e578d8a8de76c634edf35db005f4706e5afbc04bf58517d75b3b/autotune_configs_dp0_rank0.json
+2026-12-02 21:15:48,412 - INFO - autotuner.py:1046 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=859) INFO 12-02 21:15:48 [kernel_warmup.py:367] Running FlashInfer autotune with 8192 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192).
+2026-12-02 21:15:48,435 - INFO - autotuner.py:1069 - flashinfer.jit: [Autotuner]: Autotuning process ends
+
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s][A
+Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:01<00:02, 12.79it/s][A
+Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:02<00:01, 13.34it/s][A
+Capturing CUDA graphs (PIECEWISE):  80%|████████  | 41/51 [00:03<00:00, 13.39it/s][ACapturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:03<00:00, 13.64it/s]
+
+Capturing CUDA graphs (FULL):   0%|          | 0/51 [00:00<?, ?it/s][A
+Capturing CUDA graphs (FULL):  71%|███████   | 36/51 [00:01<00:00, 35.14it/s][ACapturing CUDA graphs (FULL): 100%|██████████| 51/51 [00:01<00:00, 35.62it/s]
+(EngineCore pid=859) INFO 12-02 21:16:07 [model_runner.py:1127] Graph capturing finished in 6 secs, took 0.44 GiB
+(EngineCore pid=859) INFO 12-02 21:16:07 [gpu_worker.py:971] CUDA graph pool memory: 0.44 GiB (actual), 0.9 GiB (estimated), difference: 0.46 GiB (105.8%).
+(EngineCore pid=859) INFO 12-02 21:16:07 [gpu_worker.py:1034] Free memory on device (139.29/139.8 GiB) on startup. Desired GPU memory utilization is (0.92, 128.62 GiB). Actual usage is 8.54 GiB for consumed memory (weights + non-torch), 1.67 GiB for peak activation, and 0.44 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=126507806987` (117.82 GiB) to fit into requested memory, or `--kv-cache-memory=137964362240` (128.49 GiB) to fully utilize gpu memory. Current kv cache memory in use is 118.41 GiB.
+(EngineCore pid=859) INFO 12-02 21:16:07 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=859) INFO 12-02 21:16:08 [core.py:395] init engine (profile, create kv cache, warmup model) took 58.02 s (compilation: 29.76 s)
+(EngineCore pid=859) INFO 12-02 21:16:11 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(APIServer pid=1) INFO 12-02 21:16:11 [entry.py:136] Supported tasks: ['generate']
+(APIServer pid=1) WARNING 12-02 21:16:11 [__init__.py:44] SECURITY WARNING: Development endpoints are enabled! This should NOT be used in production!
+(APIServer pid=1) INFO 12-02 21:16:11 [factories.py:89] Scale-out endpoints are disabled. Restart vllm serve with --enable-scale-out to enable them.
+(APIServer pid=1) INFO 12-02 21:16:13 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=1) WARNING 12-02 21:16:13 [model.py:1893] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.7, 'top_k': 20, 'top_p': 0.8}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=1) INFO 12-02 21:16:13 [entry.py:140] Starting vLLM server on http://0.0.0.0:8000
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:186] Available routes are:
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /docs, Methods: GET, HEAD
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /load, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /version, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /kv_event_sources, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /health, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /metrics, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /tokenize, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /detokenize, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/models, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/systemone, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /ping, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /ping, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /invocations, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /reset_prefix_cache, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /reset_mm_cache, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /reset_encoder_cache, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /collective_rpc, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /server_info, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /sleep, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /release_kv_cache_memory, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /wake_up, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /is_sleeping, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /pause, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /resume, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /abort_requests, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /is_paused, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /init_weight_transfer_engine, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /shutdown_weight_transfer_engine, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /start_weight_update, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /start_draft_weight_update, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /update_weights, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /finish_weight_update, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /update_weight_version, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /weight_info, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /weight_checker, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /get_world_size, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/responses, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/completions, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/messages, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /generative_scoring, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/messages/render, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/completions/render, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/responses/render, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/chat/completions/derender, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /v1/completions/derender, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=1) INFO 12-02 21:16:13 [launcher.py:195] Route: /inference/v1/abort_requests, Methods: POST
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     10.119.63.60:48634 - "GET /health HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48638 - "GET /is_paused HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48644 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48648 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48654 - "GET /health HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48658 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48666 - "GET /health HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48680 - "GET /is_paused HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48690 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48706 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48716 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:17:34 [loggers.py:335] Engine 000: Avg prompt throughput: 0.2 tokens/s, Avg generation throughput: 0.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+INFO:     10.119.63.60:48724 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48728 - "GET /health HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48738 - "GET /is_paused HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48752 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48764 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:17:44 [loggers.py:335] Engine 000: Avg prompt throughput: 0.1 tokens/s, Avg generation throughput: 0.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+INFO:     10.119.63.60:46774 - "GET /health HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46780 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46796 - "GET /is_paused HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46808 - "GET /v1/models HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46824 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46838 - "GET /get_world_size HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:17:45 [nccl.py:27] Found nccl from environment variable VLLM_NCCL_SO_PATH=/usr/local/lib/python3.12/dist-packages/nvidia/nccl/lib/libnccl.so.2
+INFO:     10.119.63.60:46842 - "POST /init_weight_transfer_engine HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46848 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:17:46 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:17:46 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:46808 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46850 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46856 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46870 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46880 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46886 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46890 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46904 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46912 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46924 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:17:50 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:17:50 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:46926 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:17:50 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:46930 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46808 - "GET /v1/models HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:17:54 [loggers.py:335] Engine 000: Avg prompt throughput: 0.1 tokens/s, Avg generation throughput: 0.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(APIServer pid=1) INFO 12-02 21:18:04 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 0.0%
+(EngineCore pid=859) WARNING 12-02 21:18:05 [jit_monitor.py:140] Triton kernel JIT compilation during inference: _topk_log_softmax_kernel. This causes a latency spike; consider extending warmup to cover this shape/config.
+INFO:     10.119.63.60:48518 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:48530 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:18:14 [loggers.py:335] Engine 000: Avg prompt throughput: 561.2 tokens/s, Avg generation throughput: 390.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+(APIServer pid=1) INFO 12-02 21:18:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+INFO:     10.119.63.60:38390 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:18:30 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:18:30 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:38392 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38400 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38416 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38418 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38434 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:58504 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:58518 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:58520 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:58526 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:58528 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:18:33 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:18:33 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:58542 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:18:33 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:58554 - "POST /resume HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:18:34 [loggers.py:335] Engine 000: Avg prompt throughput: 460.8 tokens/s, Avg generation throughput: 182.5 tokens/s, Running: 32 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.8%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:58566 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:18:44 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 182.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:52294 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:18:44 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:18:44 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:52300 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52302 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52304 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52312 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52318 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52326 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52338 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52344 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52352 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52356 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:18:48 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:18:48 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:52362 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:18:48 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:52370 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52384 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:18:54 [loggers.py:335] Engine 000: Avg prompt throughput: 460.8 tokens/s, Avg generation throughput: 349.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+INFO:     10.119.63.60:47868 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:18:58 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:18:58 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:47878 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47882 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47890 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47906 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47914 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47920 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47928 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47934 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47942 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47412 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:19:01 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:19:01 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:47426 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:01 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:47442 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47454 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:19:04 [loggers.py:335] Engine 000: Avg prompt throughput: 494.4 tokens/s, Avg generation throughput: 354.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 89.9%
+INFO:     10.119.63.60:47470 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:10 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:19:10 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:47484 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47500 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47512 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47524 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:47526 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37550 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37560 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37568 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37580 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37584 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:19:13 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:19:13 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:37594 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:13 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:37602 - "POST /resume HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:19:14 [loggers.py:335] Engine 000: Avg prompt throughput: 488.7 tokens/s, Avg generation throughput: 248.7 tokens/s, Running: 31 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.9%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:37606 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51102 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:23 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:19:23 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:51112 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51118 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51134 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:19:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 117.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:51148 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51164 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51172 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51188 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51190 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51192 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51196 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:19:26 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:19:26 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:51200 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:26 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:51202 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51212 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:19:34 [loggers.py:335] Engine 000: Avg prompt throughput: 436.8 tokens/s, Avg generation throughput: 372.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.3%
+INFO:     10.119.63.60:39268 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:35 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:19:35 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:39270 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39276 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39282 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39286 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39294 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39302 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39304 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39310 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39322 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39326 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:19:38 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:19:38 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:39334 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:38 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:39350 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:39366 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:19:44 [loggers.py:335] Engine 000: Avg prompt throughput: 438.4 tokens/s, Avg generation throughput: 346.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.4%
+INFO:     10.119.63.60:44430 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:46 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:19:46 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:44440 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44446 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44452 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44462 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44474 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44478 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44482 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44490 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44502 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44504 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:19:49 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:19:49 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:44510 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:49 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:44514 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:44528 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:19:54 [loggers.py:335] Engine 000: Avg prompt throughput: 438.4 tokens/s, Avg generation throughput: 361.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.5%
+INFO:     10.119.63.60:60540 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:19:59 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:19:59 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:60548 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60556 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60570 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60586 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60600 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60604 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60612 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51382 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51396 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51398 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:20:02 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:20:02 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:51412 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:02 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:51420 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51428 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:20:04 [loggers.py:335] Engine 000: Avg prompt throughput: 457.6 tokens/s, Avg generation throughput: 359.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.3%
+INFO:     10.119.63.60:35988 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:11 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:20:11 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:35990 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:35998 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36000 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36002 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36018 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36024 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36030 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:20:14 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.3%
+INFO:     10.119.63.60:36034 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36050 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36058 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:20:14 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:20:14 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:36072 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:14 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:36076 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:36084 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:20:24 [loggers.py:335] Engine 000: Avg prompt throughput: 456.0 tokens/s, Avg generation throughput: 342.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.3%
+INFO:     10.119.63.60:53752 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:26 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:20:26 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:53764 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53774 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53778 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53786 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53790 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53794 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53806 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53820 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53824 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53834 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:20:29 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:20:29 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:53840 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:29 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:53848 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53858 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:20:34 [loggers.py:335] Engine 000: Avg prompt throughput: 433.6 tokens/s, Avg generation throughput: 360.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.6%
+INFO:     10.119.63.60:53494 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:38 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:20:38 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:53496 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53498 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53502 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53512 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53526 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53536 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53542 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53546 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53552 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:49990 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:20:41 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:20:41 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:50004 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:41 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:50006 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50012 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:20:44 [loggers.py:335] Engine 000: Avg prompt throughput: 454.4 tokens/s, Avg generation throughput: 350.1 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.4%
+INFO:     10.119.63.60:50020 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:50 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:20:50 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:50030 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50034 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50036 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50046 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50060 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53394 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53402 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53414 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53428 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:53442 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:20:53 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:20:53 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:53446 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:20:53 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:53448 - "POST /resume HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:20:54 [loggers.py:335] Engine 000: Avg prompt throughput: 434.3 tokens/s, Avg generation throughput: 185.8 tokens/s, Running: 32 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.7%, Prefix cache hit rate: 90.4%
+INFO:     10.119.63.60:53458 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37292 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:01 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:21:01 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:37308 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37318 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37326 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37328 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37340 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37352 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37368 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:21:04 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 148.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.4%
+INFO:     10.119.63.60:37380 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37386 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37400 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:21:04 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:21:04 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:37406 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:04 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:37408 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:37412 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:21:14 [loggers.py:335] Engine 000: Avg prompt throughput: 452.0 tokens/s, Avg generation throughput: 318.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.5%
+INFO:     10.119.63.60:52200 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:20 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:21:20 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:52210 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52222 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52230 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52246 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46592 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46606 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46616 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46620 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46630 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:21:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.5%
+INFO:     10.119.63.60:46638 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:21:24 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:21:24 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:46644 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:24 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:46648 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46652 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38456 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:32 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:21:32 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:38472 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38480 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38484 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38492 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:21:34 [loggers.py:335] Engine 000: Avg prompt throughput: 475.2 tokens/s, Avg generation throughput: 342.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 89.9%
+INFO:     10.119.63.60:38502 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38516 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38520 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38532 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38538 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38554 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:21:36 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:21:36 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:38558 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:36 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:38572 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38576 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:21:44 [loggers.py:335] Engine 000: Avg prompt throughput: 455.2 tokens/s, Avg generation throughput: 343.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+INFO:     10.119.63.60:50852 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:44 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:21:44 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:50854 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50866 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50876 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50886 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50892 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50896 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50898 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50912 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50918 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50928 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:21:47 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:21:47 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:50942 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:47 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:50950 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:50954 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:21:54 [loggers.py:335] Engine 000: Avg prompt throughput: 460.0 tokens/s, Avg generation throughput: 349.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+INFO:     10.119.63.60:60964 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:21:57 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:21:57 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:60972 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60980 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60984 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60996 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32778 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32788 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32800 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32816 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32826 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32842 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:22:00 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:22:00 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:32852 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:00 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:32866 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:32874 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:22:04 [loggers.py:335] Engine 000: Avg prompt throughput: 420.8 tokens/s, Avg generation throughput: 364.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.5%
+INFO:     10.119.63.60:46342 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:08 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:22:08 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:46346 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46354 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46360 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46370 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46384 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46390 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46402 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:46406 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:49232 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:49242 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:22:12 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:22:12 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:49252 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:12 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:49268 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:49272 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:22:14 [loggers.py:335] Engine 000: Avg prompt throughput: 471.2 tokens/s, Avg generation throughput: 333.9 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:38690 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:21 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:22:21 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:38696 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38704 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38712 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38714 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38716 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38718 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38728 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:22:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:38738 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38740 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38752 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:22:25 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:22:25 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:38754 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:25 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:38762 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:38774 - "POST /v1/completions HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55346 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:33 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:22:33 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:55358 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55374 - "POST /start_weight_update HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:22:34 [loggers.py:335] Engine 000: Avg prompt throughput: 443.2 tokens/s, Avg generation throughput: 334.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.4%
+INFO:     10.119.63.60:55388 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55400 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55406 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55416 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55422 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55436 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55442 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55446 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:22:37 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:22:37 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:55460 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:37 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:55472 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:55480 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:22:44 [loggers.py:335] Engine 000: Avg prompt throughput: 465.6 tokens/s, Avg generation throughput: 335.2 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+INFO:     10.119.63.60:52000 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:45 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:22:45 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:52004 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52006 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52008 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52024 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52040 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52054 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52058 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52064 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52066 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52082 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:22:49 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:22:49 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:52098 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:49 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:52100 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:52102 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:22:54 [loggers.py:335] Engine 000: Avg prompt throughput: 463.2 tokens/s, Avg generation throughput: 356.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.0%
+INFO:     10.119.63.60:34082 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:22:58 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:22:58 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:34094 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34102 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34108 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34118 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34130 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34138 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34142 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34148 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:34158 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51864 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:23:01 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:23:01 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:51866 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:23:01 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:51882 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51886 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:23:04 [loggers.py:335] Engine 000: Avg prompt throughput: 454.4 tokens/s, Avg generation throughput: 327.7 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.2%
+INFO:     10.119.63.60:51892 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:23:09 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:23:09 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:51908 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51924 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51934 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51936 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51940 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:51946 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:43804 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:43818 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:43826 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:43836 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:23:13 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:23:13 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:43848 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:23:13 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:43860 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:43870 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:23:14 [loggers.py:335] Engine 000: Avg prompt throughput: 448.8 tokens/s, Avg generation throughput: 339.3 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:59908 - "GET /server_info?config_format=json HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:23:21 [scheduler.py:2756] setting pause state to PAUSED_ALL
+(EngineCore pid=859) INFO 12-02 21:23:21 [block_pool.py:861] Successfully reset prefix cache
+INFO:     10.119.63.60:59924 - "POST /pause?mode=keep HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59928 - "POST /start_weight_update HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59936 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59942 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59948 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59952 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59958 - "POST /update_weights HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:23:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.1%
+INFO:     10.119.63.60:59974 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59976 - "POST /update_weights HTTP/1.1" 200 OK
+INFO:     10.119.63.60:59982 - "POST /update_weights HTTP/1.1" 200 OK
+(EngineCore pid=859) WARNING 12-02 21:23:25 [layerwise.py:266] RotaryEmbedding: Failed to load weights
+(EngineCore pid=859) WARNING 12-02 21:23:25 [layerwise.py:266] ParallelLMHead: Failed to load weights
+INFO:     10.119.63.60:59994 - "POST /finish_weight_update HTTP/1.1" 200 OK
+(EngineCore pid=859) INFO 12-02 21:23:25 [scheduler.py:2756] setting pause state to UNPAUSED
+INFO:     10.119.63.60:59996 - "POST /resume HTTP/1.1" 200 OK
+INFO:     10.119.63.60:60000 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=1) INFO 12-02 21:23:34 [loggers.py:335] Engine 000: Avg prompt throughput: 439.2 tokens/s, Avg generation throughput: 346.4 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.3%
+(APIServer pid=1) INFO 12-02 21:23:44 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 0.0 tokens/s, Running: 0 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.0%, Prefix cache hit rate: 90.3%
+(APIServer pid=1) INFO 12-02 21:25:52 [launcher.py:254] [shutdown] API server: shutdown triggered
+(APIServer pid=1) INFO 12-02 21:25:52 [launcher.py:270] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=1) INFO 12-02 21:25:52 [core_client.py:770] [shutdown] MPClient: start timeout=0s
+(APIServer pid=1) INFO 12-02 21:25:52 [core_client.py:772] [shutdown] MPClient: stopping engine manager
+(APIServer pid=1) INFO 12-02 21:25:52 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(APIServer pid=1) WARNING 12-02 21:25:52 [utils.py:648] [shutdown] Process manager: force killing remaining processes count=1
+(APIServer pid=1) WARNING 12-02 21:25:52 [utils.py:653] [shutdown] Process manager: force killing remaining process EngineCore pid 859
+(EngineCore pid=859) INFO 12-02 21:25:52 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=859) INFO 12-02 21:25:52 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=859) INFO 12-02 21:25:52 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=859) INFO 12-02 21:25:52 [core.py:1499] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=1) INFO 12-02 21:25:52 [core_client.py:774] [shutdown] MPClient: engine manager stopped
+(APIServer pid=1) INFO 12-02 21:25:52 [core_client.py:775] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=1) INFO 12-02 21:25:52 [core_client.py:777] [shutdown] MPClient: complete
+(APIServer pid=1) INFO 12-02 21:25:52 [launcher.py:279] [shutdown] API server: engine client stopped
+(APIServer pid=1) INFO 12-02 21:25:52 [launcher.py:282] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=1) INFO 12-02 21:25:52 [launcher.py:304] [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.

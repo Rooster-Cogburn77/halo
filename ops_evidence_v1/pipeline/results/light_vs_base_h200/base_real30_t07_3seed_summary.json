@@ -1,0 +1,30 @@
+{
+  "model": "base",
+  "mode": "ops",
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "n_items": 30,
+  "mean_pass_rate": 0.6333,
+  "std_across_seeds": 0.0471,
+  "by_seed": {
+    "42": {
+      "n": 30,
+      "pass_rate": 0.6
+    },
+    "137": {
+      "n": 30,
+      "pass_rate": 0.7
+    },
+    "2026": {
+      "n": 30,
+      "pass_rate": 0.6
+    }
+  },
+  "temperature": 0.7,
+  "rows_file": "base_real30_t07_3seed_rows.jsonl",
+  "rows_bytes": 102122,
+  "rows_sha256": "098a9a5900dd51e5b9598843ee2a465e0f870ad4929cc29b8cd44f813cbd3317"
+}

@@ -1,0 +1,3 @@
+[data] fetched 6 files anonymously from https://huggingface.co/datasets/RoosterCogburn77/ops-evidence-v1/resolve/main/ and verified each against the published sha256 -> /tmp/ops-eval-data-7vhcuqrg
+[data] source: fetched (/tmp/ops-eval-data-7vhcuqrg)
+{"n_manifest_files": 46, "arms": ["base", "v3"]}
