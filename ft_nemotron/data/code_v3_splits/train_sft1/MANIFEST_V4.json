@@ -1,0 +1,58 @@
+{
+  "arrow_hits": 0,
+  "band_counts": {
+    "B1": 210,
+    "B2": 210,
+    "B3": 210
+  },
+  "base_preamble_hits": 0,
+  "bon_prompts_sha256_preserved": "f85bdb1ceb62092db59b398a497417821a7119790a6d0492277326feca0627f2",
+  "closing_idx_counts": {
+    "0": 78,
+    "1": 78,
+    "2": 79,
+    "3": 79,
+    "4": 79,
+    "5": 79,
+    "6": 79,
+    "7": 79
+  },
+  "count": 630,
+  "domain_counts": {
+    "dag_scheduler": 105,
+    "frame_codec": 105,
+    "interval_cron": 105,
+    "mvcc_ledger": 105,
+    "range_index": 105,
+    "rate_circuit": 105
+  },
+  "ext_count": 270,
+  "ext_seed": 3301,
+  "hidden_slot_hits": 0,
+  "items_720_v4_jsonl_sha256": "0b7ede8d89ab8a3dbffe7a1f9cd1754e593dd2be6b48fe01a5c0c0796be86f26",
+  "overlap_vs_bon_vsig": 0,
+  "overlap_vs_eval_gold": 0,
+  "overlap_vs_eval_pm": 0,
+  "overlap_vs_eval_vsig": 0,
+  "per_cell_added": 15,
+  "prefix_count": 360,
+  "sft_train_v4_jsonl_sha256": "5675457cb461c72fe83090e4aab97abb9f28851fbe3ecd6ba4d7d25eb0f8ddf9",
+  "slug_leaks": 0,
+  "strict_slugs_checked": 58,
+  "suite": "train_sft1_v4",
+  "trace_style_counts": {
+    "clause_trace": 79,
+    "contract_audit": 79,
+    "defect_scan": 79,
+    "diagnostic_pass": 79,
+    "invariant_walk": 78,
+    "method_walkthrough": 79,
+    "source_order_check": 78,
+    "structured_review": 79
+  },
+  "unique_gold_content_hashes": 73,
+  "unique_pkg_modes": 82,
+  "unique_variant_sigs": 630,
+  "unseen_in_train": 0,
+  "verify_per_bug": true
+}

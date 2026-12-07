@@ -1,0 +1,71 @@
+# Stage-3c Round-2 Strict Binary DAPO Offline GRPO from grpo_bin163_v5 — nemotron_code_patch_v3 (1x H200)
+# Reference policy via disable_adapter() is grpo_bin163_v5 (0.0% seen trunc / 8.3% unseen trunc).
+# ~95% of contrastive DAPO gradient focuses on pass (1.0) vs non-looping exec:test_failed (0.0),
+# plus native Round-2 loop negatives and capped Stage-2 anti-relapse anchor (0 synthetic </think>/<|im_end|>).
+model_name_or_path: /tmp/ft_nemotron_repro/grpo_r1_v5_merged
+moe_balancing: none
+
+dataset:
+  - /tmp/ft_nemotron_public_data/train/offline_grpo_r2_v5.jsonl
+test_size: 0.05
+generate_eval_examples: false
+
+expert_parallel_size: 1
+use_grouped_gemm: true
+fp32_grad_reduce: true
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - in_proj
+  - out_proj
+  - up_proj
+  - down_proj
+merge_expert_lora_on_save: true
+
+max_prompt_length: 2560
+max_completion_length: 4480
+loss_type: dapo
+advantage_method: z_norm
+policy_gradient_formulation: prob_weighted
+min_log_prob: -3.0
+kl_beta: 0.015
+disable_dropout: true
+drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 2.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+learning_rate: 1.5e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 7
+
+save_strategy: epoch
+eval_strategy: steps
+eval_steps: 20
+save_total_limit: 2
+save_only_model: true
+output_dir: /tmp/ft_nemotron_repro/grpo_r2_v5
+overwrite_output_dir: true
+
+enable_efficiency_metrics: true
+logging_steps: 1
+logging_first_step: true
+report_to: []
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+pad_token: <unk>

@@ -1,0 +1,76 @@
+{
+  "bug_type_counts": {
+    "excess_logic": 30,
+    "function_misuse": 8,
+    "missing_logic": 32,
+    "operator_misuse": 25,
+    "value_misuse": 43,
+    "variable_misuse": 21
+  },
+  "canary_bug_type_counts": {
+    "excess_logic": 4,
+    "function_misuse": 4,
+    "missing_logic": 3,
+    "operator_misuse": 3,
+    "value_misuse": 3,
+    "variable_misuse": 3
+  },
+  "canary_count": 20,
+  "canary_sha256": "55e3b4a51d9ee1423cad98e4f51cad6a955a64e0b65f3ff71dfc760ec039fbbd",
+  "count": 159,
+  "dataset_sha256": "e48fc98069ed492f8745e3646529faa4963dcf529af339cc695740a3abacb853",
+  "excluded_count": 5,
+  "excluded_sample": [
+    {
+      "reason": "gold_fail:exec:test_failed",
+      "task_id": "Python_121"
+    },
+    {
+      "reason": "gold_fail:ast:banned_call:eval",
+      "task_id": "Python_160"
+    },
+    {
+      "reason": "gold_fail:exec:test_failed",
+      "task_id": "Python_32"
+    },
+    {
+      "reason": "gold_fail:exec:test_failed",
+      "task_id": "Python_38"
+    },
+    {
+      "reason": "gold_fail:exec:test_failed",
+      "task_id": "Python_50"
+    }
+  ],
+  "files": {
+    "items.jsonl": "e48fc98069ed492f8745e3646529faa4963dcf529af339cc695740a3abacb853",
+    "items_canary.jsonl": "55e3b4a51d9ee1423cad98e4f51cad6a955a64e0b65f3ff71dfc760ec039fbbd",
+    "items_probe.jsonl": "6c4f3cc662684750a6db2d5a1e128668511e1b9b28c12a2fec5c05bd31999480"
+  },
+  "max_est_prompt_tokens": 1252,
+  "probe_bug_type_counts": {
+    "excess_logic": 7,
+    "function_misuse": 7,
+    "missing_logic": 7,
+    "operator_misuse": 7,
+    "value_misuse": 6,
+    "variable_misuse": 6
+  },
+  "probe_count": 40,
+  "probe_sha256": "6c4f3cc662684750a6db2d5a1e128668511e1b9b28c12a2fec5c05bd31999480",
+  "source_file": "python/test-00000-of-00001.parquet",
+  "source_file_sha256": {
+    "python/test-00000-of-00001.parquet": "ed5f15d789156e21222bfcd556c425a39042355c84ae1e8b058abd6a3d7f8075"
+  },
+  "source_files": [
+    "python/test-00000-of-00001.parquet"
+  ],
+  "source_license": "MIT",
+  "source_repo": "bigcode/humanevalpack",
+  "source_revision": "9a41762f73a8cb23bb5811b73d5aab164efcf378",
+  "suite": "ood_real",
+  "task": "nemotron_code_patch_v2",
+  "total_source_rows": 164,
+  "with_docstrings": 159,
+  "with_example_tracebacks": 143
+}

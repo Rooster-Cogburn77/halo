@@ -1,0 +1,13 @@
+# Large training/BoN rollout datasets hosted on HF Hub (RoosterCogburn77/nodehome-nemotron-code-patch-v3)
+__pycache__/
+*.pyc
+*.log
+data/code_v3_splits/train_sft1/*.jsonl
+data/code_v3_splits/bon_prompts/*.jsonl
+data/code_v3_splits/bon_stage*/*.jsonl
+data/code_v3_splits/rft*/*.jsonl
+data/probe_*/*.jsonl
+data/canary_*/*.jsonl
+data/ood_bfcl/*.jsonl
+data/ood_humanevalfix/items_canary.jsonl
+data/ood_humanevalfix/items_probe.jsonl

@@ -1,0 +1,43 @@
+{
+  "avg_est_prompt_tokens_by_band": {
+    "B1": 1258.5,
+    "B2": 1256.5,
+    "B3": 1535.5
+  },
+  "avg_gold_output_est_tokens_by_band": {
+    "B1": 533.5,
+    "B2": 490.0,
+    "B3": 839.0
+  },
+  "band_counts": {
+    "B1": 2,
+    "B2": 2,
+    "B3": 2
+  },
+  "count": 6,
+  "dataset_sha256": "db1de6da1305c32d60b3d7f5c71b314a4a1956a1b953b9b9d7e095946499257d",
+  "domain_counts": {
+    "expr_planner": 3,
+    "lru_ttl_cache": 3
+  },
+  "families": [
+    "lru_ttl_cache",
+    "expr_planner",
+    "lease_queue"
+  ],
+  "files": {
+    "items.jsonl": "db1de6da1305c32d60b3d7f5c71b314a4a1956a1b953b9b9d7e095946499257d"
+  },
+  "max_est_prompt_tokens": 1697,
+  "max_est_prompt_tokens_by_band": {
+    "B1": 1363,
+    "B2": 1377,
+    "B3": 1697
+  },
+  "max_gold_output_est_tokens": 962,
+  "seed": 809,
+  "suite": "fresh_unseen",
+  "task": "nemotron_code_patch_v1",
+  "unique_gold_content_hashes": 5,
+  "unique_variant_sigs": 6
+}

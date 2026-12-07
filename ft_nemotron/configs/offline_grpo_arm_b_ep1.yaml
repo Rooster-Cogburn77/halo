@@ -1,0 +1,64 @@
+# Stage-3 Offline GRPO — NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 (1x H200 ep1; SDPA calibrated by Stage 0B)
+# Note: generate_eval_examples=false and num_eval_examples OMITTED per halo/configs/script_arguments.py:426-437.
+model_name_or_path: /tmp/inputs/sft2_merged
+moe_balancing: none
+
+expert_parallel_size: 1
+use_grouped_gemm: true
+
+dataset:
+  - /outputs/ft_nemotron/data/bon/offline_grpo_arm_b.jsonl
+test_size: 0.05
+
+loss_type: dapo
+advantage_method: quantile_norm
+kl_beta: 0.0
+initial_min_log_prob: -0.5
+use_chunked_grpo_logprobs: true
+generate_eval_examples: false
+
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - in_proj
+  - out_proj
+  - up_proj
+  - down_proj
+merge_expert_lora_on_save: true
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+max_steps: 80
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 8
+
+max_prompt_length: 6144
+max_completion_length: 6144
+
+output_dir: /tmp/runs/stage3_arm_b
+save_strategy: steps
+save_steps: 80
+eval_strategy: steps
+eval_steps: 40
+save_total_limit: 1
+save_only_model: true
+
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+dataloader_drop_last: true
+
+pad_token: <unk>

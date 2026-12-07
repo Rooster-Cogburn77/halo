@@ -1,0 +1,50 @@
+{
+  "avg_est_prompt_tokens_by_band": {
+    "B1": 1642.0,
+    "B2": 1638.2,
+    "B3": 1826.3
+  },
+  "avg_gold_output_est_tokens_by_band": {
+    "B1": 784.5,
+    "B2": 788.2,
+    "B3": 1044.3
+  },
+  "band_counts": {
+    "B1": 6,
+    "B2": 6,
+    "B3": 6
+  },
+  "count": 18,
+  "dataset_sha256": "91115f78061e05d49ab2dd7739acdbdd0fc6f70d31b3d516a3ee99d1b387b6e8",
+  "domain_counts": {
+    "dag_scheduler": 3,
+    "frame_codec": 3,
+    "interval_cron": 3,
+    "mvcc_ledger": 3,
+    "range_index": 3,
+    "rate_circuit": 3
+  },
+  "families": [
+    "mvcc_ledger",
+    "dag_scheduler",
+    "frame_codec",
+    "interval_cron",
+    "range_index",
+    "rate_circuit"
+  ],
+  "files": {
+    "items.jsonl": "91115f78061e05d49ab2dd7739acdbdd0fc6f70d31b3d516a3ee99d1b387b6e8"
+  },
+  "max_est_prompt_tokens": 2113,
+  "max_est_prompt_tokens_by_band": {
+    "B1": 1742,
+    "B2": 1721,
+    "B3": 2113
+  },
+  "max_gold_output_est_tokens": 1296,
+  "seed": 808,
+  "suite": "canary",
+  "task": "nemotron_code_patch_v1",
+  "unique_gold_content_hashes": 17,
+  "unique_variant_sigs": 18
+}

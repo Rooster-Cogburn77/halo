@@ -1,0 +1,33 @@
+{
+  "all_strict_reward_eq_1": true,
+  "bon_concise_winners": 82,
+  "bon_dropped_for_verbosity_or_repetition": {
+    "dup_sentence": 16,
+    "reas_gt_2500": 23,
+    "repeat_6gram": 42
+  },
+  "bon_winner_reas_tokens": {
+    "max": 2357,
+    "n": 82,
+    "p50": 1236,
+    "p90": 1762
+  },
+  "bon_winners_per_band": {
+    "B1": 30,
+    "B2": 34,
+    "B3": 18
+  },
+  "bon_winners_per_domain": {
+    "dag_scheduler": 19,
+    "frame_codec": 5,
+    "interval_cron": 19,
+    "mvcc_ledger": 11,
+    "range_index": 25,
+    "rate_circuit": 3
+  },
+  "file": "sft_rft_v5.jsonl",
+  "sha256": "aac1d93a6f041d30e7bda074472aa37bf5e957dbbf1f929e817080469e54aa80",
+  "teacher_rows": 547,
+  "total_rows": 629,
+  "zero_eval_overlap": true
+}

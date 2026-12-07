@@ -1,0 +1,249 @@
+{
+  "by_band": {
+    "OOD": {
+      "ci95": [
+        0.8805,
+        0.9623
+      ],
+      "http_errors": 0,
+      "items": 159,
+      "max_total_tokens": 9236,
+      "median_completion_tokens": 583,
+      "median_prompt_tokens": 768,
+      "non_truncated_pass_rate": 0.9671,
+      "non_truncated_samples": 152,
+      "pass_rate": 0.9245,
+      "reason_counts": {
+        "exec:test_failed": 5,
+        "extract:empty_content": 7,
+        "pass": 147
+      },
+      "samples": 159,
+      "total_tokens_le_8192_rate": 0.956,
+      "truncated_samples": 7,
+      "truncation_rate": 0.044
+    }
+  },
+  "by_domain": {
+    "humanevalfix_python": {
+      "ci95": [
+        0.8805,
+        0.9623
+      ],
+      "http_errors": 0,
+      "items": 159,
+      "max_total_tokens": 9236,
+      "median_completion_tokens": 583,
+      "median_prompt_tokens": 768,
+      "non_truncated_pass_rate": 0.9671,
+      "non_truncated_samples": 152,
+      "pass_rate": 0.9245,
+      "reason_counts": {
+        "exec:test_failed": 5,
+        "extract:empty_content": 7,
+        "pass": 147
+      },
+      "samples": 159,
+      "total_tokens_le_8192_rate": 0.956,
+      "truncated_samples": 7,
+      "truncation_rate": 0.044
+    }
+  },
+  "by_subsplit": {
+    "humanevalfix_excess_logic": {
+      "ci95": [
+        0.7333,
+        0.9667
+      ],
+      "http_errors": 0,
+      "items": 30,
+      "max_total_tokens": 9194,
+      "median_completion_tokens": 706,
+      "median_prompt_tokens": 795,
+      "non_truncated_pass_rate": 1.0,
+      "non_truncated_samples": 26,
+      "pass_rate": 0.8667,
+      "reason_counts": {
+        "extract:empty_content": 4,
+        "pass": 26
+      },
+      "samples": 30,
+      "total_tokens_le_8192_rate": 0.8667,
+      "truncated_samples": 4,
+      "truncation_rate": 0.1333
+    },
+    "humanevalfix_function_misuse": {
+      "ci95": [
+        0.625,
+        1.0
+      ],
+      "http_errors": 0,
+      "items": 8,
+      "max_total_tokens": 9017,
+      "median_completion_tokens": 967,
+      "median_prompt_tokens": 792,
+      "non_truncated_pass_rate": 1.0,
+      "non_truncated_samples": 7,
+      "pass_rate": 0.875,
+      "reason_counts": {
+        "extract:empty_content": 1,
+        "pass": 7
+      },
+      "samples": 8,
+      "total_tokens_le_8192_rate": 0.875,
+      "truncated_samples": 1,
+      "truncation_rate": 0.125
+    },
+    "humanevalfix_missing_logic": {
+      "ci95": [
+        0.8438,
+        1.0
+      ],
+      "http_errors": 0,
+      "items": 32,
+      "max_total_tokens": 2420,
+      "median_completion_tokens": 639,
+      "median_prompt_tokens": 769,
+      "non_truncated_pass_rate": 0.9375,
+      "non_truncated_samples": 32,
+      "pass_rate": 0.9375,
+      "reason_counts": {
+        "exec:test_failed": 2,
+        "pass": 30
+      },
+      "samples": 32,
+      "total_tokens_le_8192_rate": 1.0,
+      "truncated_samples": 0,
+      "truncation_rate": 0.0
+    },
+    "humanevalfix_operator_misuse": {
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "http_errors": 0,
+      "items": 25,
+      "max_total_tokens": 2350,
+      "median_completion_tokens": 448,
+      "median_prompt_tokens": 751,
+      "non_truncated_pass_rate": 1.0,
+      "non_truncated_samples": 25,
+      "pass_rate": 1.0,
+      "reason_counts": {
+        "pass": 25
+      },
+      "samples": 25,
+      "total_tokens_le_8192_rate": 1.0,
+      "truncated_samples": 0,
+      "truncation_rate": 0.0
+    },
+    "humanevalfix_value_misuse": {
+      "ci95": [
+        0.814,
+        0.9767
+      ],
+      "http_errors": 0,
+      "items": 43,
+      "max_total_tokens": 8994,
+      "median_completion_tokens": 556,
+      "median_prompt_tokens": 758,
+      "non_truncated_pass_rate": 0.9286,
+      "non_truncated_samples": 42,
+      "pass_rate": 0.907,
+      "reason_counts": {
+        "exec:test_failed": 3,
+        "extract:empty_content": 1,
+        "pass": 39
+      },
+      "samples": 43,
+      "total_tokens_le_8192_rate": 0.9767,
+      "truncated_samples": 1,
+      "truncation_rate": 0.0233
+    },
+    "humanevalfix_variable_misuse": {
+      "ci95": [
+        0.8571,
+        1.0
+      ],
+      "http_errors": 0,
+      "items": 21,
+      "max_total_tokens": 9236,
+      "median_completion_tokens": 571,
+      "median_prompt_tokens": 784,
+      "non_truncated_pass_rate": 1.0,
+      "non_truncated_samples": 20,
+      "pass_rate": 0.9524,
+      "reason_counts": {
+        "extract:empty_content": 1,
+        "pass": 20
+      },
+      "samples": 21,
+      "total_tokens_le_8192_rate": 0.9524,
+      "truncated_samples": 1,
+      "truncation_rate": 0.0476
+    }
+  },
+  "by_suite": {
+    "ood_real": {
+      "ci95": [
+        0.8805,
+        0.9623
+      ],
+      "http_errors": 0,
+      "items": 159,
+      "max_total_tokens": 9236,
+      "median_completion_tokens": 583,
+      "median_prompt_tokens": 768,
+      "non_truncated_pass_rate": 0.9671,
+      "non_truncated_samples": 152,
+      "pass_rate": 0.9245,
+      "reason_counts": {
+        "exec:test_failed": 5,
+        "extract:empty_content": 7,
+        "pass": 147
+      },
+      "samples": 159,
+      "total_tokens_le_8192_rate": 0.956,
+      "truncated_samples": 7,
+      "truncation_rate": 0.044
+    }
+  },
+  "disable_thinking": false,
+  "max_tokens": 8192,
+  "model": "sft1_v5",
+  "overall": {
+    "ci95": [
+      0.8805,
+      0.9623
+    ],
+    "http_errors": 0,
+    "items": 159,
+    "max_total_tokens": 9236,
+    "median_completion_tokens": 583,
+    "median_prompt_tokens": 768,
+    "non_truncated_pass_rate": 0.9671,
+    "non_truncated_samples": 152,
+    "pass_rate": 0.9245,
+    "reason_counts": {
+      "exec:test_failed": 5,
+      "extract:empty_content": 7,
+      "pass": 147
+    },
+    "samples": 159,
+    "total_tokens_le_8192_rate": 0.956,
+    "truncated_samples": 7,
+    "truncation_rate": 0.044
+  },
+  "paired_vs_baseline": {
+    "delta_ci95": [
+      -0.0629,
+      0.0252
+    ],
+    "delta_pass_rate": -0.0189,
+    "paired_items": 159
+  },
+  "seeds": [
+    42
+  ],
+  "temperature": 0.0
+}

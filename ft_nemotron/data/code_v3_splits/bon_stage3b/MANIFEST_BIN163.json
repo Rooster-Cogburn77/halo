@@ -1,0 +1,38 @@
+{
+  "est_opt_steps_2ep_ga16": 143,
+  "est_train_rows_95pct": 1143,
+  "file": "offline_grpo_bin163_v5.jsonl",
+  "group_sizes": {
+    "3": 1,
+    "4": 1,
+    "5": 7,
+    "6": 16,
+    "7": 39,
+    "8": 99
+  },
+  "groups": 163,
+  "groups_rescued_from_all_pass": 3,
+  "groups_with_loop_neg": 98,
+  "neg_fail_completions": 644,
+  "neg_loop_completions": 165,
+  "per_band": {
+    "B1": 59,
+    "B2": 60,
+    "B3": 44
+  },
+  "per_domain": {
+    "dag_scheduler": 34,
+    "frame_codec": 22,
+    "interval_cron": 27,
+    "mvcc_ledger": 27,
+    "range_index": 35,
+    "rate_circuit": 18
+  },
+  "positive_completions": 394,
+  "positive_pct": 32.75,
+  "sha256": "4749295c172826a6ee18727c69dd8d8d4bfe3bf7bcc4e7cc3c8adea6c8bc8018",
+  "strict_binary_rewards": true,
+  "total_completions": 1203,
+  "zero_eval_overlap": true,
+  "zero_partial_only_groups": true
+}

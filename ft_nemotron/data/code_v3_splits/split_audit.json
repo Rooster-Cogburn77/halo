@@ -1,0 +1,212 @@
+{
+  "counts": {
+    "bon_prompts": 240,
+    "dev_seen": 36,
+    "fresh_seen": 72,
+    "fresh_unseen": 36,
+    "train_sft1": 360
+  },
+  "eval_gold_hashes": 73,
+  "eval_pm_counts_by_family": {
+    "dag_scheduler": 8,
+    "frame_codec": 8,
+    "interval_cron": 8,
+    "mvcc_ledger": 8,
+    "range_index": 8,
+    "rate_circuit": 8
+  },
+  "gold_overlap_count": 0,
+  "manifests": {
+    "bon_prompts": {
+      "band_counts": {
+        "B1": 80,
+        "B2": 80,
+        "B3": 80
+      },
+      "count": 240,
+      "dataset_sha256": "f85bdb1ceb62092db59b398a497417821a7119790a6d0492277326feca0627f2",
+      "domain_counts": {
+        "dag_scheduler": 40,
+        "frame_codec": 40,
+        "interval_cron": 40,
+        "mvcc_ledger": 40,
+        "range_index": 40,
+        "rate_circuit": 40
+      },
+      "families": [
+        "mvcc_ledger",
+        "dag_scheduler",
+        "frame_codec",
+        "interval_cron",
+        "range_index",
+        "rate_circuit"
+      ],
+      "files": {
+        "items.jsonl": "f85bdb1ceb62092db59b398a497417821a7119790a6d0492277326feca0627f2"
+      },
+      "max_est_prompt_tokens": 2137,
+      "seed": 3201,
+      "suite": "bon_prompts",
+      "task": "nemotron_code_patch_v3",
+      "unique_gold_content_hashes": 67,
+      "unique_pkg_modes": 79,
+      "unique_variant_sigs": 240
+    },
+    "dev_seen": {
+      "band_counts": {
+        "B1": 12,
+        "B2": 12,
+        "B3": 12
+      },
+      "count": 36,
+      "dataset_sha256": "99885d17e87f323348870906afa2f94f73fa01c30d7ec0463873554dff72d288",
+      "domain_counts": {
+        "dag_scheduler": 6,
+        "frame_codec": 6,
+        "interval_cron": 6,
+        "mvcc_ledger": 6,
+        "range_index": 6,
+        "rate_circuit": 6
+      },
+      "families": [
+        "mvcc_ledger",
+        "dag_scheduler",
+        "frame_codec",
+        "interval_cron",
+        "range_index",
+        "rate_circuit"
+      ],
+      "files": {
+        "items.jsonl": "99885d17e87f323348870906afa2f94f73fa01c30d7ec0463873554dff72d288"
+      },
+      "max_est_prompt_tokens": 2137,
+      "seed": 2101,
+      "suite": "dev_seen",
+      "task": "nemotron_code_patch_v3",
+      "unique_gold_content_hashes": 24,
+      "unique_pkg_modes": 27,
+      "unique_variant_sigs": 36
+    },
+    "fresh_seen": {
+      "band_counts": {
+        "B1": 24,
+        "B2": 24,
+        "B3": 24
+      },
+      "count": 72,
+      "dataset_sha256": "cd7ba01538e192d250bd657ce6de42bc5a7a99899ec81a220e85eb72e9e9c942",
+      "domain_counts": {
+        "dag_scheduler": 12,
+        "frame_codec": 12,
+        "interval_cron": 12,
+        "mvcc_ledger": 12,
+        "range_index": 12,
+        "rate_circuit": 12
+      },
+      "families": [
+        "mvcc_ledger",
+        "dag_scheduler",
+        "frame_codec",
+        "interval_cron",
+        "range_index",
+        "rate_circuit"
+      ],
+      "files": {
+        "items.jsonl": "cd7ba01538e192d250bd657ce6de42bc5a7a99899ec81a220e85eb72e9e9c942"
+      },
+      "max_est_prompt_tokens": 2138,
+      "seed": 2201,
+      "suite": "fresh_seen",
+      "task": "nemotron_code_patch_v3",
+      "unique_gold_content_hashes": 38,
+      "unique_pkg_modes": 38,
+      "unique_variant_sigs": 72
+    },
+    "fresh_unseen": {
+      "band_counts": {
+        "B1": 12,
+        "B2": 12,
+        "B3": 12
+      },
+      "count": 36,
+      "dataset_sha256": "eadec860c56746b218caf99cf43d7126659f2157de568ec74acfeee595c1525c",
+      "domain_counts": {
+        "expr_planner": 12,
+        "lease_queue": 12,
+        "lru_ttl_cache": 12
+      },
+      "families": [
+        "lru_ttl_cache",
+        "expr_planner",
+        "lease_queue"
+      ],
+      "files": {
+        "items.jsonl": "eadec860c56746b218caf99cf43d7126659f2157de568ec74acfeee595c1525c"
+      },
+      "max_est_prompt_tokens": 1721,
+      "seed": 2301,
+      "suite": "fresh_unseen",
+      "task": "nemotron_code_patch_v3",
+      "unique_gold_content_hashes": 25,
+      "unique_pkg_modes": 20,
+      "unique_variant_sigs": 36
+    },
+    "train_sft1": {
+      "band_counts": {
+        "B1": 120,
+        "B2": 120,
+        "B3": 120
+      },
+      "count": 360,
+      "dataset_sha256": "3de29f6b77dc7e65416ec58c697e29ff4d2d015a51fc4e41aba282369bad9f9d",
+      "domain_counts": {
+        "dag_scheduler": 60,
+        "frame_codec": 60,
+        "interval_cron": 60,
+        "mvcc_ledger": 60,
+        "range_index": 60,
+        "rate_circuit": 60
+      },
+      "families": [
+        "mvcc_ledger",
+        "dag_scheduler",
+        "frame_codec",
+        "interval_cron",
+        "range_index",
+        "rate_circuit"
+      ],
+      "files": {
+        "items.jsonl": "3de29f6b77dc7e65416ec58c697e29ff4d2d015a51fc4e41aba282369bad9f9d"
+      },
+      "max_est_prompt_tokens": 2143,
+      "seed": 3101,
+      "sft_train_jsonl_sha256": "b95bc32c0b475184777b8448e358b9aab22eb71b508ef828f08cfcbcc37d5d66",
+      "suite": "train_sft1",
+      "task": "nemotron_code_patch_v3",
+      "unique_gold_content_hashes": 71,
+      "unique_pkg_modes": 81,
+      "unique_variant_sigs": 360
+    }
+  },
+  "pkg_mode_overlap_count": 0,
+  "slug_leaks": 0,
+  "strict_slugs_checked": 58,
+  "trace_style_counts": {
+    "compact_audit": 72,
+    "invariant_check": 72,
+    "method_checklist": 72,
+    "root_cause_triage": 72,
+    "traceback_clause_audit": 72
+  },
+  "train_gold_hashes": 72,
+  "train_pm_counts_by_family": {
+    "dag_scheduler": 16,
+    "frame_codec": 16,
+    "interval_cron": 16,
+    "mvcc_ledger": 16,
+    "range_index": 16,
+    "rate_circuit": 16
+  },
+  "unseen_in_train_count": 0,
+  "verify_per_bug": true
+}

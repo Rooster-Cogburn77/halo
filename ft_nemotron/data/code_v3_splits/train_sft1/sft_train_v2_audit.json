@@ -1,0 +1,15 @@
+{
+  "bytes": 4199111,
+  "forbidden_phrase_leaks": 0,
+  "rows": 360,
+  "sft_train_v2_sha256": "3a1ced66a7e3052da76ccb7adaeac371898b68ec1447189ef0d4fa70730e5253",
+  "slug_leaks": 0,
+  "source_items_sha256": "3de29f6b77dc7e65416ec58c697e29ff4d2d015a51fc4e41aba282369bad9f9d",
+  "strict_slugs_checked": 58,
+  "style_counts": {
+    "contract_audit": 90,
+    "diagnostic_pass": 90,
+    "method_walkthrough": 90,
+    "structured_review": 90
+  }
+}

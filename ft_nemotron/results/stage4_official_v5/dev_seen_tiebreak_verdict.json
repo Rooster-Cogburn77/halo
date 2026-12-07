@@ -1,0 +1,283 @@
+{
+  "delta_pp": -2.77,
+  "ep1_by_band": {
+    "B1": {
+      "ci95": [
+        0.2222,
+        0.6667
+      ],
+      "http_errors": 0,
+      "items": 12,
+      "max_total_tokens": 9639,
+      "median_completion_tokens": 2722,
+      "median_prompt_tokens": 1703,
+      "non_truncated_pass_rate": 0.4571,
+      "non_truncated_samples": 35,
+      "pass_rate": 0.4444,
+      "reason_counts": {
+        "ast:banned_import:sys": 1,
+        "exec:test_failed": 18,
+        "extract:empty_content": 1,
+        "pass": 16
+      },
+      "samples": 36,
+      "total_tokens_le_8192_rate": 0.9722,
+      "truncated_samples": 1,
+      "truncation_rate": 0.0278
+    },
+    "B2": {
+      "ci95": [
+        0.1667,
+        0.4444
+      ],
+      "http_errors": 0,
+      "items": 12,
+      "max_total_tokens": 10030,
+      "median_completion_tokens": 2404,
+      "median_prompt_tokens": 1696,
+      "non_truncated_pass_rate": 0.3235,
+      "non_truncated_samples": 34,
+      "pass_rate": 0.3056,
+      "reason_counts": {
+        "exec:test_failed": 23,
+        "extract:empty_content": 2,
+        "pass": 11
+      },
+      "samples": 36,
+      "total_tokens_le_8192_rate": 0.9444,
+      "truncated_samples": 2,
+      "truncation_rate": 0.0556
+    },
+    "B3": {
+      "ci95": [
+        0.1944,
+        0.6111
+      ],
+      "http_errors": 0,
+      "items": 12,
+      "max_total_tokens": 9889,
+      "median_completion_tokens": 3044,
+      "median_prompt_tokens": 1976,
+      "non_truncated_pass_rate": 0.4,
+      "non_truncated_samples": 35,
+      "pass_rate": 0.3889,
+      "reason_counts": {
+        "exec:test_failed": 21,
+        "extract:empty_content": 1,
+        "pass": 14
+      },
+      "samples": 36,
+      "total_tokens_le_8192_rate": 0.9722,
+      "truncated_samples": 1,
+      "truncation_rate": 0.0278
+    }
+  },
+  "ep1_by_domain": {
+    "dag_scheduler": {
+      "n": 18,
+      "pass_rate": 0.6111,
+      "trunc": 0
+    },
+    "frame_codec": {
+      "n": 18,
+      "pass_rate": 0.0556,
+      "trunc": 2
+    },
+    "interval_cron": {
+      "n": 18,
+      "pass_rate": 0.5556,
+      "trunc": 0
+    },
+    "mvcc_ledger": {
+      "n": 18,
+      "pass_rate": 0.3333,
+      "trunc": 1
+    },
+    "range_index": {
+      "n": 18,
+      "pass_rate": 0.6111,
+      "trunc": 0
+    },
+    "rate_circuit": {
+      "n": 18,
+      "pass_rate": 0.1111,
+      "trunc": 1
+    }
+  },
+  "ep1_overall": {
+    "ci95": [
+      0.2685,
+      0.4907
+    ],
+    "http_errors": 0,
+    "items": 36,
+    "max_total_tokens": 10030,
+    "median_completion_tokens": 2722,
+    "median_prompt_tokens": 1700,
+    "non_truncated_pass_rate": 0.3942,
+    "non_truncated_samples": 104,
+    "pass_rate": 0.3796,
+    "reason_counts": {
+      "ast:banned_import:sys": 1,
+      "exec:test_failed": 62,
+      "extract:empty_content": 4,
+      "pass": 41
+    },
+    "samples": 108,
+    "total_tokens_le_8192_rate": 0.963,
+    "truncated_samples": 4,
+    "truncation_rate": 0.037
+  },
+  "ep1_trunc_pct": 3.7,
+  "ep2_by_band": {
+    "B1": {
+      "ci95": [
+        0.2222,
+        0.5278
+      ],
+      "http_errors": 0,
+      "items": 12,
+      "max_total_tokens": 9929,
+      "median_completion_tokens": 2544,
+      "median_prompt_tokens": 1703,
+      "non_truncated_pass_rate": 0.4,
+      "non_truncated_samples": 35,
+      "pass_rate": 0.3889,
+      "reason_counts": {
+        "ast:syntax_error:L74": 1,
+        "exec:test_failed": 21,
+        "pass": 14
+      },
+      "samples": 36,
+      "total_tokens_le_8192_rate": 0.9722,
+      "truncated_samples": 1,
+      "truncation_rate": 0.0278
+    },
+    "B2": {
+      "ci95": [
+        0.1389,
+        0.5
+      ],
+      "http_errors": 0,
+      "items": 12,
+      "max_total_tokens": 5949,
+      "median_completion_tokens": 2391,
+      "median_prompt_tokens": 1696,
+      "non_truncated_pass_rate": 0.3056,
+      "non_truncated_samples": 36,
+      "pass_rate": 0.3056,
+      "reason_counts": {
+        "exec:test_failed": 25,
+        "pass": 11
+      },
+      "samples": 36,
+      "total_tokens_le_8192_rate": 1.0,
+      "truncated_samples": 0,
+      "truncation_rate": 0.0
+    },
+    "B3": {
+      "ci95": [
+        0.1667,
+        0.5833
+      ],
+      "http_errors": 0,
+      "items": 12,
+      "max_total_tokens": 9358,
+      "median_completion_tokens": 3107,
+      "median_prompt_tokens": 1976,
+      "non_truncated_pass_rate": 0.3611,
+      "non_truncated_samples": 36,
+      "pass_rate": 0.3611,
+      "reason_counts": {
+        "exec:test_failed": 23,
+        "pass": 13
+      },
+      "samples": 36,
+      "total_tokens_le_8192_rate": 0.9722,
+      "truncated_samples": 0,
+      "truncation_rate": 0.0
+    }
+  },
+  "ep2_by_domain": {
+    "dag_scheduler": {
+      "n": 18,
+      "pass_rate": 0.6111,
+      "trunc": 0
+    },
+    "frame_codec": {
+      "n": 18,
+      "pass_rate": 0.1111,
+      "trunc": 0
+    },
+    "interval_cron": {
+      "n": 18,
+      "pass_rate": 0.5,
+      "trunc": 0
+    },
+    "mvcc_ledger": {
+      "n": 18,
+      "pass_rate": 0.3333,
+      "trunc": 1
+    },
+    "range_index": {
+      "n": 18,
+      "pass_rate": 0.3889,
+      "trunc": 0
+    },
+    "rate_circuit": {
+      "n": 18,
+      "pass_rate": 0.1667,
+      "trunc": 0
+    }
+  },
+  "ep2_overall": {
+    "ci95": [
+      0.2407,
+      0.4537
+    ],
+    "http_errors": 0,
+    "items": 36,
+    "max_total_tokens": 9929,
+    "median_completion_tokens": 2612,
+    "median_prompt_tokens": 1700,
+    "non_truncated_pass_rate": 0.3551,
+    "non_truncated_samples": 107,
+    "pass_rate": 0.3519,
+    "reason_counts": {
+      "ast:syntax_error:L74": 1,
+      "exec:test_failed": 69,
+      "pass": 38
+    },
+    "samples": 108,
+    "total_tokens_le_8192_rate": 0.9815,
+    "truncated_samples": 1,
+    "truncation_rate": 0.0093
+  },
+  "ep2_trunc_pct": 0.93,
+  "job_id": "6b16ddc0ee3e16bc21af98e9",
+  "ledger_release": {
+    "est_usd": 1.11,
+    "headroom": {
+      "base": 97.9,
+      "buffer": 5.0,
+      "completed": 27.92,
+      "effective": 22.48,
+      "reserved": 42.5
+    },
+    "released": true
+  },
+  "locked_winner": "grpo_r2_v5_ep1",
+  "locked_winner_prefix": "runs/grpo_r2_v5_ep1",
+  "log_lines": 1003,
+  "message": null,
+  "paired_ep2_vs_ep1": {
+    "delta_ci95": [
+      -0.1204,
+      0.0741
+    ],
+    "delta_pass_rate": -0.0278,
+    "paired_items": 36
+  },
+  "stage": "COMPLETED",
+  "wall_s": 795.8
+}

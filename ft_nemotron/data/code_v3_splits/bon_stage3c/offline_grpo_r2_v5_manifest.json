@@ -1,0 +1,35 @@
+{
+  "est_opt_steps_2ep_ga16": 152,
+  "est_train_rows_95pct": 1214,
+  "file": "ft_nemotron/data/code_v3_splits/bon_stage3c/offline_grpo_r2_v5.jsonl",
+  "group_sizes": {
+    "5": 11,
+    "6": 66,
+    "7": 53,
+    "8": 57
+  },
+  "groups": 187,
+  "neg_fail_completions": 777,
+  "neg_loop_r1_anchor": 20,
+  "neg_loop_r2": 26,
+  "per_band": {
+    "B1": 74,
+    "B2": 57,
+    "B3": 56
+  },
+  "per_domain": {
+    "dag_scheduler": 36,
+    "frame_codec": 27,
+    "interval_cron": 24,
+    "mvcc_ledger": 32,
+    "range_index": 36,
+    "rate_circuit": 32
+  },
+  "positive_completions": 453,
+  "positive_pct": 35.45,
+  "rescued_all_pass": 5,
+  "sha256": "0f5fd77befcdac4c248fcd31154c77540ca540ca1042d57203d9e8fe7794ec68",
+  "strict_binary_rewards": true,
+  "total_completions": 1278,
+  "zero_eval_overlap": true
+}

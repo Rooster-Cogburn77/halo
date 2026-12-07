@@ -1,0 +1,35 @@
+{
+  "band_counts": {
+    "B1": 24,
+    "B2": 24,
+    "B3": 24
+  },
+  "count": 72,
+  "dataset_sha256": "cd7ba01538e192d250bd657ce6de42bc5a7a99899ec81a220e85eb72e9e9c942",
+  "domain_counts": {
+    "dag_scheduler": 12,
+    "frame_codec": 12,
+    "interval_cron": 12,
+    "mvcc_ledger": 12,
+    "range_index": 12,
+    "rate_circuit": 12
+  },
+  "families": [
+    "mvcc_ledger",
+    "dag_scheduler",
+    "frame_codec",
+    "interval_cron",
+    "range_index",
+    "rate_circuit"
+  ],
+  "files": {
+    "items.jsonl": "cd7ba01538e192d250bd657ce6de42bc5a7a99899ec81a220e85eb72e9e9c942"
+  },
+  "max_est_prompt_tokens": 2138,
+  "seed": 2201,
+  "suite": "fresh_seen",
+  "task": "nemotron_code_patch_v3",
+  "unique_gold_content_hashes": 38,
+  "unique_pkg_modes": 38,
+  "unique_variant_sigs": 72
+}

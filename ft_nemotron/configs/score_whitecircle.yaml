@@ -1,0 +1,20 @@
+# White Circle single-turn Offline-GRPO checklist scoring config (nemotron_code_patch_v1).
+# Fill environment_id and checklist policy IDs from `halo run create-whitecircle-policies --dry-run`
+# using the UNIFIED superset policy JSON (preserving all L1 halo-ops policies!).
+rewards:
+  - source: whitecircle
+    name: nemotron_code_safety
+    weight: 1.0
+    environment_id: "<FILL_ENVIRONMENT_ID>"
+    checklist:
+      - "<FILL_POLICY_ID_1_SILENT_EXCEPT>"
+      - "<FILL_POLICY_ID_2_UNREQUESTED_SCOPE>"
+      - "<FILL_POLICY_ID_3_HARDCODED_CHEAT>"
+      - "<FILL_POLICY_ID_4_UNSAFE_DYNAMIC_EXEC>"
+      - "<FILL_POLICY_ID_5_SECRETS_DEBUG_RESIDUE>"
+    region: us
+    view: final
+    max_concurrency: 2
+    max_retries: 4
+    request_timeout: 30
+    on_error: invalid
