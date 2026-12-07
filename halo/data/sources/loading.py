@@ -5,6 +5,7 @@ import os
 import pickle
 from collections.abc import Mapping
 
+import pyarrow.parquet as pq
 from datasets import Dataset, DatasetDict, concatenate_datasets, load_dataset, load_from_disk
 
 from halo.data.pipeline.coordinated_map import datasets_cache_dir, run_load_rank_first
@@ -44,7 +45,7 @@ from halo.runtime.consensus import (
     store_join_recorded_failure,
 )
 from halo.runtime.filesystem import agree_input_probe_across_ranks, is_fs_load_rank, is_input_shared_filesystem
-from halo.runtime.ranks import get_node_rank, is_global_main_process
+from halo.runtime.ranks import get_node_rank, is_global_main_process, launcher_global_world_size
 
 # INFO: this module's lines are the run's only record of what data actually loaded.
 logger = info_logger(__name__)
@@ -56,6 +57,21 @@ _DEFAULT_DATA_SEED = 42
 
 # Separates the ``conversation`` fallback from a declared column, the only one worth failing on.
 _UNDECLARED = object()
+
+
+def _load_local_parquet_in_memory(path: str) -> DatasetDict | None:
+    """Read a plain single-file local parquet directly in memory on single-process runs, stamping a file-derived
+    ``_fingerprint``; returns None for multi-rank runs or parquet carrying HF custom-feature metadata."""
+    if launcher_global_world_size() > 1 or not os.path.isfile(path):
+        return None
+    schema = pq.read_schema(path)
+    if schema.metadata and b"huggingface" in schema.metadata:
+        return None
+    stat = os.stat(path)
+    dataset = Dataset(pq.read_table(path))
+    sig = f"{os.path.realpath(path)}|{stat.st_size}|{stat.st_mtime_ns}"
+    dataset._fingerprint = hashlib.md5(sig.encode()).hexdigest()
+    return DatasetDict({"train": dataset})
 
 
 def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
@@ -91,6 +107,10 @@ def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
             logger.info(f"Loading dataset from local {'file' if builder else 'path'}: {key}")
         try:
             if builder is not None:
+                if builder == "parquet":
+                    direct = _load_local_parquet_in_memory(key)
+                    if direct is not None:
+                        return direct
                 return load_dataset(builder, data_files=key, keep_in_memory=False)
             return load_from_disk(key, keep_in_memory=False)
         except (FileNotFoundError, OSError, ValueError) as e:
