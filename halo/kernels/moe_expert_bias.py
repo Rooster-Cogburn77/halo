@@ -131,6 +131,7 @@ def _packed_gptoss_glu_bias_fwd_kernel(
     stride_b,
     alpha,
     limit,
+    ROUND_BIAS: tl.constexpr,
     BLOCK_M: tl.constexpr,
     ROWS: tl.constexpr,
 ):
@@ -148,6 +149,9 @@ def _packed_gptoss_glu_bias_fwd_kernel(
         ub = tl.load(bias_ptr + e * stride_b + width + cols, mask=mask, other=0.0).to(tl.float32)
         gate = gate + gb
         up = up + ub
+        if ROUND_BIAS:
+            gate = gate.to(gate_up_ptr.dtype.element_ty).to(tl.float32)
+            up = up.to(gate_up_ptr.dtype.element_ty).to(tl.float32)
         up_g = tl.minimum(tl.maximum(up, -limit), limit) + 1.0
         gate_a = tl.minimum(gate, limit)
         s = tl.sigmoid(gate_a * alpha)
@@ -169,6 +173,7 @@ def _packed_gptoss_glu_bias_bwd_kernel(
     stride_dgu,
     alpha,
     limit,
+    ROUND_BIAS: tl.constexpr,
     BLOCK_M: tl.constexpr,
     ROWS: tl.constexpr,
 ):
@@ -187,6 +192,9 @@ def _packed_gptoss_glu_bias_bwd_kernel(
         dout = tl.load(dout_ptr + row * width + cols, mask=mask, other=0.0).to(tl.float32)
         gate = gate + gb
         up = up + ub
+        if ROUND_BIAS:
+            gate = gate.to(gate_up_ptr.dtype.element_ty).to(tl.float32)
+            up = up.to(gate_up_ptr.dtype.element_ty).to(tl.float32)
         up_g = tl.minimum(tl.maximum(up, -limit), limit) + 1.0
         gate_a = tl.minimum(gate, limit)
         s = tl.sigmoid(gate_a * alpha)
@@ -224,6 +232,7 @@ class _FusedPackedGptOssGLUBias(torch.autograd.Function):
         ctx.alpha = float(alpha)
         ctx.limit = float(limit)
         ctx.shape = gate_up.shape
+        ctx.round_bias = bias_c.dtype == rows2d.dtype
         out = torch.empty((n_rows, width), device=rows2d.device, dtype=rows2d.dtype)
         if n_rows > 0:
             grid, tile = _bias_glu_launch(n_rows, width)
@@ -238,6 +247,7 @@ class _FusedPackedGptOssGLUBias(torch.autograd.Function):
                 bias_c.stride(0),
                 ctx.alpha,
                 ctx.limit,
+                ROUND_BIAS=ctx.round_bias,
                 **tile,
             )
         return out.view(*gate_up.shape[:-1], width)
@@ -268,6 +278,7 @@ class _FusedPackedGptOssGLUBias(torch.autograd.Function):
                 d_gate_up.stride(0),
                 ctx.alpha,
                 ctx.limit,
+                ROUND_BIAS=ctx.round_bias,
                 **tile,
             )
         d_bias = (
@@ -289,9 +300,9 @@ def fused_packed_gptoss_glu_bias(
         return GluCombine.gptoss(alpha, limit).packed(gate_up)
     if gate_up.is_cuda and fused_glu_enabled():
         return _FusedPackedGptOssGLUBias.apply(gate_up, bias, eids, offs, float(alpha), float(limit))
-    biased = gate_up + bias.index_select(0, eids).to(gate_up.dtype)
+    biased = gate_up + bias.index_select(0, eids)
     gate, up = biased.chunk(2, dim=-1)
-    return gptoss_glu_eager(gate, up, float(alpha), float(limit))
+    return gptoss_glu_eager(gate, up, float(alpha), float(limit)).to(gate_up.dtype)
 
 
 @triton.jit(do_not_specialize=["n_rows"])
@@ -386,6 +397,7 @@ def _gather_reduce_bias_kernel(
     n_src,
     hidden,
     bias_stride,
+    ROUND_BIAS: tl.constexpr,
     TOP_K: tl.constexpr,
     BLOCK_H: tl.constexpr,
 ):
@@ -401,7 +413,10 @@ def _gather_reduce_bias_kernel(
         e = tl.load(eids_ptr + src_row, mask=valid, other=0).to(tl.int64)
         b = tl.load(bias_ptr + e * bias_stride + cols, mask=mask, other=0.0).to(tl.float32)
         w = tl.load(weight_ptr + src_row, mask=valid, other=0.0).to(tl.float32)
-        acc += (vals + b) * w
+        biased = vals + b
+        if ROUND_BIAS:
+            biased = biased.to(src_ptr.dtype.element_ty).to(tl.float32)
+        acc += biased * w
     tl.store(out_ptr + row * hidden + cols, acc, mask=col_mask)
 
 
@@ -419,6 +434,7 @@ def _weighted_unpermute_bias_bwd_kernel(
     grad_out_stride,
     bias_stride,
     weight_grad,
+    ROUND_BIAS: tl.constexpr,
     BLOCK_H: tl.constexpr,
 ):
     row = tl.program_id(0).to(tl.int64)
@@ -434,7 +450,10 @@ def _weighted_unpermute_bias_bwd_kernel(
         if weight_grad:
             y = tl.load(expert_out_ptr + row * hidden + cols, mask=mask, other=0.0).to(tl.float32)
             b = tl.load(bias_ptr + e * bias_stride + cols, mask=mask, other=0.0).to(tl.float32)
-            dot += grad * (y + b)
+            biased = y + b
+            if ROUND_BIAS:
+                biased = biased.to(expert_out_ptr.dtype.element_ty).to(tl.float32)
+            dot += grad * biased
     if weight_grad:
         tl.store(grad_weight_ptr + row, tl.sum(dot, axis=0))
 
@@ -448,12 +467,13 @@ class _MoEWeightedUnpermuteWithBias(torch.autograd.Function):
         ctx.weight_grad = ctx.needs_input_grad[2]
         ctx.num_experts = bias_c.shape[0]
         ctx.bias_dtype = bias_c.dtype
+        ctx.round_bias = bias_c.dtype == expert_out.dtype
         ctx.save_for_backward(
             expert_out if ctx.weight_grad else None, bias_c, weights_c, sorted_tok_c, eids_c, offs_i32
         )
         if not expert_out.is_cuda:
-            biased = expert_out + bias_c.index_select(0, eids_c).to(expert_out.dtype)
-            return padded_gather_reduce(biased, inv_map_c, weights_c)
+            biased = expert_out + bias_c.index_select(0, eids_c)
+            return padded_gather_reduce(biased, inv_map_c, weights_c).to(expert_out.dtype)
         n_out, top_k = inv_map_c.shape
         hidden = expert_out.shape[-1]
         out = torch.empty((n_out, hidden), device=expert_out.device, dtype=expert_out.dtype)
@@ -468,6 +488,7 @@ class _MoEWeightedUnpermuteWithBias(torch.autograd.Function):
                 expert_out.shape[0],
                 hidden,
                 bias_c.stride(0),
+                ROUND_BIAS=ctx.round_bias,
                 TOP_K=top_k,
                 BLOCK_H=_BLOCK_H,
             )
@@ -490,7 +511,8 @@ class _MoEWeightedUnpermuteWithBias(torch.autograd.Function):
             if not need_w:
                 return grad_expert if need_x else None, grad_bias, None, None, None, None, None
             acc = torch.promote_types(expert_out.dtype, torch.float32)
-            grad_w = (gathered.to(acc) * (expert_out.to(acc) + bias_c.index_select(0, eids_c).to(acc))).sum(-1)
+            biased = (expert_out + bias_c.index_select(0, eids_c)).to(acc)
+            grad_w = (gathered.to(acc) * biased).sum(-1)
             return grad_expert if need_x else None, grad_bias, grad_w.to(weights_c.dtype), None, None, None, None
         n_sorted, hidden = sorted_tok_c.shape[0], grad_out.shape[-1]
         if grad_out.stride(-1) != 1:
@@ -511,6 +533,7 @@ class _MoEWeightedUnpermuteWithBias(torch.autograd.Function):
                 grad_out.stride(0),
                 bias_c.stride(0),
                 int(need_w),
+                ROUND_BIAS=ctx.round_bias,
                 BLOCK_H=_BLOCK_H,
             )
         grad_bias = (

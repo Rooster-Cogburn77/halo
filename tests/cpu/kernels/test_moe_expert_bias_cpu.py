@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -11,12 +12,16 @@ import torch
 from halo.distributed.expert_parallel.families import gpt_oss as gpt_oss_ep
 from halo.kernels.fused_glu import gptoss_glu_eager
 from halo.kernels.moe_expert_bias import (
+    _gather_reduce_bias_kernel,
+    _packed_gptoss_glu_bias_bwd_kernel,
+    _packed_gptoss_glu_bias_fwd_kernel,
+    _weighted_unpermute_bias_bwd_kernel,
     add_expert_bias_inplace,
     fused_packed_gptoss_glu_bias,
     fused_unpermute_with_expert_bias,
     reduce_expert_bias_grad,
 )
-from halo.kernels.moe_permute import MoEWeightedUnpermute, build_inv_map
+from halo.kernels.moe_permute import MoEWeightedUnpermute, build_inv_map, padded_gather_reduce
 from halo.models.moe.expert_layout import (
     ExpertLayout,
     ExpertLayoutKind,
@@ -213,6 +218,55 @@ def test_gpt_oss_auto_gc_vram_and_token_guards():
     with patch.object(g, "_GPTOSS_AUTO_GC_KEEP_LAYERS", 6):
         assert g._resolved_auto_gc_keep_layers(79.2, 2, 65536) == 6
         assert g._resolved_auto_gc_keep_layers(140.4, 4, 32768) == 0
+
+
+def test_triton_bias_kernels_declare_round_bias_constexpr():
+    for kernel in (
+        _packed_gptoss_glu_bias_fwd_kernel,
+        _packed_gptoss_glu_bias_bwd_kernel,
+        _gather_reduce_bias_kernel,
+        _weighted_unpermute_bias_bwd_kernel,
+    ):
+        fn = getattr(kernel, "fn", kernel)
+        assert "ROUND_BIAS" in inspect.signature(fn).parameters
+
+
+@pytest.mark.parametrize("bias_dtype", [torch.bfloat16, torch.float32])
+def test_fused_bias_rounding_matches_base_for_matching_and_fp32_bias(bias_dtype):
+    torch.manual_seed(0)
+    n_tok, top_k, n_exp, width = 8, 2, 4, 16
+    n_rows = n_tok * top_k
+    eids = torch.arange(n_rows, dtype=torch.long) // (n_rows // n_exp)
+    offs = torch.bincount(eids, minlength=n_exp).cumsum(0, dtype=torch.int32)
+    sorted_tok = torch.arange(n_tok, dtype=torch.long).repeat_interleave(top_k)
+    inv_map = build_inv_map(sorted_tok, n_tok, top_k)
+
+    gu = torch.randn(n_rows, 2 * width, dtype=torch.bfloat16, requires_grad=True)
+    b_gu = torch.randn(n_exp, 2 * width, dtype=bias_dtype, requires_grad=True)
+    out = fused_packed_gptoss_glu_bias(gu, b_gu, eids, offs, 1.702, 7.0)
+    ref_biased = gu.detach() + b_gu.detach().index_select(0, eids)
+    ref_out = gptoss_glu_eager(*ref_biased.chunk(2, dim=-1), 1.702, 7.0).to(torch.bfloat16)
+    assert out.dtype == torch.bfloat16
+    assert torch.equal(out, ref_out)
+
+    y = torch.randn(n_rows, width, dtype=torch.bfloat16, requires_grad=True)
+    b_d = torch.randn(n_exp, width, dtype=bias_dtype, requires_grad=True)
+    w = torch.rand(n_rows, dtype=torch.bfloat16, requires_grad=True)
+    u_out = fused_unpermute_with_expert_bias(y, b_d, w, sorted_tok, inv_map, eids, offs)
+    u_ref_out = padded_gather_reduce(y.detach() + b_d.detach().index_select(0, eids), inv_map, w.detach()).to(
+        torch.bfloat16
+    )
+    assert u_out.dtype == torch.bfloat16
+    assert torch.equal(u_out, u_ref_out)
+
+    g_out = torch.randn_like(u_out)
+    gw = torch.autograd.grad(u_out, w, g_out)[0]
+    ref_gw = (
+        (g_out.index_select(0, sorted_tok).float() * (y.detach() + b_d.detach().index_select(0, eids)).float())
+        .sum(-1)
+        .to(w.dtype)
+    )
+    assert torch.equal(gw, ref_gw)
 
 
 if __name__ == "__main__":
