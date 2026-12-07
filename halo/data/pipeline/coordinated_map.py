@@ -19,8 +19,9 @@ import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict, load_from_disk
 from datasets import fingerprint as hf_fingerprint
 from multiprocess.reduction import ForkingPickler
-from trl.data_utils import _pack_bfd, _pack_wrapped
+from trl.data_utils import _pack_wrapped
 
+from halo.data.pipeline.bfd_packing import pack_bfd_batches, pack_bfd_table, pack_table_in_batches
 from halo.data.pipeline.map_cache_key import (
     map_cache_file_name,
     packed_cache_file_name,
@@ -62,8 +63,8 @@ def _pack_wrapped_with_document_lengths(examples: pa.Table, seq_length: int) -> 
 
 
 _TRL_PACKERS = {
-    "bfd": functools.partial(_pack_bfd, on_seq_length_overflow="truncate"),
-    "bfd_split": functools.partial(_pack_bfd, on_seq_length_overflow="split"),
+    "bfd": functools.partial(pack_bfd_table, on_seq_length_overflow="truncate"),
+    "bfd_split": functools.partial(pack_bfd_table, on_seq_length_overflow="split"),
     "wrapped": _pack_wrapped_with_document_lengths,
 }
 
@@ -331,6 +332,11 @@ def coordinated_dataset_operation(
     return result
 
 
+def is_scratch_dataset_maps_active() -> bool:
+    """Whether execution is inside :func:`scratch_dataset_maps` (single-process ephemeral bake)."""
+    return _scratch_cache_dir is not None
+
+
 @contextlib.contextmanager
 def scratch_dataset_maps(staging_dir: str):
     """Every map inside the block writes under ``staging_dir``, removed on exit, including maps that would otherwise
@@ -444,6 +450,32 @@ def coordinated_pack(
         raise ValueError(f"Invalid packing strategy {strategy!r}: TRL packs with one of {sorted(_TRL_PACKERS)}.")
     operation_name = f"packing the {split} split"
     documents = dataset.remove_columns("attention_mask") if "attention_mask" in dataset.column_names else dataset
+    if is_scratch_dataset_maps_active():
+        if not len(dataset):
+            raise ValueError(f"Cannot pack the {split} split: it has no rows.")
+        rank = get_global_rank()
+        logger.info(f"[{operation_name}] Main (rank {rank})...")
+        source_table = documents.data.table if documents._indices is None else documents.with_format("arrow")[:]
+        if strategy in ("bfd", "bfd_split"):
+            packed_table = pack_bfd_batches(
+                source_table,
+                seq_length,
+                on_seq_length_overflow="split" if strategy == "bfd_split" else "truncate",
+                batch_rows=_PACK_BATCH_ROWS,
+                num_proc=resolve_map_num_proc(num_proc),
+            )
+        else:
+            packed_table = pack_table_in_batches(source_table, seq_length, _TRL_PACKERS[strategy], _PACK_BATCH_ROWS)
+        packed = Dataset(packed_table)
+        logger.info(f"[{operation_name}] Main (rank {rank}) completed")
+        source_format = documents.format
+        added = [name for name in packed.column_names if name not in documents.column_names]
+        return packed.with_format(
+            source_format["type"],
+            columns=source_format["columns"] + added,
+            output_all_columns=source_format["output_all_columns"],
+            **source_format["format_kwargs"],
+        )
     # Wrapped rows once packed without ``seq_lengths``: a distinct name never serves those.
     cache_strategy = "wrapped_documents" if strategy == "wrapped" else strategy
     cache_file_name = packed_cache_file_name(documents, cache_strategy, seq_length, split)
