@@ -28,7 +28,7 @@ sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 PIPE = pathlib.Path(__file__).resolve().parent
 MODAL = pathlib.Path(sys.executable).with_name("modal.exe")  # the venv's CLI (not on PATH on this workstation)
 ROWS = ("qwen3-4b-tokenization-cpu16", "qwen3-4b-data-processing-cpu16")
-DEFAULT_REPO = r"C:\Users\bmoor\src\halo-opt-hf-cpu"
+DEFAULT_REPO = str(pathlib.Path(__file__).resolve().parents[1])
 DEFAULT_BASE = "2e91de0e3aab1387d608845ecc3ec119c792477"
 KIT_PATHS = ("scripts/benchmarks/reference", "competition/submission.yaml")
 RATE_PER_S = {"H200": 0.001386, "H100": 0.001192, "B200": 0.002081, "B300": 0.002497, "RTX 6000 PRO": 0.000942}
