@@ -1,0 +1,13 @@
+{
+ "chain": [
+  "ft_meta/configs/offline_grpo_lora_1gpu.yaml sets no `seed` or `data_seed` key (checked: 0 such keys)",
+  "transformers 5.24.1 TrainingArguments defaults: seed 42, data_seed None (probed in public.ecr.aws/whitecircle/halo:hopper-1.3.0 on Dec 7)",
+  "halo/data/sources/loading.py at the pinned commit: _TRAIN_TEST_SPLIT_SEED = 42 (line 53), _DEFAULT_DATA_SEED = 42 (line 55)",
+  "the trainer's own log and trainer_state.json do not echo the seed"
+ ],
+ "config_sha256": "63880306dfc0058a232c37b08405d7f3bd64984d59a1d430dabecc30ca2e1559",
+ "kit_loading_py_line_53": "42",
+ "read_at": "2026-12-07 22:59 CT",
+ "result.seed": 42,
+ "what_it_is": "the TRAINING seed (competition/submission.yaml: 'the training command you ran. Its seed goes in result.seed')"
+}

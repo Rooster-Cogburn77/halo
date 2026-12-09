@@ -1,0 +1,187 @@
+{
+ "blocks": {
+  "b4v3": {
+   "arms": {
+    "base": {
+     "every_item_scored_on_every_seed": true,
+     "generations": 216,
+     "items": 72,
+     "pass": 0.99537,
+     "pass_ci95": [
+      0.986111,
+      1.0
+     ],
+     "passes": 215,
+     "per_seed_generations": {
+      "137": 72,
+      "2026": 72,
+      "42": 72
+     },
+     "per_seed_pass": {
+      "137": 0.986111,
+      "2026": 1.0,
+      "42": 1.0
+     }
+    },
+    "ep2": {
+     "every_item_scored_on_every_seed": true,
+     "generations": 216,
+     "items": 72,
+     "pass": 1.0,
+     "pass_ci95": [
+      1.0,
+      1.0
+     ],
+     "passes": 216,
+     "per_seed_generations": {
+      "137": 72,
+      "2026": 72,
+      "42": 72
+     },
+     "per_seed_pass": {
+      "137": 1.0,
+      "2026": 1.0,
+      "42": 1.0
+     }
+    }
+   },
+   "ep1_vs_base": null,
+   "ep2_vs_base": {
+    "delta_ci95": [
+     0.0,
+     0.013889
+    ],
+    "delta_mean": 0.00463,
+    "generations": 216,
+    "items": 72,
+    "mcnemar_b_arm_passes_other_fails": 1,
+    "mcnemar_c_arm_fails_other_passes": 0,
+    "mcnemar_exact_p": 1.0
+   }
+  },
+  "bird": {
+   "arms": {
+    "base": {
+     "every_item_scored_on_every_seed": true,
+     "generations": 180,
+     "items": 60,
+     "pass": 0.444444,
+     "pass_ci95": [
+      0.322222,
+      0.577778
+     ],
+     "passes": 80,
+     "per_seed_generations": {
+      "137": 60,
+      "2026": 60,
+      "42": 60
+     },
+     "per_seed_pass": {
+      "137": 0.466667,
+      "2026": 0.433333,
+      "42": 0.433333
+     }
+    },
+    "ep2": {
+     "every_item_scored_on_every_seed": true,
+     "generations": 180,
+     "items": 60,
+     "pass": 0.477778,
+     "pass_ci95": [
+      0.355556,
+      0.605556
+     ],
+     "passes": 86,
+     "per_seed_generations": {
+      "137": 60,
+      "2026": 60,
+      "42": 60
+     },
+     "per_seed_pass": {
+      "137": 0.466667,
+      "2026": 0.5,
+      "42": 0.466667
+     }
+    }
+   },
+   "ep1_vs_base": null,
+   "ep2_vs_base": {
+    "delta_ci95": [
+     0.005556,
+     0.072222
+    ],
+    "delta_mean": 0.033333,
+    "generations": 180,
+    "items": 60,
+    "mcnemar_b_arm_passes_other_fails": 8,
+    "mcnemar_c_arm_fails_other_passes": 2,
+    "mcnemar_exact_p": 0.109375
+   }
+  },
+  "ood": {
+   "arms": {
+    "base": {
+     "every_item_scored_on_every_seed": true,
+     "generations": 150,
+     "items": 50,
+     "pass": 0.813333,
+     "pass_ci95": [
+      0.706667,
+      0.906667
+     ],
+     "passes": 122,
+     "per_seed_generations": {
+      "137": 50,
+      "2026": 50,
+      "42": 50
+     },
+     "per_seed_pass": {
+      "137": 0.76,
+      "2026": 0.84,
+      "42": 0.84
+     }
+    },
+    "ep2": {
+     "every_item_scored_on_every_seed": true,
+     "generations": 150,
+     "items": 50,
+     "pass": 0.866667,
+     "pass_ci95": [
+      0.773333,
+      0.946667
+     ],
+     "passes": 130,
+     "per_seed_generations": {
+      "137": 50,
+      "2026": 50,
+      "42": 50
+     },
+     "per_seed_pass": {
+      "137": 0.86,
+      "2026": 0.86,
+      "42": 0.88
+     }
+    }
+   },
+   "ep1_vs_base": null,
+   "ep2_vs_base": {
+    "delta_ci95": [
+     0.006667,
+     0.106667
+    ],
+    "delta_mean": 0.053333,
+    "generations": 150,
+    "items": 50,
+    "mcnemar_b_arm_passes_other_fails": 10,
+    "mcnemar_c_arm_fails_other_passes": 2,
+    "mcnemar_exact_p": 0.03857421875
+   }
+  }
+ },
+ "ci_source": "eval_model_cli.bootstrap_ci (resamples=1000, seed=42)",
+ "seeds": [
+  42,
+  137,
+  2026
+ ]
+}

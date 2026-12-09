@@ -1,0 +1,92 @@
+# ft-meta Stage 1 — Muse-Glimmer-30B LoRA SFT on glimmer_sql_v1, 1x H200.
+# Base recipe = examples/sft/muse_glimmer/muse-glimmer-30b-ultrachat-lora.yaml @ 2e91de0e
+# (verified keys: PHASE1_DESIGN.md v2.1 F2 / §6 Stage 1). Changed keys are marked inline.
+# Launch (HF Jobs h200, image hopper-1.3.0, via ft_meta/run_hfjobs_ft_meta.py stage sft):
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+#
+# KIT SOURCE (Dec 6 finding, design §22): the job runs the clone's UNMODIFIED source @ 2e91de0e
+# (halo/ scripts/training jinja-templates pyproject.toml, staged read-only at /outputs/ft_meta/kit
+# -> /tmp/kit via jobs/kit_overlay.lib.sh), NOT the image's own /workspace. That is v1.3.0 @
+# 14a6ce319 (image label org.opencontainers.image.revision; built 2026-12-01T00:51Z), which
+# PREDATES Muse Glimmer support and this very template (landed 2026-12-02). uv.lock and
+# pyproject.toml are byte-identical v1.3.0..2e91de0e, so the deps are the image's own pins.
+# chat_template below is CWD-relative -> resolved from /tmp/kit. kit_modified stays false.
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false               # kit-pinned for this family; no GPU row has compared the swaps (F2/F11)
+
+# --- Dataset ---
+# Stage-1 SFT mixture (builder: pipeline/build_sft_dataset.py, design §21):
+# BIRD-train (QA-passed, time-gold-excluded, zero-overlap-asserted, cap-filtered)
+# + B5 birdstyle + B1-B3 + B4-v3-minus-holdout. The file is the export_sft.py
+# output (messages schema — [OP] audit B2). Staged to the bucket at
+# ft_meta/data/train/sft_train.jsonl -> /outputs in-job. Local .jsonl loading is
+# statically VERIFIED (audit C2: halo/data/sources/loading.py:88-95).
+dataset:
+- /outputs/ft_meta/data/train/sft_train.jsonl
+conversation_field: messages
+test_size: 0.01
+
+# --- LoRA --- (byte-faithful to F2)
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# The language model's seven projections only; the optional original_attention level is where
+# context parallelism's attention wrapper holds q/k/v/o (F2). Tower + attention gate stay frozen.
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+# --- Training ---
+per_device_train_batch_size: 1        # SAFE default at max_length 8192 on 1x H200 (the kit's
+                                      # 89.8 GiB @ batch 2 was measured on B300 at 4096; 8192
+                                      # doubles the activation plane). Batch-2 path = the V2
+                                      # VRAM probe; if it passes, flip to 2 + accum 16.
+per_device_eval_batch_size: 1
+num_train_epochs: 1.0
+gradient_accumulation_steps: 32       # effective batch 32 (batch 1 x 32; kit 32 preserved)
+gradient_checkpointing: true          # EXPLICIT ([OP] catch 1, Dec 6). UNSET = False in the shipped transformers
+                                       # 5.24.1 (training_args.py:1545) — the yaml as first reviewed trained with
+                                       # NO activation checkpointing and the kwargs below did nothing. Deprecated
+                                       # alias of activation_checkpointing; verified in-image: sets both True and
+                                       # forwards the kwargs (trainer.py:1503-1515 calls activation_checkpointing_
+                                       # enable(use_reentrant=False, every_n_layers=1); TRL enables input grads).
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Sequence Length & Packing ---
+max_length: 8192                      # §21 budget: BIRD-scale prompts capped at 14,000 chars
+                                      # (~<=4.7k est. tokens; the sft.sh preflight enforces the
+                                      # cap with the REAL tokenizer in-container) + completion
+                                      # (plan ~150 tok + fenced sql ~100 tok + markers) + headroom
+packing: false
+
+# --- Output ---
+output_dir: /tmp/runs/sft1            # NVMe — NEVER the read-only /outputs mount ([OP] fix #1;
+                                      # the wrapper pushes runs/sft1 to the bucket + readback)
+save_steps: 100                       # [OP] catch 1: default 500 > ~200 optimizer steps/epoch. The kit NEVER
+                                      # saves at the output root — every save is checkpoint-<step>/ (HF 5.24.1
+                                      # forces one at the final step: DefaultFlowCallback.on_step_end) -> this banks
+                                      # checkpoint-100 (0.5 ep) AND the final checkpoint; sft.sh then materializes
+                                      # the final adapter at the runs/sft1 ROOT for bon.sh / stage3.sh.
+eval_strategy: steps
+eval_steps: 100
+save_total_limit: 3
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 1
+logging_first_step: true
+report_to: []                         # [OP] packet spec (empty list == reporting off, same
+                                      # effect as the previous `none` string; judge-rerun rule F13)
+
+# --- Data ---
+dataloader_num_workers: 4
+
+# --- Tokens & chat template --- (byte-faithful to F2; pins per §0.2.2 / §5.3)
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+assistant_message_template: "<|start|>assistant"

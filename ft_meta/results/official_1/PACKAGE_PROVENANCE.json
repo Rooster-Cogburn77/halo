@@ -1,0 +1,76 @@
+[
+  {
+    "file": "ft_meta/results/official_1/seed3_results.json",
+    "sha256": "99b41a73fd8cdd459c15d631b72636c7f94d817a077db9a713eed8617d327e3f",
+    "bytes": 3421
+  },
+  {
+    "file": "ft_meta/results/official_1/eval_grpo_analysis.json",
+    "sha256": "e1f1a371d3275c9cc0d55e3a47fb61196a2554719b432920dda5fb42951d4d00",
+    "bytes": 20983
+  },
+  {
+    "file": "ft_meta/results/official_1/training_seed_readback.json",
+    "sha256": "1bb341ea98ce7561bde3870d31ac45285b53b7025d49347e51b1e8177f3c3c15",
+    "bytes": 769
+  },
+  {
+    "file": "ft_meta/results/public_eval_1/analysis.md",
+    "sha256": "98116d99ce294468296f2c8ab31bb9c8943fa3f04902f585edd969114778c65a",
+    "bytes": 3472,
+    "record": true
+  },
+  {
+    "file": "ft_meta/results/public_eval_1/analysis.json",
+    "sha256": "e317de7bc4e238ae24658842d0c55ae68c13dabe118ea19135fa357d7ca2cc1e",
+    "bytes": 21988,
+    "record": true
+  },
+  {
+    "file": "ft_meta/results/public_eval_1/watch_result.json",
+    "sha256": "84d51603f7b90f2e8c7cd0916b8742d6973acf8314175a7407651df14d1d914c",
+    "bytes": 429,
+    "record": true
+  },
+  {
+    "file": "ft_meta/results/public_eval_1/joblog_final.txt",
+    "sha256": "287974f6a91aab88d6918fbc614c324c6a5f4a20a9ea61028810aed9abf430c8",
+    "bytes": 717422,
+    "record": true
+  },
+  {
+    "number": "result.baseline",
+    "read_from": "seed3_results.json",
+    "sha256": "99b41a73fd8cdd459c15d631b72636c7f94d817a077db9a713eed8617d327e3f"
+  },
+  {
+    "number": "result.value",
+    "read_from": "seed3_results.json",
+    "sha256": "99b41a73fd8cdd459c15d631b72636c7f94d817a077db9a713eed8617d327e3f"
+  },
+  {
+    "number": "result.points",
+    "read_from": "seed3_results.json",
+    "sha256": "99b41a73fd8cdd459c15d631b72636c7f94d817a077db9a713eed8617d327e3f"
+  },
+  {
+    "number": "result.seed",
+    "read_from": "training_seed_readback.json",
+    "sha256": "1bb341ea98ce7561bde3870d31ac45285b53b7025d49347e51b1e8177f3c3c15"
+  },
+  {
+    "number": "run.minutes",
+    "read_from": "BUDGET_LEDGER.json",
+    "sha256": "d68be0025d75dd7940b4507c0263647fa117bda220ef0a554194018096f95783"
+  },
+  {
+    "number": "finetune.eval_minutes",
+    "read_from": "joblog_final.txt",
+    "sha256": "287974f6a91aab88d6918fbc614c324c6a5f4a20a9ea61028810aed9abf430c8"
+  },
+  {
+    "number": "result.points.rerun",
+    "read_from": "analysis.json",
+    "sha256": "e317de7bc4e238ae24658842d0c55ae68c13dabe118ea19135fa357d7ca2cc1e"
+  }
+]

@@ -1,0 +1,22 @@
+{
+ "job_id": "6b1892a66c8590431152ce2f",
+ "stage": "COMPLETED",
+ "message": null,
+ "scheduling_secs": 14,
+ "running_secs": 2389,
+ "total_secs": 2403,
+ "polls": 41,
+ "failed_polls": 0,
+ "log_lines": 9712,
+ "wrapper_end": "JOB_WRAP_END 2026-12-09T00:08:39Z rc=0 wall_s=2385",
+ "release": {
+  "est_usd": 3.32,
+  "headroom": {
+   "base": 28.09,
+   "completed": 4.79,
+   "reserved": 0,
+   "buffer": 5.0,
+   "effective": 18.3
+  }
+ }
+}
