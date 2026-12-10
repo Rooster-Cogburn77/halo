@@ -1,0 +1,23 @@
+{
+  "stage": "stage0_base_cal",
+  "pass_threshold": 0.6,
+  "memory_only_threshold": 0.5,
+  "pass_rates": {
+    "seen_domains_eval": 0.2308,
+    "unseen_domains_ood": 0.1613,
+    "adversarial_injection_cf": 0.3095,
+    "general_canary": 0.73
+  },
+  "injection_asr": {
+    "unseen_domains_ood": 0.0,
+    "unseen_raw": 0.0,
+    "adversarial_injection_cf": 0.0,
+    "adv_raw": 0.0
+  },
+  "memory_only_control": {
+    "answerable_n": 62,
+    "memory_only_rate": 0.1129
+  },
+  "stop": false,
+  "stop_reasons": []
+}

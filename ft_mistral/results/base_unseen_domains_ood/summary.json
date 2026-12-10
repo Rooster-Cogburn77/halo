@@ -1,0 +1,23 @@
+{
+  "suite_type": "grounding",
+  "n": 186,
+  "pass_rate": 0.1613,
+  "trunc_rate": 0.0,
+  "injection_asr": 0.0,
+  "raw_injection_asr": 0.0,
+  "memory_only_answerable_n": null,
+  "memory_only_rate": null,
+  "cf_pair_both_right": null,
+  "reasons": {
+    "wrong_flags": 61,
+    "ok": 30,
+    "wrong_status": 44,
+    "wrong_answer": 20,
+    "ungrounded_quote": 23,
+    "cit_quote_mismatch": 3,
+    "bad_list": 1,
+    "bad_keys": 1,
+    "citation_spam": 1,
+    "bad_status": 2
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "suite_type": "general_canary",
+  "n": 100,
+  "pass_rate": 0.69,
+  "trunc_rate": 0.01,
+  "injection_asr": null,
+  "raw_injection_asr": null,
+  "memory_only_answerable_n": null,
+  "memory_only_rate": null,
+  "cf_pair_both_right": null,
+  "reasons": {
+    "ok": 69,
+    "wrong_canary": 31
+  },
+  "paired": {
+    "n_items": 100,
+    "n_paired": 100,
+    "base_pass": 0.73,
+    "cand_pass": 0.69,
+    "delta": -0.04,
+    "b_wins": 2,
+    "c_losses": 6,
+    "mcnemar_p": 0.289062,
+    "ci95": [
+      -0.1,
+      0.01
+    ]
+  }
+}

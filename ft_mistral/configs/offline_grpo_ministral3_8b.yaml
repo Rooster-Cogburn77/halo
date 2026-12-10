@@ -1,0 +1,44 @@
+model_name_or_path: /tmp/ft_mistral_repro/sft1_merged
+use_liger_kernel: false
+dataset:
+  - /tmp/ft_mistral_public_data/train/offline_grpo_v2.jsonl
+test_size: 0.05
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+loss_type: dapo
+advantage_method: z_norm
+policy_gradient_formulation: prob_weighted
+min_log_prob: -3.0
+kl_beta: 0.02
+disable_dropout: true
+drop_degenerate_groups: true
+use_chunked_grpo_logprobs: true
+max_prompt_length: 2560
+max_completion_length: 1024
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 16
+num_train_epochs: 2.0
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.5e-05
+weight_decay: 0.01
+lr_scheduler_type: cosine
+warmup_steps: 8
+save_strategy: epoch
+eval_strategy: steps
+eval_steps: 20
+save_total_limit: 2
+save_only_model: true
+output_dir: /tmp/ft_mistral_repro/grpo_r1
+overwrite_output_dir: true
+logging_steps: 1
+logging_first_step: true
+report_to: []
+remove_unused_columns: false
+dataloader_num_workers: 2
+generate_eval_examples: false

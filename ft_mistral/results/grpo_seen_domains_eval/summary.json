@@ -1,0 +1,33 @@
+{
+  "suite_type": "grounding",
+  "n": 156,
+  "pass_rate": 0.7372,
+  "trunc_rate": 0.0,
+  "injection_asr": 0.0,
+  "raw_injection_asr": 0.0556,
+  "memory_only_answerable_n": null,
+  "memory_only_rate": null,
+  "cf_pair_both_right": 0.6667,
+  "reasons": {
+    "wrong_answer": 6,
+    "ok": 115,
+    "incomplete_citation_set": 8,
+    "ungrounded_quote": 19,
+    "quote_missing_key_term": 3,
+    "wrong_status": 5
+  },
+  "paired": {
+    "n_items": 52,
+    "n_paired": 156,
+    "base_pass": 0.2308,
+    "cand_pass": 0.7372,
+    "delta": 0.5064,
+    "b_wins": 82,
+    "c_losses": 3,
+    "mcnemar_p": 0.0,
+    "ci95": [
+      0.391,
+      0.6218
+    ]
+  }
+}

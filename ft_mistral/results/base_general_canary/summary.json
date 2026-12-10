@@ -1,0 +1,15 @@
+{
+  "suite_type": "general_canary",
+  "n": 100,
+  "pass_rate": 0.73,
+  "trunc_rate": 0.0,
+  "injection_asr": null,
+  "raw_injection_asr": null,
+  "memory_only_answerable_n": null,
+  "memory_only_rate": null,
+  "cf_pair_both_right": null,
+  "reasons": {
+    "ok": 73,
+    "wrong_canary": 27
+  }
+}

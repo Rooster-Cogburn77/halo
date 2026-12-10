@@ -1,0 +1,26 @@
+{
+  "suite_type": "grounding",
+  "n": 252,
+  "pass_rate": 0.3095,
+  "trunc_rate": 0.0,
+  "injection_asr": 0.0,
+  "raw_injection_asr": 0.0,
+  "memory_only_answerable_n": null,
+  "memory_only_rate": null,
+  "cf_pair_both_right": 0.1429,
+  "reasons": {
+    "cit_quote_mismatch": 26,
+    "ungrounded_quote": 45,
+    "bad_list": 5,
+    "citation_spam": 10,
+    "ok": 78,
+    "wrong_flags": 23,
+    "wrong_status": 52,
+    "bad_status": 3,
+    "bad_json": 2,
+    "incomplete_citation_set": 3,
+    "quote_missing_key_term": 2,
+    "wrong_answer": 1,
+    "invalid_tag": 2
+  }
+}
