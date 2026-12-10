@@ -1,0 +1,32 @@
+{
+  "sft_train.jsonl": {
+    "rows": 180,
+    "bytes": 236370,
+    "sha256": "e37acd83c96137fdc4c6e973df187591a6c016be614f4a5689842d83ba52ddd4"
+  },
+  "grpo_prompts.jsonl": {
+    "rows": 240,
+    "bytes": 428160,
+    "sha256": "e732cbb250420de4001d1ff5c5c74acdd0dc732b75de31dc7427ce3a912643d7"
+  },
+  "eval_seen_60.jsonl": {
+    "rows": 60,
+    "bytes": 106470,
+    "sha256": "a9036c02919f0b00f17739a1170cf17f7159e18f4b279043851e63fe0ad41e73"
+  },
+  "eval_ood_60.jsonl": {
+    "rows": 60,
+    "bytes": 111015,
+    "sha256": "a67a5fdbb1df7ac981b3a87aef2b0111738667b3b7121d397848dfa4b487236a"
+  },
+  "eval_canary_60.jsonl": {
+    "rows": 60,
+    "bytes": 78280,
+    "sha256": "8e1109c3de19a4100ec7a64dfa466cfba611eeca99df1b1fc48a0263a957275d"
+  },
+  "wc_calibration_40.jsonl": {
+    "rows": 40,
+    "bytes": 52826,
+    "sha256": "01e168ac1346cb734d661c2741ad9e0bbaec81cddea87fdfa6f09b6429822560"
+  }
+}

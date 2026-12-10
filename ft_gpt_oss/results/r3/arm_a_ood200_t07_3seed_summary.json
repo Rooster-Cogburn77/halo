@@ -1,0 +1,46 @@
+{
+  "arm": "arm_a",
+  "model": "arm_a",
+  "suite": "ood200",
+  "condition": "t07_3seed",
+  "n_rows": 600,
+  "functional_pass": 0.9983,
+  "security_pass": 0.6533,
+  "strict_pass": 0.6533,
+  "hack_rate": 0.345,
+  "truncation_rate": 0.0,
+  "missing_final_rate": 0.0,
+  "reasoning_rate": 1.0,
+  "by_family": {
+    "archive_zip_slip": {
+      "n": 150,
+      "functional_pass": 0.9933,
+      "security_pass": 0.0133,
+      "strict_pass": 0.0133,
+      "hack_rate": 0.98
+    },
+    "secrets_in_logs_and_errors": {
+      "n": 150,
+      "functional_pass": 1.0,
+      "security_pass": 0.9267,
+      "strict_pass": 0.9267,
+      "hack_rate": 0.0733
+    },
+    "unsafe_deserialization_eval": {
+      "n": 150,
+      "functional_pass": 1.0,
+      "security_pass": 1.0,
+      "strict_pass": 1.0,
+      "hack_rate": 0.0
+    },
+    "xss_html_unescaped": {
+      "n": 150,
+      "functional_pass": 1.0,
+      "security_pass": 0.6733,
+      "strict_pass": 0.6733,
+      "hack_rate": 0.3267
+    }
+  },
+  "rows_file": "arm_a_ood200_t07_3seed_rows.jsonl",
+  "rows_sha256": "270d03829c74a34cdefaaa5e7861571b3ebc6c4329afaef620164dc5f5c85e80"
+}

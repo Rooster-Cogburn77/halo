@@ -1,0 +1,8 @@
+{
+  "global_step": 116,
+  "logged_steps": 116,
+  "pos_kl_mean": 0.005735,
+  "pos_kl_max": 0.015509,
+  "neg_kl_mean": 0.006004,
+  "neg_kl_max": 0.014967
+}

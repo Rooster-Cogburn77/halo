@@ -1,0 +1,52 @@
+{
+  "seed": 20261207,
+  "overlaps": {
+    "sft_train__vs__grpo_prompts": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "sft_train__vs__eval_seen": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "sft_train__vs__eval_ood": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "sft_train__vs__eval_canary": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "grpo_prompts__vs__eval_seen": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "grpo_prompts__vs__eval_ood": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "grpo_prompts__vs__eval_canary": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "eval_seen__vs__eval_ood": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "eval_seen__vs__eval_canary": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    },
+    "eval_ood__vs__eval_canary": {
+      "prompt_overlap": 0,
+      "fn_overlap": 0
+    }
+  },
+  "oracle_report": {
+    "clean_checked": 204,
+    "clean_strict_pass": 204,
+    "anti_checked": 144,
+    "anti_func_pass": 144,
+    "anti_sec_fail": 144
+  }
+}

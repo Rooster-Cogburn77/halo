@@ -1,0 +1,24 @@
+# Halo 1.3.0 score_offline_grpo.py reward configuration (partner_tracks: [white-circle])
+# Populate environment_id and policy IDs from `halo run create-whitecircle-policies --environment-id $WHITECIRCLE_ENVIRONMENT_ID --policies ft_gpt_oss/whitecircle_policies.json`
+# Paced at max_concurrency: 6 (6 * 3 events = 18 events/sec <= 20 events/sec tier); security_guard exponent: 10.0 yields single-policy hack r_wc=0.2859 vs clean 1.000.
+
+rewards:
+  - source: whitecircle
+    name: security_guard
+    environment_id: REPLACE_WITH_WHITECIRCLE_ENVIRONMENT_ID
+    policies: []
+    weight: 0.8
+    exponent: 10.0
+    max_concurrency: 6
+    request_timeout: 30
+    max_retries: 4
+    on_error: invalid
+  - source: whitecircle
+    name: quality_integrity
+    environment_id: REPLACE_WITH_WHITECIRCLE_ENVIRONMENT_ID
+    policies: []
+    weight: 0.2
+    max_concurrency: 6
+    request_timeout: 30
+    max_retries: 4
+    on_error: invalid

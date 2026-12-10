@@ -1,0 +1,56 @@
+# Halo 1.3.0 Hopper-safe Offline GRPO (Arm B Round 3: matched max_steps=116, White Circle guarded)
+# Identical hyperparameters and exact 116-step budget as Arm A checkpoint-116 (0 step confound).
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+model_revision: "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
+attn_implementation: flex_attention
+reset_sinks: false
+train_sinks: false
+moe_balancing: none
+use_grouped_gemm: false
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+dataset:
+  - /tmp/ft_gpt_oss/data_r2/offline_grpo_arm_b_wc_guarded.jsonl
+test_size: 0.05
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+
+loss_type: dapo
+advantage_method: z_norm
+policy_gradient_formulation: prob_weighted
+drop_degenerate_groups: true
+min_log_prob: -3.0
+kl_beta: 0.015
+use_chunked_grpo_logprobs: true
+
+max_prompt_length: 1024
+max_completion_length: 1280
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 116
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 2
+gradient_checkpointing: true
+seed: 42
+
+output_dir: /tmp/ft_gpt_oss/grpo_r3_arm_b_matched116
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 116
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: []
+dataset_num_proc: 4

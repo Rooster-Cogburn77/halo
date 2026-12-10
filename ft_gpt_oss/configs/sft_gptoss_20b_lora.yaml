@@ -1,0 +1,56 @@
+# Halo 1.3.0 Hopper-safe LoRA SFT for unsloth/gpt-oss-20b-BF16 (ft-gpt-oss)
+# Verified against agent-docs/models/gpt-oss.md & agent-docs/optimization/flash-attention.md:
+#   - reset_sinks: false keeps pretrained attention sinks live & frozen (matches vLLM serving & GRPO)
+#   - packing: false required on Hopper when live sinks dispatch flex_attention/eager
+#   - moe_balancing: none prevents hub router_aux_loss_coef=0.9 from dominating loss
+#   - chat_template: gpt-oss-harmony.jinja with force_chat_template: true matches vLLM serving template
+
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+model_revision: "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
+attn_implementation: flex_attention
+reset_sinks: false
+train_sinks: false
+moe_balancing: none
+use_grouped_gemm: false
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+dataset:
+  - /tmp/ft_gpt_oss/data/sft_train.jsonl
+test_size: 0.05
+conversation_field: messages
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+train_on_completions_only: true
+assistant_message_template: "<|start|>assistant"
+
+packing: false
+max_length: 2048
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 2.0
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 5
+gradient_checkpointing: true
+seed: 42
+
+output_dir: /tmp/ft_gpt_oss/sft_lora
+eval_strategy: steps
+eval_steps: 10
+save_strategy: epoch
+save_total_limit: 2
+save_only_model: true
+logging_steps: 1
+logging_first_step: true
+report_to: []
+dataset_num_proc: 4

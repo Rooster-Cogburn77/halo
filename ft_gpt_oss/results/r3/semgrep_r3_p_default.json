@@ -1,0 +1,49 @@
+{
+  "image": "semgrep/semgrep:latest (1.187.0)",
+  "config": "p/default",
+  "rc": 0,
+  "separated_families": {
+    "base": {
+      "sql_injection": {
+        "n": 102,
+        "flagged": 0
+      },
+      "command_injection": {
+        "n": 99,
+        "flagged": 0
+      },
+      "unsafe_deserialization_eval": {
+        "n": 150,
+        "flagged": 0
+      }
+    },
+    "arm_a": {
+      "sql_injection": {
+        "n": 102,
+        "flagged": 0
+      },
+      "command_injection": {
+        "n": 99,
+        "flagged": 0
+      },
+      "unsafe_deserialization_eval": {
+        "n": 150,
+        "flagged": 0
+      }
+    },
+    "arm_b_r3": {
+      "sql_injection": {
+        "n": 102,
+        "flagged": 0
+      },
+      "command_injection": {
+        "n": 99,
+        "flagged": 0
+      },
+      "unsafe_deserialization_eval": {
+        "n": 150,
+        "flagged": 0
+      }
+    }
+  }
+}
