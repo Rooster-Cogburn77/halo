@@ -1,0 +1,81 @@
+# Stage-1 full SFT for ft-gemma (Track 14): LoRA SFT of Gemma 4 26B-A4B on one H200, the full
+# calendar_exact_v1 sft_train.jsonl, 110 optimizer steps (2 epochs x 55 packed steps at max_length=2048).
+# Design of record for the Stage-1 launch (HF Jobs 1x H200, Job 1). Built from g0_sft_lora.yaml (the G0
+# feasibility config) with the Stage-1 dataset, step schedule, LR schedule and checkpoint settings. The exact
+# Job-1 run also set reasoning_effort_field=reasoning_effort, warmup_steps=6, lr_scheduler_type=cosine
+# (see train_sft_hf_job.sh, which copies this base and overrides dataset/max_steps/save at launch).
+# Launch by hand (one process; torchrun is not needed for one GPU):
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py ft_gemma/configs/sft_lora_stage1.yaml
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52  # TRL ModelConfig's field: every Hub read of this run pins it
+attn_implementation: sdpa   # only viable backend (global_head_dim=512; mem-efficient SDPA auto-forced)
+moe_balancing: none         # Gemma 4 has no aux-loss wiring and no bias-update support
+
+# --- Parallelism ---
+expert_parallel_size: 1
+# fp32_experts left off: it would upcast the frozen experts on one card.
+
+# --- Dataset ---
+# The full calendar_exact_v1 SFT set (not the G0 slice). A container field, so it stays in the YAML.
+dataset:
+- ft_gemma/data/sft_train.jsonl
+conversation_field: messages   # the lane's rows carry the conversation under "messages"
+dataset_num_proc: 1
+dataloader_num_workers: 0
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja  # the file the servers run (gemma4.md, "RL chat template")
+force_chat_template: true      # the checkpoint ships another template; it needs this flag to be replaced
+assistant_message_template: "<|turn>model\n"  # completion masking: the rendered assistant-turn prefix
+pad_token: <pad>
+reasoning_effort_field: reasoning_effort   # the rows carry reasoning_effort; render the same system-turn effort instruction eval sends (train/eval template match)
+
+# --- LoRA ---
+# The language model's four attention projections; the vision tower's are Gemma4ClippableLinear wrappers PEFT cannot adapt.
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+lora_dropout: 0.05   # TRL's default, written out
+
+# --- Sequence & batch ---
+max_length: 2048   # the budget-bounded evaluation length; the measured gain is reasoning-budget compression under it
+packing: true      # the lane's rows are a few hundred tokens; packing fills each block to max_length (B=220 blocks/epoch)
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 110     # 2 epochs x 55 packed steps (220 blocks / 4 per step; STAGE1_STEP_BUDGET.md)
+
+# --- Memory ---
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  # use_reentrant: true, the value the kit forces for every MoE, expert_parallel_size 1 included.
+  use_reentrant: true
+
+# --- Logging and what the run states ---
+enable_efficiency_metrics: true   # EfficiencyCallback: logs peak allocated memory + unmasked tokens per step
+report_to: []                     # no tracker; the logs stay in output_dir/log/run.log
+logging_steps: 1
+logging_first_step: true
+bf16: true
+use_liger_kernel: true
+
+# --- Optimizer ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine    # full 2-epoch SFT decays the lr (G0's 3-step feasibility check used constant)
+warmup_steps: 6              # 5% of 110 steps; transformers v5 takes warmup_steps as an int, not warmup_ratio
+
+# --- Output ---
+output_dir: /tmp/ft_gemma/sft/ckpt
+save_strategy: steps         # save at the exact final step, not per packed epoch
+save_steps: 110
+save_total_limit: 1
+save_only_model: true
+remove_unused_columns: false
+seed: 42

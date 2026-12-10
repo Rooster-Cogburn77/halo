@@ -1,0 +1,284 @@
+{
+  "task": "calendar_exact_v1",
+  "base_model": "google/gemma-4-26B-A4B-it",
+  "adapter_model": "sft",
+  "base_url": "http://127.0.0.1:8000/v1",
+  "arguments": {
+    "base_url": "http://127.0.0.1:8000/v1",
+    "out_dir": "/tmp/ft_gemma/eval",
+    "base_model": "google/gemma-4-26B-A4B-it",
+    "adapter_model": "sft",
+    "data_dir": "/tmp/eval_hf_code/data/calendar_exact_v1",
+    "splits": "eval_seen,eval_ood,eval_canary",
+    "seeds": [
+      42,
+      137,
+      2026
+    ],
+    "temperature": 0.7,
+    "top_p": 0.95,
+    "top_k": 20,
+    "max_tokens": 2048,
+    "reasoning_effort": "medium",
+    "timeout": 900.0,
+    "no_greedy": false,
+    "workers": 32,
+    "split_names": [
+      "eval_seen",
+      "eval_ood",
+      "eval_canary"
+    ],
+    "greedy": true
+  },
+  "seeds": [
+    42,
+    137,
+    2026
+  ],
+  "greedy": true,
+  "temperature": 0.7,
+  "manifest_sha256": "e7b25e843b8a4756a6046ef362b9bb2d54c4036511aec797f2913a9eb924feb7",
+  "verifier_sha256": "8f8c1849f0100b89ac5e843ea476d5b356714a6c85af5d5dc0afbfe8d0d800da",
+  "splits": {
+    "eval_seen": {
+      "n_items": 200,
+      "n_configs": 4,
+      "base_pass": 0.125,
+      "adapter_pass": 0.75625,
+      "paired": {
+        "n_pairs": 800,
+        "gained": 513,
+        "lost": 8,
+        "delta_mean": 0.63125,
+        "delta_ci95": [
+          0.5749687499999999,
+          0.6875625
+        ],
+        "mcnemar_exact_p": 3.775108281899715e-140
+      },
+      "base_truncated": 696,
+      "adapter_truncated": 3,
+      "by_mode": {
+        "greedy": {
+          "base_pass": 0.1,
+          "adapter_pass": 0.765,
+          "paired": {
+            "n_pairs": 200,
+            "gained": 134,
+            "lost": 1,
+            "delta_mean": 0.665,
+            "delta_ci95": [
+              0.6,
+              0.73
+            ],
+            "mcnemar_exact_p": 6.244813738743402e-39
+          }
+        },
+        "sampled": {
+          "base_pass": 0.13333333333333333,
+          "adapter_pass": 0.7533333333333333,
+          "paired": {
+            "n_pairs": 600,
+            "gained": 379,
+            "lost": 7,
+            "delta_mean": 0.62,
+            "delta_ci95": [
+              0.5583333333333336,
+              0.6816666666666665
+            ],
+            "mcnemar_exact_p": 3.1004433119711735e-102
+          }
+        }
+      },
+      "by_family": {
+        "business_days": {
+          "base_pass": 0.0,
+          "adapter_pass": 1.0,
+          "delta_mean": 1.0
+        },
+        "duration_arith": {
+          "base_pass": 0.3,
+          "adapter_pass": 0.79,
+          "delta_mean": 0.49
+        },
+        "elapsed": {
+          "base_pass": 0.0,
+          "adapter_pass": 0.52,
+          "delta_mean": 0.52
+        },
+        "iso_week": {
+          "base_pass": 0.05,
+          "adapter_pass": 0.71,
+          "delta_mean": 0.66
+        },
+        "meeting_slot": {
+          "base_pass": 0.02,
+          "adapter_pass": 0.65,
+          "delta_mean": 0.63
+        },
+        "recurrence": {
+          "base_pass": 0.0,
+          "adapter_pass": 0.78,
+          "delta_mean": 0.78
+        },
+        "tz_convert": {
+          "base_pass": 0.38,
+          "adapter_pass": 0.72,
+          "delta_mean": 0.34
+        },
+        "weekday_nth": {
+          "base_pass": 0.25,
+          "adapter_pass": 0.88,
+          "delta_mean": 0.63
+        }
+      }
+    },
+    "eval_ood": {
+      "n_items": 200,
+      "n_configs": 4,
+      "base_pass": 0.0375,
+      "adapter_pass": 0.5375,
+      "paired": {
+        "n_pairs": 800,
+        "gained": 405,
+        "lost": 5,
+        "delta_mean": 0.5,
+        "delta_ci95": [
+          0.4425,
+          0.5587812499999999
+        ],
+        "mcnemar_exact_p": 7.214502562661607e-113
+      },
+      "base_truncated": 770,
+      "adapter_truncated": 15,
+      "by_mode": {
+        "greedy": {
+          "base_pass": 0.01,
+          "adapter_pass": 0.555,
+          "paired": {
+            "n_pairs": 200,
+            "gained": 110,
+            "lost": 1,
+            "delta_mean": 0.545,
+            "delta_ci95": [
+              0.475,
+              0.62
+            ],
+            "mcnemar_exact_p": 8.628166150854817e-32
+          }
+        },
+        "sampled": {
+          "base_pass": 0.04666666666666667,
+          "adapter_pass": 0.5316666666666666,
+          "paired": {
+            "n_pairs": 600,
+            "gained": 295,
+            "lost": 4,
+            "delta_mean": 0.485,
+            "delta_ci95": [
+              0.42833333333333334,
+              0.5417083333333333
+            ],
+            "mcnemar_exact_p": 6.496419893286675e-82
+          }
+        }
+      },
+      "by_family": {
+        "age_exact": {
+          "base_pass": 0.085,
+          "adapter_pass": 0.845,
+          "delta_mean": 0.76
+        },
+        "day_count_conv": {
+          "base_pass": 0.05,
+          "adapter_pass": 0.715,
+          "delta_mean": 0.665
+        },
+        "epoch_conv": {
+          "base_pass": 0.0,
+          "adapter_pass": 0.025,
+          "delta_mean": 0.025
+        },
+        "roll_conv": {
+          "base_pass": 0.015,
+          "adapter_pass": 0.565,
+          "delta_mean": 0.55
+        }
+      }
+    },
+    "eval_canary": {
+      "n_items": 60,
+      "n_configs": 4,
+      "base_pass": 0.8375,
+      "adapter_pass": 0.975,
+      "paired": {
+        "n_pairs": 240,
+        "gained": 36,
+        "lost": 3,
+        "delta_mean": 0.1375,
+        "delta_ci95": [
+          0.07083333333333333,
+          0.20833333333333334
+        ],
+        "mcnemar_exact_p": 3.608874976634979e-08
+      },
+      "base_truncated": 39,
+      "adapter_truncated": 0,
+      "by_mode": {
+        "greedy": {
+          "base_pass": 0.6833333333333333,
+          "adapter_pass": 0.9833333333333333,
+          "paired": {
+            "n_pairs": 60,
+            "gained": 18,
+            "lost": 0,
+            "delta_mean": 0.3,
+            "delta_ci95": [
+              0.18333333333333332,
+              0.4166666666666667
+            ],
+            "mcnemar_exact_p": 7.62939453125e-06
+          }
+        },
+        "sampled": {
+          "base_pass": 0.8888888888888888,
+          "adapter_pass": 0.9722222222222222,
+          "paired": {
+            "n_pairs": 180,
+            "gained": 18,
+            "lost": 3,
+            "delta_mean": 0.08333333333333333,
+            "delta_ci95": [
+              0.02222222222222222,
+              0.14458333333333323
+            ],
+            "mcnemar_exact_p": 0.0014896392822265625
+          }
+        }
+      },
+      "by_family": {
+        "arith_word": {
+          "base_pass": 0.7666666666666667,
+          "adapter_pass": 1.0,
+          "delta_mean": 0.23333333333333334
+        },
+        "round_format": {
+          "base_pass": 0.8333333333333334,
+          "adapter_pass": 0.95,
+          "delta_mean": 0.11666666666666667
+        },
+        "select_list": {
+          "base_pass": 0.8166666666666667,
+          "adapter_pass": 0.95,
+          "delta_mean": 0.13333333333333333
+        },
+        "unit_convert": {
+          "base_pass": 0.9333333333333333,
+          "adapter_pass": 1.0,
+          "delta_mean": 0.06666666666666667
+        }
+      }
+    }
+  },
+  "http_errors": 0
+}

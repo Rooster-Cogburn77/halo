@@ -1,0 +1,13 @@
+{
+  "task": "calendar_exact_v1",
+  "files": {
+    "results.json": {
+      "sha256": "c428c4c30fd29c75f64311826bb3aa819cd823644f48e08158dfdee058bd9c7c",
+      "bytes": 7173
+    },
+    "verdicts.jsonl": {
+      "sha256": "920f8514581fddfe067b6024fb623b933c19713d3dd485f0dbe2c5278ddc3f7b",
+      "bytes": 9811312
+    }
+  }
+}

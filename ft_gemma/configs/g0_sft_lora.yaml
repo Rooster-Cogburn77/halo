@@ -1,0 +1,88 @@
+# G0 feasibility check for ft-gemma (Track 14): LoRA SFT of Gemma 4 26B-A4B on one H100 80 GB at expert_parallel_size 1.
+# Design of record, sections 5 and 8. jobs/g0.sh runs it twice, three optimizer steps each, overriding on the command
+# line: --max_length=512 --output_dir=/tmp/ft_gemma/g0/sft_512, then --max_length=2048 --output_dir=/tmp/ft_gemma/g0/sft_2048.
+# Launch by hand (one process; torchrun is not needed for one GPU, human-docs/cli.md "The CLI picks the launcher"):
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py ft_gemma/configs/g0_sft_lora.yaml \
+#     --max_length=512 --output_dir=/tmp/ft_gemma/g0/sft_512
+# Built from examples/sft/gemma4/gemma4-26b-a4b-ultrachat-ep.yaml (the model's own recipe) and
+# examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml (the kit's single-GPU LoRA example).
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52  # TRL ModelConfig's field: every Hub read of this run pins it
+attn_implementation: sdpa   # only viable backend (global_head_dim=512; mem-efficient SDPA auto-forced)
+moe_balancing: none         # Gemma 4 has no aux-loss wiring and no bias-update support
+
+# --- Parallelism ---
+expert_parallel_size: 1
+# fp32_experts left off: it would upcast the frozen experts, most of the 48 GiB of weights, on one card.
+
+# --- Dataset ---
+# Written by jobs/make_g0_rows.py --sft-out before the run. A container field, so it stays in the YAML: the kit refuses
+# --dataset on the command line (agent-docs/reference/configuration-reference.md, "CLI overrides").
+dataset:
+- /tmp/ft_gemma/g0/data/g0_sft_slice.jsonl
+conversation_field: messages   # the lane's rows carry the conversation under "messages"
+dataset_num_proc: 1             # a few hundred rows: no map workers to spawn
+dataloader_num_workers: 0
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja  # the file the servers run (gemma4.md, "RL chat template")
+force_chat_template: true      # the checkpoint ships another template; it needs this flag to be replaced
+assistant_message_template: "<|turn>model\n"  # completion masking: the rendered assistant-turn prefix
+pad_token: <pad>
+
+# --- LoRA ---
+# The language model's four attention projections. The vision tower's same-named projections are Gemma4ClippableLinear
+# wrappers PEFT cannot adapt; the kit excludes them from injection with a warning naming the count
+# (agent-docs/optimization/peft.md, "Targets PEFT cannot adapt"; agent-docs/models/gemma4.md).
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+lora_dropout: 0.05   # TRL's default, written out
+
+# --- Sequence & batch ---
+max_length: 2048   # G0 overrides it on the command line to 512 for its first run
+packing: true      # the lane's rows are a few hundred tokens; packing fills each block to max_length, so a step at
+                   # max_length 2048 really runs 2048 tokens (agent-docs/training-methods/sft.md: "packing packs short
+                   # rows into fixed max_length blocks"). A row over max_length is dropped, never truncated.
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+max_steps: 3
+
+# --- Memory ---
+gradient_checkpointing: true   # TRL's default is on as well; written out because G0 measures with it
+gradient_checkpointing_kwargs:
+  # use_reentrant: true, the value the kit forces for every MoE, expert_parallel_size 1 included:
+  # uses_reentrant_checkpointing (halo/trainers/parallelism/ep_layers.py) returns True whenever the model config has
+  # routed experts, and resolve_use_reentrant overrides a configured false with a warning. Reason, from
+  # agent-docs/optimization/flash-attention.md ("Gradient checkpointing with EP"): a MoE routes in its recompute, and
+  # non-reentrant checkpointing rejects the routing shapes that change when a recompute flips a near-tie pick.
+  # agent-docs/reference/troubleshooting.md says "Do not pin false". The kit's Gemma 4 offline-GRPO example writes true.
+  use_reentrant: true
+
+# --- Logging and what the run states ---
+enable_efficiency_metrics: true   # EfficiencyCallback: the only place Halo logs peak allocated memory per step
+report_to: []                     # no tracker; the logs stay in output_dir/log/run.log
+logging_steps: 1
+logging_first_step: true
+bf16: true                 # the toolkit's default, written out so the measured run states it
+use_liger_kernel: true     # the toolkit's default, written out so the measured run states it
+
+# --- Optimizer ---
+learning_rate: 1.0e-04
+lr_scheduler_type: constant   # a three-step check: every step runs at the stated learning rate
+warmup_steps: 0
+
+# --- Output ---
+output_dir: /tmp/ft_gemma/g0/sft
+save_strategy: "no"        # a feasibility check saves nothing
+save_only_model: true
+remove_unused_columns: false
+seed: 42

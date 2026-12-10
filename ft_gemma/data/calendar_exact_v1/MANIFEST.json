@@ -1,0 +1,1206 @@
+{
+  "task": "calendar_exact_v1",
+  "generator_file": "generate_data.py",
+  "generator_sha256": "a871a154aeb0001264776779ff9b8265ce546999f9d6a5ffa40f40f582841451",
+  "verifier_file": "calendar_exact.py",
+  "verifier_sha256": "8f8c1849f0100b89ac5e843ea476d5b356714a6c85af5d5dc0afbfe8d0d800da",
+  "arguments": {
+    "scale": "full",
+    "seed": 20260401
+  },
+  "python_version": "3.12.3",
+  "tz_database_version": "2025b",
+  "tz_database_source_line": "# version 2025b",
+  "complete": true,
+  "skipped_families": [],
+  "zone_count": 492,
+  "zone_pools": {
+    "sft_train": [
+      "America/Atikokan",
+      "Australia/North",
+      "Africa/Asmera",
+      "Canada/Mountain",
+      "Africa/Johannesburg",
+      "US/Indiana-Starke",
+      "Asia/Aqtau",
+      "Asia/Pyongyang",
+      "Antarctica/Rothera",
+      "Africa/Ouagadougou",
+      "Antarctica/South_Pole",
+      "America/Paramaribo",
+      "America/Iqaluit",
+      "America/Eirunepe",
+      "America/Dawson_Creek",
+      "America/Lima",
+      "Europe/Skopje",
+      "Europe/Bratislava",
+      "America/Hermosillo",
+      "Asia/Tomsk",
+      "Canada/Eastern",
+      "Atlantic/Canary",
+      "Canada/Saskatchewan",
+      "Asia/Hovd",
+      "Pacific/Norfolk",
+      "America/Grand_Turk",
+      "Australia/Eucla",
+      "Asia/Beirut",
+      "Indian/Kerguelen",
+      "America/Moncton",
+      "US/Hawaii",
+      "Pacific/Samoa",
+      "Asia/Hong_Kong",
+      "America/Jamaica",
+      "America/Caracas",
+      "Asia/Singapore",
+      "America/Yakutat",
+      "America/Boa_Vista",
+      "Europe/Brussels",
+      "America/Guadeloupe",
+      "Antarctica/Troll",
+      "Pacific/Efate",
+      "US/Mountain",
+      "Africa/Kampala",
+      "America/Knox_IN",
+      "Mexico/BajaSur",
+      "Pacific/Nauru",
+      "Asia/Chungking",
+      "Europe/Athens",
+      "Atlantic/Cape_Verde",
+      "Europe/Budapest",
+      "America/Nassau",
+      "Africa/Bissau",
+      "Asia/Tehran",
+      "America/Miquelon",
+      "America/Montevideo",
+      "US/Samoa",
+      "Europe/Belfast",
+      "America/Los_Angeles",
+      "Europe/Malta",
+      "Asia/Amman",
+      "Asia/Bahrain",
+      "Asia/Pontianak",
+      "Africa/Asmara",
+      "America/Anguilla",
+      "Pacific/Noumea",
+      "Africa/Monrovia",
+      "America/Cambridge_Bay",
+      "Australia/Canberra",
+      "Asia/Rangoon",
+      "America/Cancun",
+      "Asia/Qatar",
+      "Europe/Bucharest",
+      "Pacific/Chatham",
+      "Asia/Harbin",
+      "Africa/Timbuktu",
+      "Asia/Thimbu",
+      "America/Maceio",
+      "America/Belem",
+      "Asia/Aqtobe",
+      "Asia/Baku",
+      "Europe/Lisbon",
+      "Europe/Jersey",
+      "America/St_Barthelemy",
+      "Europe/Sofia",
+      "America/Kralendijk",
+      "Asia/Dili",
+      "Europe/Saratov",
+      "Asia/Kamchatka",
+      "Asia/Kashgar",
+      "America/Matamoros",
+      "Europe/Zurich",
+      "Asia/Kathmandu",
+      "Pacific/Majuro",
+      "America/Guayaquil",
+      "Pacific/Funafuti",
+      "US/Arizona",
+      "Asia/Yangon",
+      "Pacific/Johnston"
+    ],
+    "bon_prompts": [
+      "Europe/Kyiv",
+      "Australia/Lindeman",
+      "Pacific/Guadalcanal",
+      "America/Curacao",
+      "Pacific/Ponape",
+      "Europe/Vatican",
+      "America/Indianapolis",
+      "America/Goose_Bay",
+      "Australia/West",
+      "Canada/Newfoundland",
+      "Asia/Shanghai",
+      "America/Martinique",
+      "Atlantic/Reykjavik",
+      "Asia/Macau",
+      "Africa/Luanda",
+      "Asia/Muscat",
+      "Asia/Katmandu",
+      "US/Central",
+      "Africa/Tunis",
+      "America/Menominee",
+      "Africa/Mogadishu",
+      "Pacific/Gambier",
+      "America/Metlakatla",
+      "America/Bogota",
+      "Atlantic/St_Helena",
+      "Asia/Hebron",
+      "Asia/Kabul",
+      "Asia/Tbilisi",
+      "Indian/Mahe",
+      "Pacific/Auckland",
+      "Europe/Mariehamn",
+      "Pacific/Saipan",
+      "America/Rankin_Inlet",
+      "America/Noronha",
+      "America/Louisville",
+      "America/Coyhaique",
+      "Asia/Thimphu",
+      "America/Detroit",
+      "Asia/Tel_Aviv",
+      "Mexico/General",
+      "US/Eastern",
+      "Africa/Bujumbura",
+      "Europe/Kirov",
+      "America/Monterrey",
+      "Africa/Lusaka",
+      "Europe/Busingen",
+      "Asia/Istanbul",
+      "America/Grenada",
+      "Africa/Algiers",
+      "Atlantic/South_Georgia",
+      "Pacific/Bougainville",
+      "Australia/Adelaide",
+      "America/Cordoba",
+      "Asia/Macao",
+      "America/Toronto",
+      "Africa/Ceuta",
+      "Atlantic/Faeroe",
+      "Australia/ACT",
+      "America/Santiago",
+      "Africa/Dakar",
+      "America/Yellowknife",
+      "Africa/Maputo",
+      "Asia/Jayapura",
+      "Europe/Guernsey",
+      "Asia/Barnaul",
+      "America/Virgin",
+      "Africa/Juba",
+      "Europe/Amsterdam",
+      "Pacific/Yap",
+      "Australia/Hobart",
+      "Europe/London",
+      "Pacific/Fiji",
+      "America/Porto_Acre",
+      "America/Glace_Bay",
+      "Europe/Warsaw",
+      "Europe/Isle_of_Man",
+      "Indian/Chagos",
+      "Europe/San_Marino",
+      "Asia/Jerusalem",
+      "Asia/Phnom_Penh",
+      "Europe/Dublin",
+      "America/Rosario",
+      "Europe/Podgorica",
+      "Asia/Choibalsan",
+      "Canada/Yukon",
+      "America/Catamarca",
+      "America/St_Thomas",
+      "Europe/Copenhagen",
+      "Africa/Windhoek",
+      "Indian/Maldives",
+      "Africa/Casablanca",
+      "Europe/Tirane",
+      "Africa/Ndjamena",
+      "Australia/Yancowinna",
+      "America/Mendoza",
+      "Brazil/Acre",
+      "America/New_York",
+      "America/Santo_Domingo",
+      "Europe/Simferopol"
+    ],
+    "calibration": [
+      "America/Anchorage",
+      "America/Edmonton",
+      "Pacific/Niue",
+      "America/Coral_Harbour",
+      "America/Jujuy",
+      "Pacific/Kwajalein",
+      "Asia/Srednekolymsk",
+      "America/Scoresbysund",
+      "Australia/Lord_Howe",
+      "Asia/Yakutsk",
+      "Mexico/BajaNorte",
+      "Asia/Ujung_Pandang",
+      "America/Santa_Isabel",
+      "America/St_Lucia",
+      "America/Manaus",
+      "America/Adak",
+      "Asia/Almaty",
+      "Pacific/Honolulu",
+      "Asia/Chita",
+      "Asia/Ust-Nera",
+      "Brazil/DeNoronha",
+      "America/Chicago",
+      "Europe/Prague",
+      "America/Panama",
+      "Africa/Harare",
+      "America/Rainy_River",
+      "America/Sitka",
+      "Africa/Porto-Novo",
+      "Asia/Nicosia",
+      "America/Lower_Princes",
+      "Indian/Reunion",
+      "Asia/Taipei",
+      "Australia/LHI",
+      "America/Belize",
+      "America/Pangnirtung",
+      "Indian/Comoro",
+      "Asia/Seoul",
+      "Antarctica/Davis",
+      "Pacific/Easter",
+      "America/Montserrat",
+      "Asia/Ulaanbaatar",
+      "Antarctica/Vostok",
+      "America/Cayman",
+      "Pacific/Pohnpei",
+      "America/Dominica",
+      "Africa/Lagos",
+      "Australia/NSW",
+      "Pacific/Palau",
+      "Europe/Helsinki",
+      "Europe/Oslo",
+      "Atlantic/Madeira",
+      "America/St_Kitts",
+      "Europe/Paris",
+      "Europe/Rome",
+      "Australia/Currie",
+      "Africa/Nairobi",
+      "Africa/Bamako",
+      "Africa/Djibouti",
+      "America/Fortaleza",
+      "Europe/Nicosia",
+      "Australia/Queensland",
+      "Asia/Manila",
+      "America/Resolute",
+      "Australia/Brisbane",
+      "Pacific/Rarotonga",
+      "Africa/Kigali",
+      "Atlantic/Bermuda",
+      "Asia/Kolkata",
+      "America/Thunder_Bay",
+      "Asia/Irkutsk",
+      "Africa/Maseru",
+      "America/Recife",
+      "Africa/Douala",
+      "Pacific/Pago_Pago",
+      "Asia/Atyrau",
+      "America/Guyana",
+      "Asia/Kuching",
+      "Asia/Riyadh",
+      "Asia/Yekaterinburg",
+      "America/Nipigon",
+      "Africa/Freetown",
+      "Australia/South",
+      "Europe/Astrakhan",
+      "America/Tortola",
+      "Africa/Malabo",
+      "Europe/Kiev",
+      "Asia/Novosibirsk",
+      "Asia/Dhaka",
+      "Asia/Ho_Chi_Minh",
+      "Atlantic/Faroe",
+      "Asia/Baghdad",
+      "Europe/Uzhgorod",
+      "Indian/Antananarivo",
+      "Asia/Calcutta",
+      "Pacific/Tongatapu",
+      "Europe/Tallinn",
+      "America/St_Vincent",
+      "America/Cuiaba"
+    ],
+    "eval_seen": [
+      "Atlantic/Azores",
+      "America/Vancouver",
+      "Europe/Minsk",
+      "Antarctica/Syowa",
+      "Africa/Niamey",
+      "Pacific/Midway",
+      "America/Nome",
+      "Europe/Ulyanovsk",
+      "America/La_Paz",
+      "Pacific/Truk",
+      "Asia/Dacca",
+      "America/Port-au-Prince",
+      "Asia/Colombo",
+      "America/Nuuk",
+      "Africa/Lubumbashi",
+      "Europe/Volgograd",
+      "Europe/Samara",
+      "America/Swift_Current",
+      "Asia/Sakhalin",
+      "America/Fort_Nelson",
+      "Asia/Khandyga",
+      "America/Ciudad_Juarez",
+      "Asia/Krasnoyarsk",
+      "Europe/Riga",
+      "America/Creston",
+      "Pacific/Fakaofo",
+      "America/Asuncion",
+      "Europe/Madrid",
+      "Asia/Karachi",
+      "America/Juneau",
+      "Africa/Khartoum",
+      "Europe/Zagreb",
+      "America/Campo_Grande",
+      "Europe/Belgrade",
+      "America/Blanc-Sablon",
+      "Asia/Kuwait",
+      "America/Dawson",
+      "Europe/Ljubljana",
+      "America/Mazatlan",
+      "America/Barbados",
+      "Europe/Monaco",
+      "America/Tijuana",
+      "America/Guatemala",
+      "Asia/Tokyo",
+      "Europe/Berlin",
+      "America/Aruba",
+      "Asia/Saigon",
+      "America/Port_of_Spain",
+      "Australia/Tasmania",
+      "America/Halifax",
+      "America/Tegucigalpa",
+      "Africa/Brazzaville",
+      "Europe/Vaduz",
+      "America/Santarem",
+      "Asia/Famagusta",
+      "Indian/Christmas",
+      "Asia/Anadyr",
+      "US/Aleutian",
+      "Asia/Magadan",
+      "Asia/Oral",
+      "Asia/Vientiane",
+      "Canada/Pacific",
+      "America/Punta_Arenas",
+      "Africa/Blantyre",
+      "Africa/Libreville",
+      "Atlantic/Jan_Mayen",
+      "America/Thule",
+      "America/Danmarkshavn",
+      "Africa/Banjul",
+      "Asia/Novokuznetsk",
+      "US/East-Indiana",
+      "America/Bahia_Banderas",
+      "Asia/Bishkek",
+      "Antarctica/DumontDUrville",
+      "Asia/Bangkok",
+      "Pacific/Wake",
+      "America/Godthab",
+      "America/Boise",
+      "America/Inuvik",
+      "Asia/Urumqi",
+      "Asia/Yerevan",
+      "America/Puerto_Rico",
+      "Africa/Sao_Tome",
+      "America/Mexico_City",
+      "Asia/Qostanay",
+      "Europe/Kaliningrad",
+      "Pacific/Marquesas",
+      "America/Whitehorse",
+      "America/Marigot",
+      "America/Cayenne",
+      "Asia/Gaza",
+      "Asia/Kuala_Lumpur",
+      "America/Buenos_Aires",
+      "America/St_Johns",
+      "Australia/Melbourne",
+      "Chile/EasterIsland",
+      "Australia/Darwin",
+      "Asia/Aden"
+    ],
+    "eval_ood": [
+      "Chile/Continental",
+      "US/Pacific",
+      "Africa/Tripoli",
+      "Africa/Abidjan",
+      "Asia/Jakarta",
+      "Canada/Atlantic",
+      "America/Denver",
+      "Pacific/Tarawa",
+      "Europe/Chisinau",
+      "Africa/Mbabane",
+      "America/Winnipeg",
+      "America/Porto_Velho",
+      "America/Merida",
+      "Europe/Gibraltar",
+      "Europe/Tiraspol",
+      "Europe/Istanbul",
+      "Asia/Ashkhabad",
+      "Pacific/Galapagos",
+      "Antarctica/McMurdo",
+      "Atlantic/Stanley",
+      "Pacific/Kanton",
+      "Europe/Vienna",
+      "Indian/Mayotte",
+      "Asia/Ashgabat",
+      "Australia/Sydney",
+      "Antarctica/Macquarie",
+      "Asia/Vladivostok",
+      "America/Bahia",
+      "Africa/Accra",
+      "Africa/Bangui",
+      "America/Chihuahua",
+      "Europe/Luxembourg",
+      "Africa/El_Aaiun",
+      "Pacific/Chuuk",
+      "Pacific/Kiritimati",
+      "Canada/Central",
+      "Africa/Addis_Ababa",
+      "America/Antigua",
+      "Antarctica/Casey",
+      "America/Rio_Branco",
+      "Asia/Tashkent",
+      "US/Alaska",
+      "Africa/Cairo",
+      "America/Atka",
+      "America/Havana",
+      "Arctic/Longyearbyen",
+      "Asia/Makassar",
+      "Africa/Gaborone",
+      "America/Fort_Wayne",
+      "Asia/Damascus",
+      "Europe/Vilnius",
+      "Asia/Dushanbe",
+      "Pacific/Pitcairn",
+      "Africa/Kinshasa",
+      "America/Shiprock",
+      "Brazil/East",
+      "Asia/Qyzylorda",
+      "Pacific/Tahiti",
+      "Africa/Conakry",
+      "Australia/Victoria",
+      "Asia/Dubai",
+      "Pacific/Apia",
+      "Asia/Brunei",
+      "America/Montreal",
+      "Africa/Lome",
+      "America/El_Salvador",
+      "America/Phoenix",
+      "Pacific/Guam",
+      "Europe/Andorra",
+      "Indian/Mauritius",
+      "Europe/Moscow",
+      "Asia/Samarkand",
+      "Brazil/West",
+      "America/Araguaina",
+      "Europe/Zaporozhye",
+      "America/Regina",
+      "Pacific/Port_Moresby",
+      "Africa/Nouakchott",
+      "Pacific/Kosrae",
+      "Europe/Sarajevo",
+      "US/Michigan",
+      "Pacific/Wallis",
+      "America/Ensenada",
+      "Asia/Chongqing",
+      "America/Sao_Paulo",
+      "America/Managua",
+      "Pacific/Enderbury",
+      "America/Ojinaga",
+      "Asia/Omsk",
+      "Africa/Dar_es_Salaam",
+      "America/Costa_Rica",
+      "Europe/Stockholm",
+      "Australia/Broken_Hill",
+      "Antarctica/Mawson",
+      "Australia/Perth",
+      "Indian/Cocos",
+      "Antarctica/Palmer",
+      "Asia/Ulan_Bator"
+    ]
+  },
+  "year_windows": {
+    "sft_train": [
+      2001,
+      2009
+    ],
+    "bon_prompts": [
+      2001,
+      2009
+    ],
+    "calibration": [
+      1991,
+      1999
+    ],
+    "eval_seen": [
+      2011,
+      2019
+    ],
+    "eval_ood": [
+      2020,
+      2025
+    ],
+    "eval_canary": [
+      1985,
+      1989
+    ]
+  },
+  "day_parity": {
+    "sft_train": 0,
+    "bon_prompts": 1
+  },
+  "split_families": {
+    "sft_train": [
+      "duration_arith",
+      "business_days",
+      "tz_convert",
+      "weekday_nth",
+      "iso_week",
+      "elapsed",
+      "recurrence",
+      "meeting_slot"
+    ],
+    "bon_prompts": [
+      "duration_arith",
+      "business_days",
+      "tz_convert",
+      "weekday_nth",
+      "iso_week",
+      "elapsed",
+      "recurrence",
+      "meeting_slot"
+    ],
+    "calibration": [
+      "duration_arith",
+      "business_days",
+      "tz_convert",
+      "weekday_nth",
+      "iso_week",
+      "elapsed",
+      "recurrence",
+      "meeting_slot"
+    ],
+    "eval_seen": [
+      "duration_arith",
+      "business_days",
+      "tz_convert",
+      "weekday_nth",
+      "iso_week",
+      "elapsed",
+      "recurrence",
+      "meeting_slot"
+    ],
+    "eval_ood": [
+      "day_count_conv",
+      "roll_conv",
+      "epoch_conv",
+      "age_exact"
+    ],
+    "eval_canary": [
+      "arith_word",
+      "round_format",
+      "unit_convert",
+      "select_list"
+    ]
+  },
+  "per_family_count": {
+    "sft_train": 150,
+    "bon_prompts": 50,
+    "calibration": 20,
+    "eval_seen": 25,
+    "eval_ood": 50,
+    "eval_canary": 15
+  },
+  "level_counts": {
+    "sft_train": {
+      "simple": 50,
+      "moderate": 50,
+      "challenging": 50
+    },
+    "bon_prompts": {
+      "simple": 17,
+      "moderate": 17,
+      "challenging": 16
+    },
+    "calibration": {
+      "simple": 7,
+      "moderate": 7,
+      "challenging": 6
+    },
+    "eval_seen": {
+      "simple": 9,
+      "moderate": 8,
+      "challenging": 8
+    },
+    "eval_ood": {
+      "simple": 17,
+      "moderate": 17,
+      "challenging": 16
+    },
+    "eval_canary": {
+      "simple": 5,
+      "moderate": 5,
+      "challenging": 5
+    }
+  },
+  "instruction_sentences": {
+    "date": " End your reply with exactly one line of the form `ANSWER: YYYY-MM-DD`.",
+    "datetime": " End your reply with exactly one line of the form `ANSWER: YYYY-MM-DDTHH:MM`.",
+    "instant": " End your reply with exactly one line of the form `ANSWER: YYYY-MM-DDTHH:MM:SSZ`.",
+    "int": " End your reply with exactly one line of the form `ANSWER: <integer>`.",
+    "enum": " End your reply with exactly one line of the form `ANSWER: <one word from the list>`."
+  },
+  "item_keys": [
+    "item_id",
+    "split",
+    "family",
+    "level",
+    "answer_type",
+    "gold",
+    "enum",
+    "params",
+    "question",
+    "reasoning",
+    "uniqueness_key",
+    "zones",
+    "holidays",
+    "names",
+    "date_atoms"
+  ],
+  "params_schema": "README.md, heading params",
+  "splits": {
+    "sft_train": {
+      "file": "sft_train.jsonl",
+      "rows": 1200,
+      "sha256": "277f2f4fa27f2cd7e5970809700c0463a12abda733ce4a5df21a3368713c2e15",
+      "bytes": 1580540,
+      "solver_agreement": {
+        "rows": 1200,
+        "agreed": 1200
+      },
+      "skipped_families": [],
+      "family_counts": {
+        "business_days": 150,
+        "duration_arith": 150,
+        "elapsed": 150,
+        "iso_week": 150,
+        "meeting_slot": 150,
+        "recurrence": 150,
+        "tz_convert": 150,
+        "weekday_nth": 150
+      },
+      "level_counts": {
+        "challenging": 400,
+        "moderate": 400,
+        "simple": 400
+      },
+      "answer_type_counts": {
+        "date": 450,
+        "datetime": 450,
+        "enum": 75,
+        "int": 225
+      },
+      "family_level_counts": {
+        "business_days": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "duration_arith": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "elapsed": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "iso_week": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "meeting_slot": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "recurrence": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "tz_convert": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        },
+        "weekday_nth": {
+          "challenging": 50,
+          "moderate": 50,
+          "simple": 50
+        }
+      },
+      "family_answer_types": {
+        "business_days": {
+          "date": 150
+        },
+        "duration_arith": {
+          "datetime": 150
+        },
+        "elapsed": {
+          "int": 150
+        },
+        "iso_week": {
+          "int": 75,
+          "date": 75
+        },
+        "meeting_slot": {
+          "datetime": 150
+        },
+        "recurrence": {
+          "date": 150
+        },
+        "tz_convert": {
+          "datetime": 150
+        },
+        "weekday_nth": {
+          "date": 75,
+          "enum": 75
+        }
+      }
+    },
+    "bon_prompts": {
+      "file": "bon_prompts.jsonl",
+      "rows": 400,
+      "sha256": "b9025917577969b97d0ae4d62c2590f5a44a1682743e850302a08a4d8705bfaf",
+      "bytes": 527800,
+      "solver_agreement": {
+        "rows": 400,
+        "agreed": 400
+      },
+      "skipped_families": [],
+      "family_counts": {
+        "business_days": 50,
+        "duration_arith": 50,
+        "elapsed": 50,
+        "iso_week": 50,
+        "meeting_slot": 50,
+        "recurrence": 50,
+        "tz_convert": 50,
+        "weekday_nth": 50
+      },
+      "level_counts": {
+        "challenging": 128,
+        "moderate": 136,
+        "simple": 136
+      },
+      "answer_type_counts": {
+        "date": 150,
+        "datetime": 150,
+        "enum": 24,
+        "int": 76
+      },
+      "family_level_counts": {
+        "business_days": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "duration_arith": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "elapsed": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "iso_week": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "meeting_slot": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "recurrence": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "tz_convert": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "weekday_nth": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        }
+      },
+      "family_answer_types": {
+        "business_days": {
+          "date": 50
+        },
+        "duration_arith": {
+          "datetime": 50
+        },
+        "elapsed": {
+          "int": 50
+        },
+        "iso_week": {
+          "int": 26,
+          "date": 24
+        },
+        "meeting_slot": {
+          "datetime": 50
+        },
+        "recurrence": {
+          "date": 50
+        },
+        "tz_convert": {
+          "datetime": 50
+        },
+        "weekday_nth": {
+          "date": 26,
+          "enum": 24
+        }
+      }
+    },
+    "calibration": {
+      "file": "calibration.jsonl",
+      "rows": 160,
+      "sha256": "da78e37c6f399e5f1304fc5f7d30df82eda66d8654c4bafbafd7b4bf19b24560",
+      "bytes": 210429,
+      "solver_agreement": {
+        "rows": 160,
+        "agreed": 160
+      },
+      "skipped_families": [],
+      "family_counts": {
+        "business_days": 20,
+        "duration_arith": 20,
+        "elapsed": 20,
+        "iso_week": 20,
+        "meeting_slot": 20,
+        "recurrence": 20,
+        "tz_convert": 20,
+        "weekday_nth": 20
+      },
+      "level_counts": {
+        "challenging": 48,
+        "moderate": 56,
+        "simple": 56
+      },
+      "answer_type_counts": {
+        "date": 60,
+        "datetime": 60,
+        "enum": 9,
+        "int": 31
+      },
+      "family_level_counts": {
+        "business_days": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "duration_arith": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "elapsed": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "iso_week": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "meeting_slot": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "recurrence": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "tz_convert": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        },
+        "weekday_nth": {
+          "challenging": 6,
+          "moderate": 7,
+          "simple": 7
+        }
+      },
+      "family_answer_types": {
+        "business_days": {
+          "date": 20
+        },
+        "duration_arith": {
+          "datetime": 20
+        },
+        "elapsed": {
+          "int": 20
+        },
+        "iso_week": {
+          "int": 11,
+          "date": 9
+        },
+        "meeting_slot": {
+          "datetime": 20
+        },
+        "recurrence": {
+          "date": 20
+        },
+        "tz_convert": {
+          "datetime": 20
+        },
+        "weekday_nth": {
+          "date": 11,
+          "enum": 9
+        }
+      }
+    },
+    "eval_seen": {
+      "file": "eval_seen.jsonl",
+      "rows": 200,
+      "sha256": "1bf5c53538b6b4839ff77ccc4a37f26337371b33ac101da863b5ef667f088791",
+      "bytes": 266170,
+      "solver_agreement": {
+        "rows": 200,
+        "agreed": 200
+      },
+      "skipped_families": [],
+      "family_counts": {
+        "business_days": 25,
+        "duration_arith": 25,
+        "elapsed": 25,
+        "iso_week": 25,
+        "meeting_slot": 25,
+        "recurrence": 25,
+        "tz_convert": 25,
+        "weekday_nth": 25
+      },
+      "level_counts": {
+        "challenging": 64,
+        "moderate": 64,
+        "simple": 72
+      },
+      "answer_type_counts": {
+        "date": 75,
+        "datetime": 75,
+        "enum": 12,
+        "int": 38
+      },
+      "family_level_counts": {
+        "business_days": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "duration_arith": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "elapsed": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "iso_week": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "meeting_slot": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "recurrence": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "tz_convert": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        },
+        "weekday_nth": {
+          "challenging": 8,
+          "moderate": 8,
+          "simple": 9
+        }
+      },
+      "family_answer_types": {
+        "business_days": {
+          "date": 25
+        },
+        "duration_arith": {
+          "datetime": 25
+        },
+        "elapsed": {
+          "int": 25
+        },
+        "iso_week": {
+          "int": 13,
+          "date": 12
+        },
+        "meeting_slot": {
+          "datetime": 25
+        },
+        "recurrence": {
+          "date": 25
+        },
+        "tz_convert": {
+          "datetime": 25
+        },
+        "weekday_nth": {
+          "date": 13,
+          "enum": 12
+        }
+      }
+    },
+    "eval_ood": {
+      "file": "eval_ood.jsonl",
+      "rows": 200,
+      "sha256": "5fa75f8d3d235533f17203b56d136e134c7dbd8ab4546c5ee41014f95b7d6e39",
+      "bytes": 223152,
+      "solver_agreement": {
+        "rows": 200,
+        "agreed": 200
+      },
+      "skipped_families": [],
+      "family_counts": {
+        "age_exact": 50,
+        "day_count_conv": 50,
+        "epoch_conv": 50,
+        "roll_conv": 50
+      },
+      "level_counts": {
+        "challenging": 64,
+        "moderate": 68,
+        "simple": 68
+      },
+      "answer_type_counts": {
+        "date": 50,
+        "instant": 12,
+        "int": 138
+      },
+      "family_level_counts": {
+        "age_exact": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "day_count_conv": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "epoch_conv": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        },
+        "roll_conv": {
+          "challenging": 16,
+          "moderate": 17,
+          "simple": 17
+        }
+      },
+      "family_answer_types": {
+        "age_exact": {
+          "int": 50
+        },
+        "day_count_conv": {
+          "int": 50
+        },
+        "epoch_conv": {
+          "int": 38,
+          "instant": 12
+        },
+        "roll_conv": {
+          "date": 50
+        }
+      }
+    },
+    "eval_canary": {
+      "file": "eval_canary.jsonl",
+      "rows": 60,
+      "sha256": "56d275bc71f95f1663f1cde25c4f3f850920727b782fbe711034cb090680a040",
+      "bytes": 42323,
+      "solver_agreement": {
+        "rows": 60,
+        "agreed": 60
+      },
+      "skipped_families": [],
+      "family_counts": {
+        "arith_word": 15,
+        "round_format": 15,
+        "select_list": 15,
+        "unit_convert": 15
+      },
+      "level_counts": {
+        "challenging": 20,
+        "moderate": 20,
+        "simple": 20
+      },
+      "answer_type_counts": {
+        "int": 60
+      },
+      "family_level_counts": {
+        "arith_word": {
+          "challenging": 5,
+          "moderate": 5,
+          "simple": 5
+        },
+        "round_format": {
+          "challenging": 5,
+          "moderate": 5,
+          "simple": 5
+        },
+        "select_list": {
+          "challenging": 5,
+          "moderate": 5,
+          "simple": 5
+        },
+        "unit_convert": {
+          "challenging": 5,
+          "moderate": 5,
+          "simple": 5
+        }
+      },
+      "family_answer_types": {
+        "arith_word": {
+          "int": 15
+        },
+        "round_format": {
+          "int": 15
+        },
+        "select_list": {
+          "int": 15
+        },
+        "unit_convert": {
+          "int": 15
+        }
+      }
+    }
+  },
+  "total_rows": 2220
+}

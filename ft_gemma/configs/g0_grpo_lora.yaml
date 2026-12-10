@@ -1,0 +1,88 @@
+# G0 feasibility check for ft-gemma (Track 14): offline GRPO of Gemma 4 26B-A4B with LoRA on one H100 80 GB at
+# expert_parallel_size 1. Design of record, sections 5 and 8. jobs/g0.sh runs it for three optimizer steps, overriding
+# on the command line: --max_prompt_length=512 --max_completion_length=1536 --output_dir=/tmp/ft_gemma/g0/grpo_2048
+# (prompt plus completion inside 2048 tokens).
+# Launch by hand (one process; torchrun is not needed for one GPU, human-docs/cli.md "The CLI picks the launcher"):
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/grpo/offline.py ft_gemma/configs/g0_grpo_lora.yaml \
+#     --max_prompt_length=512 --max_completion_length=1536 --output_dir=/tmp/ft_gemma/g0/grpo_2048
+# Built from examples/grpo/offline/gemma4/offline-grpo-gemma4-26b-a4b-gsm8k.yaml (the model's own objective settings)
+# with use_peft: true and the LoRA settings of g0_sft_lora.yaml. Offline GRPO has no max_length key
+# (halo/configs/grpo_offline.py: "Not a key"), so "2048 tokens" here is the sum of the two caps.
+
+# --- Model ---
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52  # TRL ModelConfig's field: every Hub read of this run pins it
+attn_implementation: sdpa  # only viable backend (global_head_dim=512; mem-efficient SDPA auto-forced)
+moe_balancing: none        # Gemma 4 has no aux-loss wiring and no bias-update support
+
+# --- Parallelism ---
+expert_parallel_size: 1
+# fp32_experts left off: it would upcast the frozen experts, most of the 48 GiB of weights, on one card.
+
+# --- Tokens & chat template ---
+chat_template: jinja-templates/gemma4/gemma4-reasoning-effort.jinja  # the file the servers run (gemma4.md, "RL chat template")
+force_chat_template: true      # the checkpoint ships another template; it needs this flag to be replaced
+pad_token: <pad>
+
+# --- LoRA (the language model's four attention projections, as in g0_sft_lora.yaml) ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+lora_dropout: 0.0   # the trainer zeroes dropout under disable_dropout; 0.0 states it and raises no warning
+
+# --- Dataset ---
+# Written by jobs/make_g0_rows.py --grpo-out before the run, in the kit's offline-GRPO row contract: one group per
+# row, with "prompt" (a message list), "completions" (one message list per completion) and "rewards" (one float per
+# completion). A container field, so it stays in the YAML.
+dataset:
+- /tmp/ft_gemma/g0/data/g0_grpo_rows.jsonl
+dataset_num_proc: 1
+dataloader_num_workers: 0
+dataloader_drop_last: true
+
+# --- Offline GRPO (the example's objective settings) ---
+loss_type: dapo                    # token mean over every row of the optimizer step, each weighted 1/group_size
+initial_min_log_prob: -0.5         # schedules to -3.0
+use_chunked_grpo_logprobs: true    # the 262,144-token vocabulary (agent-docs/models/gemma4.md, "Online GRPO")
+max_prompt_length: 512             # G0 sets both caps on the command line; they sum to 2048
+max_completion_length: 1536
+
+# --- Batch ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8     # the example's value: one 8-completion group per optimizer step
+max_steps: 3
+
+# --- Memory ---
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  # use_reentrant: true for the reason g0_sft_lora.yaml gives: the kit forces it for every MoE, and this example's own
+  # comment reads "EP requires reentrant GC (the trainer force-promotes false)".
+  use_reentrant: true
+
+# --- Optimizer (the example's values) ---
+learning_rate: 5.0e-06
+weight_decay: 0.01
+lr_scheduler_type: constant   # a three-step check: every step runs at the stated learning rate
+warmup_steps: 0
+
+# --- Logging and what the run states ---
+enable_efficiency_metrics: true   # EfficiencyCallback: the only place Halo logs peak allocated memory per step
+generate_eval_examples: false     # nothing is generated: evaluation does not run
+report_to: []                     # no tracker; the logs stay in output_dir/log/run.log
+logging_steps: 1
+logging_first_step: true
+bf16: true                 # the toolkit's default, written out so the measured run states it
+use_liger_kernel: true     # the toolkit's default, written out so the measured run states it
+
+# --- Output ---
+output_dir: /tmp/ft_gemma/g0/grpo
+save_strategy: "no"        # a feasibility check saves nothing
+save_only_model: true
+remove_unused_columns: false   # the collator reads the prompt, completion and reward columns
+seed: 42

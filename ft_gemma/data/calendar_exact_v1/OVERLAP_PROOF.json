@@ -1,0 +1,469 @@
+{
+  "task": "calendar_exact_v1",
+  "splits": [
+    "sft_train",
+    "bon_prompts",
+    "calibration",
+    "eval_seen",
+    "eval_ood",
+    "eval_canary"
+  ],
+  "fields": [
+    "uniqueness_keys",
+    "normalized_questions",
+    "question_8grams",
+    "zones",
+    "holiday_dates",
+    "date_atoms",
+    "names"
+  ],
+  "max_train_to_eval_ood": {
+    "value": 0.36923076923076925,
+    "train_split": "bon_prompts",
+    "eval_ood_items": [
+      "bon_prompts-business_days-moderate-00004",
+      "eval_ood-roll_conv-simple-00015"
+    ]
+  },
+  "ngram_definition": "question_8grams gate: the question without its fixed instruction sentence, lower-cased, whitespace-delimited words, dates kept whole (2001-03-14 is one word); the intersection of two splits' sets of 8-word windows must be empty. Why it is empty, checked by window_audit on the written data: under that tokenization every 8-word window of a seen-family question, other than the whole-question window of the two date-answer variants nth_weekday and monday_of_week, holds a date, a zone, a person name or the split letter of a holiday name that occurs in no other split's question. Those two variants are exactly eight words and end in a bare year, which sft_train and bon_prompts share; their window is the whole question, which fixes a result date, and a date belongs to one split only (disjoint year windows; even days in sft_train, odd days in bon_prompts), so that window cannot occur in two splits. The OOD and canary families occur in one split only. reported_similarity is information, not a gate: re.findall(r\"\\w+\") on the same question text, so 2001-03-14 splits into 2001, 03 and 14; under it splits do share template phrases (for example 'closes on weekends and these holidays 2001 03').",
+  "pair_count": 15,
+  "pairs": [
+    {
+      "a": "sft_train",
+      "b": "bon_prompts",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 1.0,
+        "max_word_jaccard_items": [
+          "sft_train-weekday_nth-challenging-00043",
+          "bon_prompts-weekday_nth-challenging-00013"
+        ],
+        "max_8gram_jaccard": 0.5,
+        "max_8gram_jaccard_items": [
+          "sft_train-iso_week-challenging-00000",
+          "bon_prompts-iso_week-challenging-00008"
+        ],
+        "shared_8gram_windows": 124,
+        "shared_words": 193,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "sft_train",
+      "b": "calibration",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.9047619047619048,
+        "max_word_jaccard_items": [
+          "sft_train-weekday_nth-challenging-00037",
+          "calibration-weekday_nth-challenging-00001"
+        ],
+        "max_8gram_jaccard": 0.3333333333333333,
+        "max_8gram_jaccard_items": [
+          "sft_train-weekday_nth-moderate-00027",
+          "calibration-weekday_nth-moderate-00005"
+        ],
+        "shared_8gram_windows": 61,
+        "shared_words": 170,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "sft_train",
+      "b": "eval_seen",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.9047619047619048,
+        "max_word_jaccard_items": [
+          "sft_train-weekday_nth-moderate-00043",
+          "eval_seen-weekday_nth-moderate-00001"
+        ],
+        "max_8gram_jaccard": 0.3333333333333333,
+        "max_8gram_jaccard_items": [
+          "sft_train-weekday_nth-moderate-00043",
+          "eval_seen-weekday_nth-moderate-00001"
+        ],
+        "shared_8gram_windows": 65,
+        "shared_words": 178,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "sft_train",
+      "b": "eval_ood",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.35384615384615387,
+        "max_word_jaccard_items": [
+          "sft_train-business_days-moderate-00004",
+          "eval_ood-roll_conv-moderate-00006"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "sft_train-business_days-challenging-00000",
+          "eval_ood-age_exact-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 96,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "sft_train",
+      "b": "eval_canary",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.25,
+        "max_word_jaccard_items": [
+          "sft_train-iso_week-challenging-00006",
+          "eval_canary-select_list-simple-00002"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "sft_train-business_days-challenging-00000",
+          "eval_canary-arith_word-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 59,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "bon_prompts",
+      "b": "calibration",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.9047619047619048,
+        "max_word_jaccard_items": [
+          "bon_prompts-weekday_nth-challenging-00003",
+          "calibration-weekday_nth-simple-00005"
+        ],
+        "max_8gram_jaccard": 0.3333333333333333,
+        "max_8gram_jaccard_items": [
+          "bon_prompts-weekday_nth-challenging-00003",
+          "calibration-weekday_nth-simple-00005"
+        ],
+        "shared_8gram_windows": 39,
+        "shared_words": 168,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "bon_prompts",
+      "b": "eval_seen",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.8571428571428571,
+        "max_word_jaccard_items": [
+          "bon_prompts-weekday_nth-challenging-00001",
+          "eval_seen-weekday_nth-moderate-00001"
+        ],
+        "max_8gram_jaccard": 0.2727272727272727,
+        "max_8gram_jaccard_items": [
+          "bon_prompts-weekday_nth-challenging-00003",
+          "eval_seen-weekday_nth-moderate-00003"
+        ],
+        "shared_8gram_windows": 45,
+        "shared_words": 174,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "bon_prompts",
+      "b": "eval_ood",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.36923076923076925,
+        "max_word_jaccard_items": [
+          "bon_prompts-business_days-moderate-00004",
+          "eval_ood-roll_conv-simple-00015"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "bon_prompts-business_days-challenging-00000",
+          "eval_ood-age_exact-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 95,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "bon_prompts",
+      "b": "eval_canary",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.2777777777777778,
+        "max_word_jaccard_items": [
+          "bon_prompts-iso_week-challenging-00010",
+          "eval_canary-select_list-simple-00000"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "bon_prompts-business_days-challenging-00000",
+          "eval_canary-arith_word-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 56,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "calibration",
+      "b": "eval_seen",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.8571428571428571,
+        "max_word_jaccard_items": [
+          "calibration-weekday_nth-challenging-00003",
+          "eval_seen-weekday_nth-challenging-00005"
+        ],
+        "max_8gram_jaccard": 0.2727272727272727,
+        "max_8gram_jaccard_items": [
+          "calibration-weekday_nth-challenging-00003",
+          "eval_seen-weekday_nth-challenging-00005"
+        ],
+        "shared_8gram_windows": 36,
+        "shared_words": 165,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "calibration",
+      "b": "eval_ood",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.3333333333333333,
+        "max_word_jaccard_items": [
+          "calibration-business_days-moderate-00001",
+          "eval_ood-roll_conv-moderate-00006"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "calibration-business_days-challenging-00000",
+          "eval_ood-age_exact-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 92,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "calibration",
+      "b": "eval_canary",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.25,
+        "max_word_jaccard_items": [
+          "calibration-iso_week-simple-00006",
+          "eval_canary-select_list-simple-00001"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "calibration-business_days-challenging-00000",
+          "eval_canary-arith_word-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 51,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "eval_seen",
+      "b": "eval_ood",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.3484848484848485,
+        "max_word_jaccard_items": [
+          "eval_seen-business_days-moderate-00005",
+          "eval_ood-roll_conv-moderate-00006"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "eval_seen-business_days-challenging-00000",
+          "eval_ood-age_exact-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 94,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "eval_seen",
+      "b": "eval_canary",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.25,
+        "max_word_jaccard_items": [
+          "eval_seen-iso_week-moderate-00000",
+          "eval_canary-select_list-simple-00003"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "eval_seen-business_days-challenging-00000",
+          "eval_canary-arith_word-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 54,
+        "shared_whole_questions": 0
+      }
+    },
+    {
+      "a": "eval_ood",
+      "b": "eval_canary",
+      "uniqueness_keys": 0,
+      "normalized_questions": 0,
+      "question_8grams": 0,
+      "zones": 0,
+      "holiday_dates": 0,
+      "date_atoms": 0,
+      "names": 0,
+      "reported_similarity": {
+        "max_word_jaccard": 0.2,
+        "max_word_jaccard_items": [
+          "eval_ood-epoch_conv-simple-00001",
+          "eval_canary-unit_convert-moderate-00002"
+        ],
+        "max_8gram_jaccard": 0.0,
+        "max_8gram_jaccard_items": [
+          "eval_ood-age_exact-challenging-00000",
+          "eval_canary-arith_word-challenging-00000"
+        ],
+        "shared_8gram_windows": 0,
+        "shared_words": 46,
+        "shared_whole_questions": 0
+      }
+    }
+  ],
+  "in_split_duplicate_keys": {
+    "sft_train": 0,
+    "bon_prompts": 0,
+    "calibration": 0,
+    "eval_seen": 0,
+    "eval_ood": 0,
+    "eval_canary": 0
+  },
+  "window_audit": {
+    "sft_train": {
+      "seen_family_questions": 1200,
+      "eight_word_windows": 25476,
+      "windows_with_exclusive_token": 25326,
+      "whole_question_date_windows": 150
+    },
+    "bon_prompts": {
+      "seen_family_questions": 400,
+      "eight_word_windows": 8474,
+      "windows_with_exclusive_token": 8424,
+      "whole_question_date_windows": 50
+    },
+    "calibration": {
+      "seen_family_questions": 160,
+      "eight_word_windows": 3387,
+      "windows_with_exclusive_token": 3367,
+      "whole_question_date_windows": 20
+    },
+    "eval_seen": {
+      "seen_family_questions": 200,
+      "eight_word_windows": 4306,
+      "windows_with_exclusive_token": 4281,
+      "whole_question_date_windows": 25
+    },
+    "eval_ood": {
+      "seen_family_questions": 0,
+      "eight_word_windows": 0,
+      "windows_with_exclusive_token": 0,
+      "whole_question_date_windows": 0
+    },
+    "eval_canary": {
+      "seen_family_questions": 0,
+      "eight_word_windows": 0,
+      "windows_with_exclusive_token": 0,
+      "whole_question_date_windows": 0
+    }
+  },
+  "all_zero": true
+}
