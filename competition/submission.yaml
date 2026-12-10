@@ -118,10 +118,10 @@ artifacts:
 - opt_gemma/results/official_1/MEASURE.txt
 - opt_gemma/run_modal_opt_gemma.py
 agents:
-- name: Antigravity (Gemini)
-  model: gemini-4-neon-high / gemini-4-neon-xhigh
-- name: Local Qwen (Read-Only Audit)
-  model: Qwen4-35B-A3B Q8_0 (1M local)
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+  - name: "OpenCode"
+    model: "Qwen4-35B-A3B Q8_0 (1M local)"
 notes: 'All optimization levers sit behind independent HALO_GEMMA4_* / HALO_FUSED_GRAD_NORM / HALO_DEFER_EXPERT_GRAD_DIV /
   HALO_FSDP_LAYERS_PER_UNIT toggles documented in agent-docs/reference/configuration-reference.md. Code commit c7b259d3692b84585ba5eb335716a7c6e9a79c7c
   (kit_modified: false, 25 pure-LF files). On 2x H200 (140.4 GiB/GPU), seq 8k/16k/32k batch 1 all OOM on base 2e91de0e3aab
