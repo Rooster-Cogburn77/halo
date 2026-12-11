@@ -109,8 +109,8 @@ artifacts:
 - ft_nemotron/jobs/eval_public.sh
 - ft_nemotron/jobs/reproduce_public.sh
 agents:
-- name: Antigravity (Gemini)
-  model: gemini-4-neon-high / gemini-4-neon-xhigh
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
 notes: "Pre-Stage-4 selection locked on disjoint dev_seen (36x3=108, job 6b16ddc0ee3e16bc21af98e9, $1.11): grpo_r2_v5_ep1 (checkpoint-76) beat Epoch-2 0.3796 (41/108) vs 0.3519 (38/108), unseen probe 0.3333 vs 0.2500, and 40-item OOD probe 40/40 (1.0000). Zero train/eval overlap verified across prompts, variant signatures, and unseen families. Per-domain: fresh_seen dag_scheduler 0.5556 and range_index 0.5000 lead while frame_codec (0.0556 vs sft1 0.1389) and rate_circuit (0.1111) stay hard; fresh_unseen lru_ttl_cache 0.6111 (vs base 0.0000, base_16k 0.2500) and expr_planner 0.2778 (vs base 0.0833) surge while lease_queue (0.3611) trails base (0.3889) slightly. Remaining failures are algorithmic exec:test_failed (151/216 seen, 56/108 unseen plus 7 exec:import_error)."
 limitations: "base_think_16k ran on seed 42 (72 seen, 36 unseen); where it finishes within 16384 tokens (30/72 seen, 22/36 unseen), its conditional non_truncated_pass_rate is 0.5667 / 0.6364 while failing to finish 58.33% / 38.89% of the time. GRPO's core gain is disciplined budget-bounded reasoning (6.2x to 7.3x shorter CoT curing 8192 thought-loop collapse) plus significant lift over SFT-1 (+0.1065 seen, +0.2222 unseen). frame_codec (0.0556) and rate_circuit (0.1111) remain hard for a 30B-A3B model. Heavy training datasets live on Hugging Face Hub (RoosterCogburn77/nodehome-nemotron-code-patch-v3); monolithic reproduce_public.sh wall time is estimated from stage timings."
 extra:
