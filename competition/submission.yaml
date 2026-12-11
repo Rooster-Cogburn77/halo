@@ -111,7 +111,7 @@ partner:
     bundled via git bundle (opt_inkling/run_modal_opt_inkling.py): CPU convention gate, 107/107 H200 GPU parity suite, CUPTI
     profiling, 3-repeat smokes, the official 12-point base-versus-head reference sweep (87 launches on 1x H200, 12,752 s wall),
     and the cold empty-cache reproduce command compare.py measure --point 8192x1 on head (317 s) and base (332 s) confirming
-    identical batch_digests_sha256 (opt_inkling/results/official_1/MEASURE.txt).'
+    identical batch_digests_sha256 (opt_inkling/results/official_1/MEASURE.txt). Cold compare.py measure rates (opt_inkling/results/official_1/MEASURE.txt:4-5): head 4741.5 tok/s/GPU (317 s), base 2733.0 tok/s/GPU (332 s).'
   url: https://github.com/Rooster-Cogburn77/halo/blob/opt-inkling/opt_inkling/run_modal_opt_inkling.py
   video: ''
 final_review: true
@@ -132,7 +132,7 @@ agents:
 notes: All five optimization levers sit behind independent HALO_INKLING2_* toggles documented in agent-docs/reference/configuration-reference.md.
   On 1x H200 (140.4 GiB), seq 32k batch 1 OOMs on base 2e91de0e3aab and fits on head fec27f0e3fcc at 102.0 GiB and 4,881.7
   tok/s/GPU; per compare.py report, 32k appears in result.conditions and is excluded from the 9-point paired geometric mean
-  (1.6198x).
+  (1.6198x). Causal tile fraction with distance above 1024 is (1-1024/16384)^2 = 87.9% (~88%) at seq 16384 and (1-1024/32768)^2 = 93.8% (~94%) at seq 32768; the gate's seven named checks (all 7) passed on every repeat.
 limitations: Measured on 1x NVIDIA H200 (SM90) for single-GPU LoRA r16 SFT of thinkingmachines/Inkling-2-Mini with frozen
   dequantized experts and reentrant gradient checkpointing. Split-FA3 targets Hopper SM90 FlashAttention-3 on full attention
   layers with relative extent 1024; seq 1k batch 1 (+8.7%) falls within kit measurement noise and counts as 1.000x in the
