@@ -57,10 +57,10 @@ builds_on: []
 writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#opt-hf"
 artifacts: ["opt_hf_cpu/results/official_2/qwen3-4b-tokenization-cpu16/result.json", "opt_hf_cpu/results/official_2/qwen3-4b-data-processing-cpu16/result.json", "opt_hf_cpu/results/official_2/MEASURE.txt", "opt_hf_cpu/run_hfjobs_cpu16.py", "opt_hf_cpu/job_cpu16_hf.sh"]
 agents:
-  - name: "OpenCode (GLM)"
-    model: "glm-5.4"
-  - name: "Antigravity (Gemini)"
+  - name: "Antigravity"
     model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+  - name: "OpenCode"
+    model: "GLM-5.4 (cloud)"
 notes: "Companion row qwen3-4b-data-processing-cpu16 measured in the same HF Jobs h200 job 6b170636ee3e16bc21b0684b (1132.0 s, $1.57 free credits, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head cfb6068a918124ef6fb7d64afc9c15e1a89b1777 vs base 2e91de0e3aab1387d608845ecc3ec119c7924775): 3404.5 -> 12845.2 rows/s, gain 3.7730 (+277.30%), clock 29.373 -> 7.785 s, launch 44.6 -> 22.6 s, cold measure head 104 s / base 130 s, identical digest 67589e2129ce273b4c4fe5f8ac9929d8f921432493d29c87711ccf27cf3023ee. Primary launch 43.7 -> 21.3 s, cold measure head 94 s / base 121 s, identical digest ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446. Local Docker verification: 500 passed, 0 failed, 396 subtests, exhaustive 63,488-BMP parity (0 mismatches), 10,000-row parity (100.00% C11 direct), and exact TRL _pack_bfd parity. Supersedes Wave-1 (66cdbdf7, +14.04% / +14.13%, Modal Sandboxes $1.79 competition credits); Wave-2 measured end-to-end on Hugging Face Jobs (partner_tracks left empty)."
 limitations: "CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000), added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded HF; single-process local parquet fast-load requires RAM proportional to the local file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample."
 extra:
