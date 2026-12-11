@@ -101,10 +101,10 @@ artifacts:
 - ops_evidence_v1/pipeline/results/baseten_judge_audit/judge_audit_all.json
 - ops_evidence_v1/pipeline/results/modal_deepen_control_1
 agents:
-- name: OpenCode (GLM)
-  model: glm-5.4
-- name: Antigravity (Gemini)
-  model: gemini-4-neon-high / gemini-4-neon-xhigh
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+  - name: "OpenCode"
+    model: "GLM-5.4 (cloud)"
 notes: 'Sampling is stated in conditions. An earlier checkpoint (25 GRPO steps on the unweighted prompt set) ties this one on aggregate over the five ops suites (0.9153 vs 0.9194); this one was frozen by a pre-registered gate: premise-agreement 0.017 vs 0.100, counterfactual premise-inversion pairs both right 0.974 vs 0.718, canary 0.740 vs 0.720. reproduce.sh fetches the public, hash-verified dataset; its preflight is proven inside Halo''s trainer image; the from-scratch run on 2x H200 is unproven at the time of writing. The GRPO prompt-set builder is ops_evidence_v1/pipeline/build_grpo_v3.py.'
 limitations: 'Under perturbed evidence the model over-refutes correct premises (Perturbed-60, fault-present premise-correct, held-out faults other than INODE_EXHAUSTION: 17/21 vs base 21/21; no-fault premise-correct 0.767 vs base 0.900). Nine false refutations of a correct premise on the in-distribution suite (of 360 rows). The held-out fault INODE_EXHAUSTION is labelled DISK_FULL_ENOSPC by every arm including the base model (its evidence line is shared with that trained fault). 25 GRPO steps on a smoke-shaped recipe. Results measured on Modal H200 (provider stated); training on HF Jobs.'
 extra:
