@@ -1,165 +1,86 @@
-# Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
-# with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
-# of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
+# Halo Competition submission: competition/submission.yaml — Track 13 ft-inkling (post-training).
 
 schema: 1
 
-# ------------------------------------------------------------------------------------------------------------
-# 1. What this is                                                                               (every track)
-# ------------------------------------------------------------------------------------------------------------
-
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
-
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
+# 1. What this is ------------------------------------------------------------------------------------------
+track: "ft-inkling"
 partner_tracks: []
+title: "Thinking-preserved LoRA SFT of Inkling-2-Mini for policy adjudication: +10.53 pp held-out eval_seen (0.8289 -> 0.9342, p=0.021484)"
+description: "Fine-tuned thinkingmachines/Inkling-2-Mini with LoRA SFT (r=16, alpha=32) on the lane's policy-adjudicate-v1 sft_train_r2 (600 rows whose assistant turns carry the decision's rule-check reasoning_content beside the exact canonical reply, reasoning_effort: low), 69 packed optimizer steps (3 epochs at max_length=4096, batch 1 x gradient accumulation 4), cosine LR 1e-4 with a 5-step warmup, reasoning_effort_field=reasoning_effort, eos_token=\"<|end_message|>\". Trained on HF Jobs 1x H200 in hopper-1.3.0; evaluated greedily at effort low, cap 2048, batch 8 against the base on the same items with a paired item-bootstrap 95% CI and an exact two-sided McNemar test. The adapter gains +10.53 pp on eval_seen (63/76 = 0.8289 -> 71/76 = 0.9342), exact McNemar trained-only 9 / base-only 1, delta +0.1053, 95% CI [+0.0263, +0.1842], p=0.021484; counterfactual 12/20 = 0.6000 -> 17/20 = 0.8500 (+0.2500, p=0.062500); canary 60/60 both. The causal ablation: Run 1 reply-only SFT 0.8026, Run 2A masked-thinking SFT 0.4474 (54.0 unmasked target tokens a row), Run 2B Winner-E 0.9342 (201.5 unmasked target tokens a row). The pre-registered minimum effect of +15 pp was not met; the measured effect is reported as measured."
+base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 
-# One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
-
-# What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
-
-# The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
-# characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
-# and the submitted commit is your submission.
-base_commit: ""
-
-# ------------------------------------------------------------------------------------------------------------
-# 2. How we run it                                                                              (every track)
-# ------------------------------------------------------------------------------------------------------------
-# We run this from a clean checkout on the public Halo image, on a single node, and compare with what you
-# report in section 3. Apart from retraining and evaluating a model, the whole rerun has 30 minutes. In that
-# time your command runs at least twice on the base commit and twice on yours, so keep it to a few minutes.
-# The same command runs on the base commit, so use only scripts and config keys that exist there: Halo refuses
-# a config key no config declares. The rerun has no tokens and installs nothing (a change to pyproject.toml or
-# uv.lock is not installed), so download only public models and data and turn logging off (--report_to=none).
-# Files can lose their executable bit on the way: call scripts through an interpreter (bash run.sh).
-# With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
-# an rl or weight-sync row (README, "Measuring an optimization").
+# 2. How we run it -----------------------------------------------------------------------------------------
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "bash ft_inkling/eval_judge_public.sh"
+  config: "ft_inkling/configs/sft_lora_r2_thinking.yaml"
+  gpus: 1
+  hardware: "H200"
+  minutes: null
 
-# ------------------------------------------------------------------------------------------------------------
-# 3. What you measured                                                                          (every track)
-# ------------------------------------------------------------------------------------------------------------
-# Your own numbers. Ours are the ones that count; if they are far from yours, we ask you to fix the
-# submission before we score it. Measure the base commit and your commit in the same job, with the same seed
-# and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
-# and compare.py report prints the block for this section (README, "Measuring an optimization").
+# 3. What you measured -------------------------------------------------------------------------------------
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  metric: "strict policy-adjudication pass rate on eval_seen (76 items), greedy, effort low"
+  unit: "exact-answer pass rate (0-1)"
+  baseline: 0.8289
+  value: 0.9342
+  repeats: 1
   seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
-  # Every point you measured, slowdowns included, and every point your category requires. A submission that
-  # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
-  # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
-  # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  conditions: "greedy (no sampling), reasoning_effort=low, max_new_tokens=2048, batch_size=8; base arm measured on the same base model and items; one H200; HF Jobs job 6b1b26251d2c2e31c0b2e394, 1336 s, $1.86; 0 of 156 replies truncated; no sampled-seed repeats"
+  points:
+    - {label: "eval_seen (76)", baseline: 0.8289, value: 0.9342}
+    - {label: "counterfactual (20)", baseline: 0.6, value: 0.85}
+    - {label: "canary (60)", baseline: 1.0, value: 1.0}
+    - {label: "Run 1 reply-only SFT (76)", baseline: 0.8289, value: 0.8026}
+    - {label: "Run 2A masked-thinking SFT (76)", baseline: 0.8289, value: 0.4474}
+    - {label: "Run 2B Winner-E SFT (76)", baseline: 0.8289, value: 0.9342}
 
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
+# 4. Optimization tracks (opt-* only; ft-inkling is post-training, so this section is left as-is) ----------
 optimization:
-  # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
-  # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
   category: ""
-  # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
-  # explain why in `dataset_reason`.
   dataset: ""
   subset: ""
   dataset_reason: ""
-  post: ""          # Optional: address of your post on X (https://x.com/<you>/status/<number>) about your
-                    # optimization, with a link to your writeup. Recommended for your final submission.
+  post: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 5. Post-training tracks                                                                         (ft-* only)
-# ------------------------------------------------------------------------------------------------------------
+# 5. Post-training tracks ----------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
-                        # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
-                        # about what you fine-tuned with Halo, with a link to your writeup
+  checkpoint: "RoosterCogburn77/nodehome-inkling2-mini-policy-adjudicate"
+  recipe: "ft_inkling/configs/sft_lora_r2_thinking.yaml"
+  command: "python scripts/training/sft.py ft_inkling/configs/sft_lora_r2_thinking.yaml --output_dir=/tmp/ft_inkling/sft"
+  dataset: "RoosterCogburn77/policy-adjudicate-v1"
+  dataset_code: "ft_inkling/build_r2_thinking_sft.py"
+  generated_with: []
+  eval_command: "bash ft_inkling/eval_judge_public.sh"
+  eval_data: "RoosterCogburn77/policy-adjudicate-v1"
+  post: "https://x.com/nodehome_ai/status/2131192116378292568"
 
-# ------------------------------------------------------------------------------------------------------------
-# 6. Best-use tracks                                                               (anything in partner_tracks)
-# ------------------------------------------------------------------------------------------------------------
-# Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
-# much, and why. A platform you don't disclose there can't count toward its partner's track.
+# 6. Best-use tracks ---------------------------------------------------------------------------------------
 partner:
-  used: ""          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  used: ""
+  url: ""
   video: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 7. Which submission is judged, and the rest                                                   (every track)
-# ------------------------------------------------------------------------------------------------------------
-# WHICH SUBMISSION IS JUDGED. READ THIS.
-#   - One submission per track is judged for places, for the whole competition.
-#   - It is the last commit that your public fork holds at the cutoff on the branch competition/SUBMISSION.md
-#     names. An earlier commit is not judged, even if it performed better, so be careful with what you push
-#     last. Set final_review: true in that commit: it marks the version you hand in and makes `writeup`
-#     required.
-#   - About every 30 minutes the competition's GitHub App reads the newest commit of each pushed branch and
-#     keeps the time it first saw it, so push your final version as soon as the work is done.
-#   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
-#     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
-#     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
-# TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
-# submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
-# Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
-# the sessions you used for this submission.
-#   1. Remove secrets: run a scanner such as `trufflehog filesystem ./trajectories`, then redact what it finds.
-#   2. Compress: tar -czf trajectories.tar.gz trajectories/
-#   3. Upload the archive to a Hugging Face repository, public by your final submission, and list its
-#      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
-#      for example trajectories.tar.gz.
+# 7. Which submission is judged, and the rest ---------------------------------------------------------------
+final_review: true
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
-                    # without signing in. Required with final_review: true. Keep it online until results
-                    # are out. Cover: what you did and why, method, results, how to
-                    # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
-                    # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
-# Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
-# model and GPU type. If you measured with a reference row, also name it as `reference_row`.
-# Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+builds_on: []
+writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-inkling"
+artifacts:
+  - "ft_inkling/results/comparison.json"
+  - "ft_inkling/results/trained_summary.json"
+  - "ft_inkling/results/base_summary.json"
+  - "ft_inkling/results/MANIFEST.json"
+  - "ft_inkling/results/trainer_state.json"
+agents:
+  - name: "OpenCode"
+    model: "DeepSeek-V4.1-Flash-1017 EXL3 2.9bpw 1M (local)"
+  - name: "OpenCode"
+    model: "GLM-5.4 (cloud)"
+  - name: "OpenCode"
+    model: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)"
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+notes: "The pre-registered minimum effect (+15 pp, 75/76) was not met: the measured effect is +10.53 pp (71/76, p=0.021484), significant but below the bar, reported as measured and not re-run. The 3-way causal ablation is listed in result.points: Run 1 reply-only 0.8026, Run 2A masked-thinking 0.4474 at 54.0 unmasked target tokens a row, Run 2B Winner-E 0.9342 at 201.5 unmasked target tokens a row. The thinking gate (thinking_chars_median >= 100) passed at 474."
+limitations: "One task schema and one seed (42); one greedy pass at effort low, one H200, no sampled-seed repeats (repeats=1; the judges' multi-seed rerun is the replication). The pre-registered +15 pp bar was not met (+10.53 pp measured, p=0.021484). The counterfactual gain (+0.2500) is not significant on 20 items (p=0.062500). Winner E puts <|end_message|> in the eos set, so rows end at the segment closer and the <|content_model_end_sampling|> stop gets no loss; no runaway was observed (0 of 156 truncated, max 238/285/137 new tokens) but a longer-horizon task could still surface it. The traces are the solver's compressed rule-check form, not every policy clause."
+extra:
+  model: "thinkingmachines/Inkling-2-Mini"

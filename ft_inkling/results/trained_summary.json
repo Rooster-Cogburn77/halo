@@ -1,0 +1,193 @@
+{
+  "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+  "max_new_tokens": 2048,
+  "reasoning_effort": "low",
+  "schema": "ft-inkling/eval-v2",
+  "seeds": [],
+  "slice": {
+    "counterfactual": 20
+  },
+  "splits": {
+    "canary": {
+      "cases": 60,
+      "counterfactual_pairs_both_right_greedy": null,
+      "decode": {
+        "batches": 8,
+        "by_mode": {
+          "greedy": {
+            "capped": 0,
+            "content_chars_median": 4,
+            "empty_reply": 0,
+            "n": 60,
+            "new_tokens": {
+              "max": 137,
+              "median": 74,
+              "p90": 96,
+              "total": 4691
+            },
+            "thinking_chars_median": 189
+          }
+        },
+        "generated_tokens_per_second": 27.16,
+        "seconds": 172.7
+      },
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+      "greedy_by_family": {
+        "plain_math": {
+          "greedy_pass_rate": 1.0,
+          "n": 20
+        },
+        "sorted_csv": {
+          "greedy_pass_rate": 1.0,
+          "n": 20
+        },
+        "uppercase_wordcount": {
+          "greedy_pass_rate": 1.0,
+          "n": 20
+        }
+      },
+      "max_new_tokens": 2048,
+      "rates": {
+        "greedy": {
+          "by_reason": {},
+          "n": 60,
+          "pass_rate": 1.0
+        }
+      },
+      "schema": "ft-inkling/eval-v2",
+      "seeds": []
+    },
+    "counterfactual": {
+      "cases": 20,
+      "counterfactual_pairs_both_right_greedy": {
+        "both_right": 7,
+        "n": 10
+      },
+      "decode": {
+        "batches": 3,
+        "by_mode": {
+          "greedy": {
+            "capped": 0,
+            "content_chars_median": 112,
+            "empty_reply": 0,
+            "n": 20,
+            "new_tokens": {
+              "max": 285,
+              "median": 206,
+              "p90": 239,
+              "total": 4177
+            },
+            "thinking_chars_median": 495
+          }
+        },
+        "generated_tokens_per_second": 28.53,
+        "seconds": 146.4
+      },
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+      "greedy_by_family": {
+        "bracket": {
+          "greedy_pass_rate": 0.6667,
+          "n": 6
+        },
+        "disjunction": {
+          "greedy_pass_rate": 0.5,
+          "n": 2
+        },
+        "membership": {
+          "greedy_pass_rate": 1.0,
+          "n": 2
+        },
+        "missing": {
+          "greedy_pass_rate": 1.0,
+          "n": 4
+        },
+        "override": {
+          "greedy_pass_rate": 1.0,
+          "n": 2
+        },
+        "threshold": {
+          "greedy_pass_rate": 1.0,
+          "n": 4
+        }
+      },
+      "max_new_tokens": 2048,
+      "rates": {
+        "greedy": {
+          "by_reason": {
+            "facts": 1,
+            "rule": 2
+          },
+          "n": 20,
+          "pass_rate": 0.85
+        }
+      },
+      "schema": "ft-inkling/eval-v2",
+      "seeds": []
+    },
+    "eval_seen": {
+      "cases": 76,
+      "counterfactual_pairs_both_right_greedy": null,
+      "decode": {
+        "batches": 10,
+        "by_mode": {
+          "greedy": {
+            "capped": 0,
+            "content_chars_median": 115,
+            "empty_reply": 0,
+            "n": 76,
+            "new_tokens": {
+              "max": 238,
+              "median": 203,
+              "p90": 219,
+              "total": 15417
+            },
+            "thinking_chars_median": 474
+          }
+        },
+        "generated_tokens_per_second": 35.9,
+        "seconds": 429.4
+      },
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+      "greedy_by_family": {
+        "bracket": {
+          "greedy_pass_rate": 1.0,
+          "n": 13
+        },
+        "conjunction": {
+          "greedy_pass_rate": 1.0,
+          "n": 13
+        },
+        "membership": {
+          "greedy_pass_rate": 0.9231,
+          "n": 13
+        },
+        "missing": {
+          "greedy_pass_rate": 0.8333,
+          "n": 12
+        },
+        "override": {
+          "greedy_pass_rate": 0.8333,
+          "n": 12
+        },
+        "threshold": {
+          "greedy_pass_rate": 1.0,
+          "n": 13
+        }
+      },
+      "max_new_tokens": 2048,
+      "rates": {
+        "greedy": {
+          "by_reason": {
+            "decision": 1,
+            "missing": 2,
+            "rule": 2
+          },
+          "n": 76,
+          "pass_rate": 0.9342
+        }
+      },
+      "schema": "ft-inkling/eval-v2",
+      "seeds": []
+    }
+  }
+}

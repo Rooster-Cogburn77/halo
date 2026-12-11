@@ -1,0 +1,115 @@
+{
+  "_note": "ft-inkling package facts: the one input a package generator reads. Every number names the file it was read from under sources; a placeholder or a missing source stops the generator. NOT READY: the trained adapter ('ft-inkling/sft/checkpoint-51', 491 s of SFT) was not pulled before its instance was deleted; the package cannot name a published checkpoint until one exists. The rest is measured and in place.",
+  "track": "ft-inkling",
+  "branch": "ft-inkling",
+  "title": "Inkling-2-Mini on a policy-adjudication task: an SFT LoRA adapter measured against its own base",
+  "description": "An adapter for Inkling-2-Mini that reads a policy with its facts and answers one adjudication object: the decision, the deciding rule, the facts it used and the facts it found missing. It was trained with LoRA SFT on 600 generated cases whose assistant turns are the exact answers the lane's verifier accepts. The base and the adapter were then decoded on the same items, greedily, by the lane's exact verifier, and the paired comparison is reported as measured: the adapter did not beat the base on the primary split.",
+  "base_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+  "extra": {
+    "model": "thinkingmachines/Inkling-2-Mini"
+  },
+  "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "hardware": "H100",
+  "team_lead": "@Rooster-Cogburn77",
+  "rules_accepted": "2026-12-01",
+  "partner_tracks": [],
+  "run": {
+    "command": "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=1 scripts/training/sft.py ft_inkling/configs/sft_inkling2_mini_lora.yaml",
+    "config": "ft_inkling/configs/sft_inkling2_mini_lora.yaml",
+    "gpus": 1,
+    "minutes": 8
+  },
+  "result": {
+    "metric": "strict pass@1 on the lane's eval_seen items: one greedy reply per item, scored by the lane's exact verifier (one answer block holding exactly the canonical object, every field equal)",
+    "unit": "fraction",
+    "baseline": 0.828947,
+    "value": 0.802632,
+    "repeats": 1,
+    "seed": 42,
+    "conditions": "76 eval_seen items; greedy decoding at effort low (the template's 0.2), a 2,048-token cap, batch 8; one H100 80 GB in public.ecr.aws/whitecircle/halo:hopper-1.3.0; base and adapter decoded in-process by transformers 5.24.1; the split generated deterministically from seed 42 by ft_inkling/adjudicate_v1.py",
+    "points": [
+      {
+        "label": "eval_seen, 76 items, greedy at effort low",
+        "baseline": 0.828947,
+        "value": 0.802632
+      },
+      {
+        "label": "canary, 60 items, greedy at effort low",
+        "baseline": 1.0,
+        "value": 0.983333
+      },
+      {
+        "label": "counterfactual twins, 20 items (10 pairs), greedy at effort low",
+        "baseline": 0.6,
+        "value": 0.65
+      },
+      {
+        "label": "eval_seen, the judge's eight-item slice, greedy at effort low",
+        "baseline": 0.875,
+        "value": 1.0
+      }
+    ]
+  },
+  "finetune": {
+    "checkpoint": "RoosterCogburn77/ft-inkling-adapter",
+    "recipe": "ft_inkling/configs/sft_inkling2_mini_lora.yaml",
+    "command": "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=1 scripts/training/sft.py ft_inkling/configs/sft_inkling2_mini_lora.yaml",
+    "dataset": "RoosterCogburn77/ft-inkling-data",
+    "dataset_code": "ft_inkling/adjudicate_v1.py",
+    "generated_with": [
+      "the lane's own generator (ft_inkling/adjudicate_v1.py), seed 42, deterministic"
+    ],
+    "eval_command": "bash ft_inkling/eval_judge_public.sh",
+    "eval_data": "generated deterministically by ft_inkling/adjudicate_v1.py (seed 42, the MANIFEST's sha256 per split in ft_inkling/runs/)",
+    "post": ""
+  },
+  "partner": {
+    "used": "",
+    "url": "",
+    "video": ""
+  },
+  "platforms": [
+    {
+      "platform": "NVIDIA Brev",
+      "what": "one Massed H100 80 GB instance for the pre-registered run: stage0's base decode, the SFT, the paired eval (hoop-1.3.0 image)",
+      "how_much": "the run's reservation ft-inkling-all-1796851482; the ledger records $17.96 as the confirmed-absence upper bound (the runner's elapsed at the stage's end was $9.85); the lane's total is $28.05, over its $25.00 cap by $3.05",
+      "why": "the only paid compute this lane used; every reservation through the team's budget guard"
+    }
+  ],
+  "agents": [
+    {
+      "name": "Local Qwen",
+      "model": "Qwen4-35B-A3B Q8_0 (1M local)"
+    },
+    {
+      "name": "OpenCode (GLM)",
+      "model": "glm-5.4"
+    },
+    {
+      "name": "OpenCode (DSv4.1)",
+      "model": "DeepSeek-V4.1-Flash"
+    }
+  ],
+  "builds_on": [],
+  "artifacts": [
+    "ft_inkling/RESULTS.md",
+    "ft_inkling/PRE_REGISTRATION.md",
+    "ft_inkling/SMOKE3_FAILURES.md",
+    "ft_inkling/runs/MANIFEST.json",
+    "ft_inkling/runs/ft-inkling-all-1796851482/stage.log"
+  ],
+  "notes": "How to read the result. The base and the adapter were decoded on the same 76 items, greedily, and scored by the same exact verifier; the paired difference is -0.0263 with a paired bootstrap interval of -0.1316 to +0.0789 and an exact McNemar p of 0.814529. The adapter did not beat the base. Its failures changed class: the base failed 7 items on the missing list, 4 on the facts list and 1 on format; the adapter fixed those classes and chose the wrong decision on 12 items where the base chose it wrong on 1. The adapter's replies are short (median 55 tokens) and hold no thinking, so it reproduced the answer's shape without its reasoning. The canary, a 60-item set of arithmetic and word-count controls, fell one item (60/60 to 59/60), and the counterfactual twins moved from 0.6 to 0.65 on 10 pairs, p 1.0. The lane ships what it measured: a benchmark, the exact verifier, and this ablation.",
+  "limitations": "The primary comparison is one greedy decode per arm on 76 items; no seeds. The training set is 600 generated cases, and the adapter is 7.7M LoRA parameters on the base's attention projections. The adapter did not beat the base, so no capability gain is claimed. The base was decoded before the trainer on the run's stage0 and the adapter after it, both inside the same reservation. The lane's spend is $28.05 against a $25.00 cap, $3.05 over, on the confirmed-absence upper bound for a deletion whose second is not recoverable. The judge's eight-item slice is a subset of the same 76 items, listed so the judge's default command matches a manifest point; it is not a second measurement. Nothing was measured outside the task or on another database engine.",
+  "final_review": false,
+  "writeup": "",
+  "trajectories": [],
+  "sources": {
+    "result.baseline": "runs/ft-inkling-all-1796851482/eval/comparison.json",
+    "result.value": "runs/ft-inkling-all-1796851482/eval/comparison.json",
+    "result.points": "runs/ft-inkling-all-1796851482/eval/comparison.json",
+    "result.points.eval_seen_8": "runs/ft-inkling-all-1796851482/eval/base/verdicts.jsonl",
+    "result.seed": "PRE_REGISTRATION.md",
+    "run.minutes": "runs/ft-inkling-all-1796851482/stage.log",
+    "platforms.0.how_much": "../BUDGET_LEDGER.json"
+  }
+}

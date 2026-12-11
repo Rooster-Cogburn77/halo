@@ -1,0 +1,13 @@
+{
+  "schema": "ft-inkling/eval-v2",
+  "sha256": {
+    "summary.json": {
+      "bytes": 3036,
+      "sha256": "432f56916367f06fa001a21659b4d307387231f051d0f9e5ca1e2e7bbdf9437b"
+    },
+    "verdicts.jsonl": {
+      "bytes": 101224,
+      "sha256": "8ed1bb35105ec7d15d74f5bfb0fbdcaef13ff8371a7756a40f3c919d1a9c09ac"
+    }
+  }
+}

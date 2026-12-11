@@ -1,0 +1,116 @@
+{
+  "files": {
+    "data/MANIFEST.json": {
+      "bytes": 880,
+      "sha256": "b0ca3d7e8fa259af401c81d0c0f34e897c0a8853ee6fb2268789d30581b73a7f"
+    },
+    "data/canary.jsonl": {
+      "bytes": 15695,
+      "sha256": "7bdff1289b1ace86de6197eb92e9d88d4cfa4a6ee4607a9f269ab62083aa434e"
+    },
+    "data/counterfactual.jsonl": {
+      "bytes": 171575,
+      "sha256": "37719dce789b355f334133edf006ae71a660f26ea502554d595af5d6f0573479"
+    },
+    "data/eval_ood.jsonl": {
+      "bytes": 97650,
+      "sha256": "f77cc32080ffb340837d6cde75a9b10fb2fda6942d5b51273ca5a21795bc324a"
+    },
+    "data/eval_seen.jsonl": {
+      "bytes": 164865,
+      "sha256": "9f077c8b52a468f9b498ca48b0db8d804dd63447aa3b54a1ab0ecfc60de2115e"
+    },
+    "data/sft_train.jsonl": {
+      "bytes": 923035,
+      "sha256": "3c7d95f4a20f044eab67408f415ec4473de3dacd5da0c5d378779d3ad72c58fa"
+    },
+    "data/sft_train_r2.jsonl": {
+      "bytes": 1256874,
+      "sha256": "9626620df95d8eec10bcdbb6431ecf47af0dd1a9c63535af68abd3c47110b2b7"
+    },
+    "data/train.jsonl": {
+      "bytes": 1294555,
+      "sha256": "bd7d354c3e26f64ae1fb01d5218d1d7f1973beac09d7c3b7c3a8c74235d0c9a5"
+    },
+    "eval/base/MANIFEST.json": {
+      "bytes": 325,
+      "sha256": "92c52eb6aac5b33333c0231b7a06b50f8e3a9e561f041e4b7b8154a17d4c822c"
+    },
+    "eval/base/summary.json": {
+      "bytes": 4744,
+      "sha256": "13b642a1c5757889573fd4903d0b4c0e873b8c98c1f2445ded5a535ac62f1a10"
+    },
+    "eval/base/verdicts.jsonl": {
+      "bytes": 268399,
+      "sha256": "9a49d5db8b8838cbbef454ae014213eb0d66ad15adab41f86dde8a7d0d84b8a4"
+    },
+    "eval/comparison.json": {
+      "bytes": 1263,
+      "sha256": "fe1302e9d553be91ae45e12fea610164e4db97808c6f6d45de74683781a820b4"
+    },
+    "eval/trained/MANIFEST.json": {
+      "bytes": 325,
+      "sha256": "3aa2e8fa0a85f15e912ac48231dd6aa30ac1351e568f94a26e043eed7a2a6ae7"
+    },
+    "eval/trained/summary.json": {
+      "bytes": 4769,
+      "sha256": "14dc13b97559dff5601b7717d8ac2e55f71378cb551e18f7a10f98ef14f84c1d"
+    },
+    "eval/trained/verdicts.jsonl": {
+      "bytes": 113648,
+      "sha256": "3dc78bd3702c9e95ad2fad1a9d5276fd442e0056411da4d34fb38012883e755e"
+    },
+    "sft/README.md": {
+      "bytes": 1424,
+      "sha256": "7090945daf47e4f0a243b1ab4d6bc090dcdd7aaff4b60af4104a3e25ee1aae72"
+    },
+    "sft/checkpoint-69/README.md": {
+      "bytes": 5235,
+      "sha256": "db284fa0d428194b7182ac4b550eec584b6dd6406f3dcf558fafc99c652ef39d"
+    },
+    "sft/checkpoint-69/adapter_config.json": {
+      "bytes": 1249,
+      "sha256": "878cb94d95aedad04868047feb2cb860f87d60421d9f028c4b997a220bc653b0"
+    },
+    "sft/checkpoint-69/adapter_model.safetensors": {
+      "bytes": 15471984,
+      "sha256": "e6676aa77ff20079bc157a96442c1f210da3d4a47ef6954a5f84a97b94152d45"
+    },
+    "sft/checkpoint-69/chat_template.jinja": {
+      "bytes": 6868,
+      "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc"
+    },
+    "sft/checkpoint-69/processor_config.json": {
+      "bytes": 461,
+      "sha256": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d"
+    },
+    "sft/checkpoint-69/scheduler.pt": {
+      "bytes": 1465,
+      "sha256": "3d02500b871a226c28cda55bec23deeed754f3d6fbd87e5370569a89fb020708"
+    },
+    "sft/checkpoint-69/tokenizer.json": {
+      "bytes": 26178678,
+      "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"
+    },
+    "sft/checkpoint-69/tokenizer_config.json": {
+      "bytes": 2909,
+      "sha256": "465f0f68249ac3d60a942ba6b80994cac254a6e29a85229ae9a2acd4cd9e3d21"
+    },
+    "sft/checkpoint-69/trainer_state.json": {
+      "bytes": 34676,
+      "sha256": "b03a8200a657d3a2422ab4498d3418be379ddcb257675f55be32671ac29e8c43"
+    },
+    "sft/log/run.log": {
+      "bytes": 245952,
+      "sha256": "9ece082ec01871aea91350508f60234f6cdab578240c334065f61aa60af034be"
+    }
+  },
+  "flavor": "h200",
+  "model": "thinkingmachines/Inkling-2-Mini",
+  "provider": "hf_jobs",
+  "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+  "rows": 600,
+  "schema": "ft-inkling/r2-hf-manifest-v1",
+  "track": "ft-inkling",
+  "train_exit_code": 0
+}
