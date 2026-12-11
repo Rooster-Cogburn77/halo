@@ -68,7 +68,8 @@ artifacts:
   - "ft_mistral/results/sft1_general_canary/summary.json"
   - "ft_mistral/results/grpo_general_canary/summary.json"
 agents:
-  - {name: "Antigravity", model: "Gemini"}
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
 notes: "Public merged model RoosterCogburn77/nodehome-ministral-3-8b-web-grounding (16 files, 17870198955 bytes), public dataset RoosterCogburn77/web-evidence-grounding-v2 (7 files), and HF Space writeup #ft-mistral verified anonymously. run.minutes is null (unmeasured) until eval_judge_public.sh is live GPU-timed on 1x H100 (full train+eval run was 63 minutes)."
 limitations: "Most OOD gains (67/77 wins) come from fixing strict JSON/quote/flag/status contract adherence; 43/186 rows moved from contract failure to wrong_answer. General canary dipped 4/100 (73/100 to 69/100, p=0.289062). Prompt-injection resistance was not testable because base already had 0.0000 compliance on all planted notices."
 extra:
