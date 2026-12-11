@@ -73,8 +73,8 @@ artifacts:
 - opt_mistral_cpu/run_modal_opt_mistral.py
 - opt_mistral_cpu/modal_opt_mistral_app.py
 agents:
-- name: Antigravity (Gemini)
-  model: gemini-4-neon-high / gemini-4-neon-xhigh
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
 notes: 'Companion reference row mistral-small-4-tokenization-cpu16 measured in the same official Modal sandbox (dcc806004653 vs 2e91de0e3aab): 4,089,224.0 -> 21,040,447.1 text-tokens/s,
   gain 5.1453 (+414.53%), noise margin 3.85%, clock 25.589 -> 4.973 s, CPU 289.94 -> 11.71 s (24.8x less CPU), cold_launches 1.04, whole_launch 20.6/22.0 s saved, CPU share 0.71/0.15,
   cold measure digest e9d042ae40e72f0aa2ef; its result.json is in artifacts. One category per submission, so this submission enters under data-processing (our opt-hf submission enters
