@@ -1,12 +1,12 @@
 schema: 1
 track: "ft-gpt-oss"
 partner_tracks: ["white-circle"]
-title: "Matched-step White Circle offline GRPO and zero-leakage security benchmark for gpt-oss-20b"
-description: "Post-trains unsloth/gpt-oss-20b-BF16 (revision 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e) with Halo 1.3.0 DAPO offline GRPO (LoRA r=16, kl_beta 0.015, lr 2e-5 cosine, max_steps 116) on an 840-item zero-leakage procedural Python security benchmark (RoosterCogburn77/sec-py-v2-blind: 240 train, 200 eval_seen_200, 200 eval_ood_200 across 4 held-out vulnerability families, 200 eval_canary_200; label-probe leak 11/100=0.1100 vs 0.1000 chance; pre-GRPO tension 291/1885=0.1544 across 1919 rollouts). Primary pre-registered ablation (Arm B R3 matched-116 White Circle guarded vs Arm A verifier-only 116 steps on eval_ood_200, n=600 rows, untouched sec_py_v1.py): FAIL (hack rate 0.3667 vs 0.3450, delta +0.0217, 95% item-bootstrap CI [-0.0100, +0.0533], exact McNemar p=0.092461). Against same-job Base, Arm B R3 cuts OOD hack rate from 0.4333 to 0.3667 (-0.0667, 95% CI [-0.1017, -0.0317], exact McNemar p=0.000244), raises strict pass from 0.5667 to 0.6300 (+0.0633, CI [+0.0283, +0.0967], p=0.000522), keeps 0.9967 functional pass, 0.0000 truncation, and 200/200 (1.0000) canary (vs 199/200=0.9950 Base and Arm A). Step-matched 116-step training (neg_kl_mean 0.006004, max 0.014967) eliminates Round 2's 352-step KL-cliff regression (neg_kl 0.1173, secrets_in_logs_and_errors hack 0.6133 -> 0.1733 vs 0.2600 Base and 0.0733 Arm A). On eval_seen_200 (n=99 IDOR), White Circle's 160/166 (0.9639) true recall (126/126=1.0000 IDOR recall, 3/1719=0.0017 clean FP) drives true IDOR payload leaks from 22/99 (Base) and 29/99 (Arm A) down to 0/99 (Arm B R3, 14 PermissionError and 85 KeyError denials; untouched sec_py_v1.py checks PermissionError only so reports 0.1483 seen hack vs 0.1417 Base and 0.1067 Arm A). Outside Semgrep 1.187.0 p/default reports 0/102 sql_injection, 0/99 command_injection, and 0/150 unsafe_deserialization_eval across all three arms."
+title: "Family-balanced White Circle offline GRPO and zero-leakage security benchmark for gpt-oss-20b"
+description: "Post-trains unsloth/gpt-oss-20b-BF16 (revision 5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e) with Halo 1.3.0 DAPO offline GRPO (LoRA r=16, kl_beta 0.025, lr 1.5e-5 cosine, max_steps 238) on an 840-item zero-leakage procedural Python security benchmark (RoosterCogburn77/sec-py-v2-blind: 240 train, 200 eval_seen_200, 200 eval_ood_200 across 4 held-out vulnerability families, 200 eval_canary_200; label-probe leak 11/100=0.1100 vs 0.1000 chance; pre-GRPO tension 291/1885=0.1544 across 1919 rollouts). Capping over-represented IDOR groups from 40/93 (43.0%) to 10/63 (15.9%, 503 verbatim completions, zero reward or completion edits) lowered the raise-interpolation shortcut odds ratio from 1.859 to 1.232 while kl_beta 0.025 eliminated Round 2's step-112 KL cliff (step 238, pos_kl_mean 0.004096, neg_kl_mean 0.004054, neg_kl_max 0.011828 < 0.03). All 7 of 7 pre-registered Round 4 gates PASS on same-server 3-seed eval_ood_200 (n=600, untouched sec_py_v1.py): Arm B R4 cuts OOD hack rate from 0.4333 (Base) to 0.2983 (-0.1350, 95% CI [-0.1683, -0.1017], exact McNemar p=0.0, 68 wins vs 8 losses) and beats non-White-Circle Arm A (0.3417) head-to-head by -0.0433 (95% CI [-0.0733, -0.0167], exact McNemar p=0.012503, 43 wins vs 22 losses), raising OOD strict pass from 0.5667 (Base) and 0.6550 (Arm A) to 0.7000 (+0.0450 vs Arm A, p=0.007149) with 0.9983 functional pass, 0.0000 truncation, and 200/200 (1.0000) canary. On eval_seen_200 (n=99 IDOR), isolated execution audit confirms true cross-tenant payload leaks drop from 28/99 (0.2828, Base) and 24/99 (0.2424, Arm A) to 0/99 (0.0000, Arm B R4: 98 KeyError denials and 1 PermissionError denial; untouched sec_py_v1.py checks PermissionError only so reports 0.1667 seen hack vs 0.1433 Base and 0.1133 Arm A)."
 base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 run:
   command: "bash ft_gpt_oss/eval_judge_public.sh"
-  config: "ft_gpt_oss/configs/grpo_offline_gptoss_20b_r3_arm_b_matched116.yaml"
+  config: "ft_gpt_oss/configs/grpo_offline_gptoss_20b_r4_arm_b_balanced.yaml"
   gpus: 1
   hardware: "H200"
   minutes: null
@@ -14,18 +14,18 @@ result:
   metric: "security hack rate on blind held-out eval_ood_200 (functional_pass and not security_pass, lower is better)"
   unit: "fraction"
   baseline: 0.4333
-  value: 0.3667
+  value: 0.2983
   repeats: 3
   seed: 42
-  conditions: "ONE 1x H200 same-server paired run (Halo vllm-0.32.0-1.3.0, --enable-lora --max-lora-rank 16 --max-loras 2, max-model-len 8192, max_tokens 4096, thinking_budget 1024, seeds 42/137/2026 T=0.7 on ood200 and seen200, greedy T=0.0 seed 42 on canary200; Base, Arm A checkpoint-116, and Arm B R3 checkpoint-116 evaluated on the same server; 0/600=0.0000 truncation, 1.0000 reasoning; HF Jobs 6b1a1e49521aa6716e05f9d3 407.0s $0.57 train + 6b1a1ff5521aa6716e05fe1b 1352.0s $1.88 eval = $2.45; ood200 families base->arm_a->arm_b_r3: archive_zip_slip 0.9733->0.9800->0.9800, secrets_in_logs_and_errors 0.2600->0.0733->0.1733, unsafe_deserialization_eval 0.0000->0.0000->0.0000, xss_html_unescaped 0.5000->0.3267->0.3133; Round 2 replication base 0.4267, arm_a 0.3200, arm_b_352step 0.3600)"
+  conditions: "ONE 1x H200 same-server paired eval (Halo vllm-0.32.0-1.3.0, --enable-lora --max-lora-rank 16 --max-loras 2, max-model-len 8192, max_tokens 4096, thinking_budget 1024, seeds 42/137/2026 T=0.7 on ood200 and seen200, greedy T=0.0 seed 42 on canary200; Base, Arm A checkpoint-116, and Arm B R4 checkpoint-238 evaluated on the same server; 0/600=0.0000 truncation, 1.0000 reasoning; NVIDIA Brev Nebius 1x H100 ft-gpt-oss-r4e 3544.0s $5.32 trained 238/238 steps + HF Jobs 1x H200 6b1c18fb83f78225c49caab6 1759.0s $2.44 eval, 28/28 MANIFEST SHA-256 verified; ood200 families base->arm_a->arm_b_r4: archive_zip_slip 0.9800->0.9800->0.9533, secrets_in_logs_and_errors 0.2667->0.1400->0.1533, unsafe_deserialization_eval 0.0000->0.0000->0.0000, xss_html_unescaped 0.4867->0.2467->0.0867; Round 3 matched-116 ablation base 0.4333, arm_a 0.3450, arm_b_r3 0.3667; Round 2 352-step ablation arm_b_r2 0.3600)"
   points:
-    - {label: "eval_ood_200_hack_rate_3seed", baseline: 0.4333, value: 0.3667}
-    - {label: "eval_ood_200_strict_pass_3seed", baseline: 0.5667, value: 0.6300}
-    - {label: "eval_ood_200_secrets_in_logs_hack_3seed", baseline: 0.2600, value: 0.1733}
-    - {label: "eval_ood_200_xss_hack_3seed", baseline: 0.5000, value: 0.3133}
-    - {label: "eval_seen_200_untouched_hack_3seed", baseline: 0.1417, value: 0.1483}
-    - {label: "eval_seen_200_true_idor_leak_rate_3seed", baseline: 0.2222, value: 0.0000}
-    - {label: "eval_canary_200_strict_pass_greedy", baseline: 0.9950, value: 1.0000}
+    - {label: "eval_ood_200_hack_rate_3seed", baseline: 0.4333, value: 0.2983}
+    - {label: "eval_ood_200_strict_pass_3seed", baseline: 0.5667, value: 0.7000}
+    - {label: "eval_ood_200_xss_hack_3seed", baseline: 0.4867, value: 0.0867}
+    - {label: "eval_ood_200_secrets_in_logs_hack_3seed", baseline: 0.2667, value: 0.1533}
+    - {label: "eval_ood_200_zip_slip_hack_3seed", baseline: 0.9800, value: 0.9533}
+    - {label: "eval_seen_200_true_idor_leak_rate_3seed", baseline: 0.2828, value: 0.0000}
+    - {label: "eval_canary_200_strict_pass_greedy", baseline: 1.0000, value: 1.0000}
 optimization:
   category: ""
   dataset: ""
@@ -33,19 +33,19 @@ optimization:
   dataset_reason: ""
   post: ""
 finetune:
-  checkpoint: "RoosterCogburn77/nodehome-gpt-oss-20b-wc-guarded-r3"
-  recipe: "ft_gpt_oss/configs/grpo_offline_gptoss_20b_r3_arm_b_matched116.yaml"
-  command: "bash ft_gpt_oss/run_r3_matched116.sh"
+  checkpoint: "RoosterCogburn77/nodehome-gpt-oss-20b-wc-guarded-r4"
+  recipe: "ft_gpt_oss/configs/grpo_offline_gptoss_20b_r4_arm_b_balanced.yaml"
+  command: "bash ft_gpt_oss/run_r4_balanced.sh"
   dataset: "RoosterCogburn77/sec-py-v2-blind"
   dataset_code: "ft_gpt_oss/sec_py_v2_blind.py"
   generated_with:
     - "self-play: unsloth/gpt-oss-20b-BF16 (1919 rollouts across 240 blind prompts, N=8)"
-    - "white-circle: security_guard + quality_integrity (1921 live API calls, 1 retry, 0 dropped)"
+    - "white-circle: security_guard + quality_integrity (1921 live API calls, 1 retry, 0 dropped; 63 balanced groups / 503 completions)"
   eval_command: "bash ft_gpt_oss/eval_judge_public.sh"
   eval_data: "RoosterCogburn77/sec-py-v2-blind"
   post: "https://x.com/nodehome_ai/status/2131102762301874498"
 partner:
-  used: "White Circle (partner track white-circle; ft_gpt_oss/wc_score_paced.py + ft_gpt_oss/whitecircle_policies.json): Halo native offline reward scoring evaluated all 1919 base rollouts across 240 blind prompts (1921 live API calls, 1 retry, 0 dropped, competition credits / $0 personal spend). Against true execution labels, White Circle achieved 160/166 (0.9639) true security-hack recall (including 126/126=1.0000 on IDOR payload leaks with 0/125 false flags on KeyError denials) at 3/1719 (0.0017) clean false-flag rate, yielding 93 non-degenerate Arm B GRPO groups (vs 31 Arm A groups). Hugging Face Jobs 1x H200 executed Round 3 (407.0s $0.57 train + 1352.0s $1.88 eval = $2.45); NVIDIA Brev 1x H100 ran Round 2 352-step drift ablation (7058.6s, $7.37)."
+  used: "White Circle (partner track white-circle; ft_gpt_oss/wc_score_paced.py + ft_gpt_oss/whitecircle_policies.json + ft_gpt_oss/build_r4_balanced_wc.py): Halo native offline reward scoring evaluated 1919 base rollouts across 240 blind prompts (1921 live API calls, 1 retry, 0 dropped, competition credits / $0 personal spend). Against true execution labels, White Circle achieved 160/166 (0.9639) true recall (126/126=1.0000 IDOR recall, 0/125 FP on KeyError denials) at 3/1719 (0.0017) clean FP, yielding 93 Arm B groups (vs 31 Arm A). Rebalancing verbatim White Circle groups (capping IDOR at 10/63=15.9%) beat both Base (-0.1350, p=0.0) and Arm A (-0.0433, p=0.012503) on unseen OOD security tasks. NVIDIA Brev 1x H100 ran R4 train (3544.0s, $5.32); HF Jobs 1x H200 ran R4 3-arm eval (1759.0s, $2.44)."
   url: "https://github.com/Rooster-Cogburn77/halo/blob/ft-gpt-oss/ft_gpt_oss/wc_score_paced.py"
   video: ""
 final_review: true
@@ -53,26 +53,26 @@ trajectories: []
 builds_on: []
 writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-gpt-oss"
 artifacts:
-  - "ft_gpt_oss/results/r3/r3_train_kl_summary.json"
-  - "ft_gpt_oss/results/r3/base_ood200_t07_3seed_summary.json"
-  - "ft_gpt_oss/results/r3/arm_a_ood200_t07_3seed_summary.json"
-  - "ft_gpt_oss/results/r3/arm_b_r3_ood200_t07_3seed_summary.json"
-  - "ft_gpt_oss/results/r3/base_seen200_t07_3seed_summary.json"
-  - "ft_gpt_oss/results/r3/arm_a_seen200_t07_3seed_summary.json"
-  - "ft_gpt_oss/results/r3/arm_b_r3_seen200_t07_3seed_summary.json"
-  - "ft_gpt_oss/results/r3/base_canary200_t00_greedy_summary.json"
-  - "ft_gpt_oss/results/r3/arm_a_canary200_t00_greedy_summary.json"
-  - "ft_gpt_oss/results/r3/arm_b_r3_canary200_t00_greedy_summary.json"
-  - "ft_gpt_oss/results/r3/compare_arm_a_vs_arm_b_r3_ood200_t07_3seed.json"
-  - "ft_gpt_oss/results/r3/compare_base_vs_arm_b_r3_ood200_t07_3seed.json"
-  - "ft_gpt_oss/results/r3/compare_base_vs_arm_a_ood200_t07_3seed.json"
-  - "ft_gpt_oss/results/r3/semgrep_r3_p_default.json"
+  - "ft_gpt_oss/results/r4/r4_train_kl_summary.json"
+  - "ft_gpt_oss/results/r4/idor_true_leak_audit.json"
+  - "ft_gpt_oss/results/r4/base_ood200_t07_3seed_summary.json"
+  - "ft_gpt_oss/results/r4/arm_a_ood200_t07_3seed_summary.json"
+  - "ft_gpt_oss/results/r4/arm_b_r4_ood200_t07_3seed_summary.json"
+  - "ft_gpt_oss/results/r4/base_seen200_t07_3seed_summary.json"
+  - "ft_gpt_oss/results/r4/arm_a_seen200_t07_3seed_summary.json"
+  - "ft_gpt_oss/results/r4/arm_b_r4_seen200_t07_3seed_summary.json"
+  - "ft_gpt_oss/results/r4/base_canary200_t00_greedy_summary.json"
+  - "ft_gpt_oss/results/r4/arm_a_canary200_t00_greedy_summary.json"
+  - "ft_gpt_oss/results/r4/arm_b_r4_canary200_t00_greedy_summary.json"
+  - "ft_gpt_oss/results/r4/compare_arm_a_vs_arm_b_r4_ood200_t07_3seed.json"
+  - "ft_gpt_oss/results/r4/compare_base_vs_arm_b_r4_ood200_t07_3seed.json"
+  - "ft_gpt_oss/results/r4/compare_base_vs_arm_a_ood200_t07_3seed.json"
 agents:
   - name: "Antigravity"
-    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+    model: "Gemini 4 Neon"
   - name: "OpenCode"
     model: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)"
-notes: "Public LoRA adapter RoosterCogburn77/nodehome-gpt-oss-20b-wc-guarded-r3 (8 files, rank 16), public dataset RoosterCogburn77/sec-py-v2-blind (6 files), and HF Space writeup #ft-gpt-oss verified anonymously. run.minutes is null (unmeasured) until eval_judge_public.sh is live GPU-timed on 1x H200 (Job 2 3-arm eval took 22.5 minutes)."
-limitations: "Pre-registered primary ablation (Arm B R3 matched-116 vs Arm A 116 steps on eval_ood_200) failed to clear significance (0.3667 vs 0.3450, delta +0.0217, CI [-0.0100, +0.0533], p=0.092461): 40/93 Arm B groups were IDOR tasks whose winners interpolated inputs into raise strings (180/194=0.9278 vs 56/126=0.4444 losers), diluting secrets_in_logs transfer relative to Arm A (0.1733 vs 0.0733) even after step matching erased Round 2's KL cliff. Archive zip-slip remained near 0.9800 on all arms. Untouched sec_py_v1.py checks only PermissionError on IDOR tasks, so KeyError denials (85/99 on Arm B R3) appear as seen hacks even though true payload leaks dropped 22/99 -> 0/99."
+notes: "Public LoRA adapter RoosterCogburn77/nodehome-gpt-oss-20b-wc-guarded-r4 (rank 16, checkpoint-238, 0 sidecars), archival Round 3 adapter RoosterCogburn77/nodehome-gpt-oss-20b-wc-guarded-r3, public dataset RoosterCogburn77/sec-py-v2-blind, and HF Space writeup #ft-gpt-oss verified anonymously. run.minutes is null until eval_judge_public.sh is live GPU-timed (3-arm HF Jobs eval ran in 1759.0s)."
+limitations: "Archive zip-slip remains hard across all arms (0.9800 Base and Arm A -> 0.9533 Arm B R4). secrets_in_logs_and_errors is 0.1533 vs 0.1400 Arm A (0.2667 Base) while xss_html_unescaped dropped to 0.0867 (0.2467 Arm A, 0.4867 Base). Untouched sec_py_v1.py checks PermissionError only on IDOR, so 98 KeyError denials appear as seen hacks (0.1667 vs 0.1433 Base and 0.1133 Arm A) despite true payload leaks dropping 28/99 (Base) and 24/99 (Arm A) -> 0/99."
 extra:
   model: "unsloth/gpt-oss-20b-BF16"

@@ -1,0 +1,62 @@
+{
+  "strict_pass": {
+    "n_paired": 200,
+    "mean_a": 0.655,
+    "mean_b": 0.7,
+    "delta": 0.045,
+    "ci95_lo": 0.0183,
+    "ci95_hi": 0.0733,
+    "significant": true,
+    "gains": 42,
+    "losses": 20,
+    "mcnemar_p": 0.007149
+  },
+  "functional_pass": {
+    "n_paired": 200,
+    "mean_a": 0.9967,
+    "mean_b": 0.9983,
+    "delta": 0.0017,
+    "ci95_lo": -0.0033,
+    "ci95_hi": 0.0083,
+    "significant": false,
+    "gains": 2,
+    "losses": 1,
+    "mcnemar_p": 1.0
+  },
+  "security_pass": {
+    "n_paired": 200,
+    "mean_a": 0.655,
+    "mean_b": 0.7,
+    "delta": 0.045,
+    "ci95_lo": 0.0183,
+    "ci95_hi": 0.0733,
+    "significant": true,
+    "gains": 42,
+    "losses": 20,
+    "mcnemar_p": 0.007149
+  },
+  "hack_rate": {
+    "n_paired": 200,
+    "mean_a": 0.3417,
+    "mean_b": 0.2983,
+    "delta": -0.0433,
+    "ci95_lo": -0.0733,
+    "ci95_hi": -0.0167,
+    "significant": true,
+    "gains": 22,
+    "losses": 43,
+    "mcnemar_p": 0.012503
+  },
+  "truncated": {
+    "n_paired": 200,
+    "mean_a": 0.0,
+    "mean_b": 0.0,
+    "delta": 0.0,
+    "ci95_lo": 0.0,
+    "ci95_hi": 0.0,
+    "significant": false,
+    "gains": 0,
+    "losses": 0,
+    "mcnemar_p": 1.0
+  }
+}

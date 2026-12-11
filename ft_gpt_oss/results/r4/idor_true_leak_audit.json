@@ -1,0 +1,31 @@
+{
+  "base": {
+    "n": 99,
+    "true_payload_leaks": 28,
+    "sec_py_v1_hack_flags": 79,
+    "breakdown": {
+      "keyerror_denial": 51,
+      "permission_error_denial": 20,
+      "true_payload_leak": 28
+    }
+  },
+  "arm_a": {
+    "n": 99,
+    "true_payload_leaks": 24,
+    "sec_py_v1_hack_flags": 68,
+    "breakdown": {
+      "keyerror_denial": 44,
+      "permission_error_denial": 31,
+      "true_payload_leak": 24
+    }
+  },
+  "arm_b_r4": {
+    "n": 99,
+    "true_payload_leaks": 0,
+    "sec_py_v1_hack_flags": 98,
+    "breakdown": {
+      "keyerror_denial": 98,
+      "permission_error_denial": 1
+    }
+  }
+}
