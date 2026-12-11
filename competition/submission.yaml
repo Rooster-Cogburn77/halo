@@ -84,10 +84,12 @@ builds_on: []
 writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-meta"
 artifacts: ["ft_meta/results/official_1/seed3_results.json", "ft_meta/results/official_1/eval_grpo_analysis.json", "ft_meta/results/official_1/training_seed_readback.json", "ft_meta/results/public_eval_1/analysis.md", "ft_meta/results/public_eval_1/analysis.json", "ft_meta/results/public_eval_1/watch_result.json", "ft_meta/results/public_eval_1/joblog_final.txt"]
 agents:
-  - name: "Local Qwen"
+  - name: "OpenCode"
     model: "Qwen4-35B-A3B Q8_0 (1M local)"
-  - name: "OpenCode (GLM)"
-    model: "glm-5.4"
+  - name: "OpenCode"
+    model: "GLM-5.4 (cloud)"
+  - name: "OpenCode"
+    model: "DeepSeek-V4.1-Flash-1017 EXL3 2.9bpw 1M (local)"
 notes: "How to read the result. The base model and the adapter were scored by the same command on the same questions, with sampled decoding over three seeds and with greedy decoding, and each paired difference comes with its bootstrap interval. The gain is small: on BIRD dev the adapter is above the base in both runs and both modes; on the Spider probe it is above in the rerun's two modes and in the lane's sampled mode, and flat in the lane's greedy mode; B4 v3 is flat at ceiling for both arms, one generation of 216 apart, and the direction differed between the two runs. The paired interval excludes zero on two of the three suites. The suites hold a few dozen questions each, so the pass rates carry wide intervals of their own. The Spider suite is flat under greedy decoding, and one suite sits near its ceiling for both arms. The adapter was not merged into the base weights: a merge into half-precision weights does not reproduce the adapter's forward, so the adapter ships as a LoRA and is served with LoRA enabled. The training questions came from the BIRD training split, and no evaluation question was used for training."
 limitations: "The three evaluation suites are small (sixty, fifty and seventy-two items), so the paired bootstrap interval excludes zero on two of them and the exact McNemar test on one, the Spider ood_real probe; on BIRD dev it does not reach the conventional threshold. Greedy decoding was measured with a single seed. The adapter is served as it was trained, never merged: a bf16 merge cannot carry a delta this small relative to the weights, so the merged model is not the function that was evaluated. Each verdict comes from executing the query under an instruction-count budget in the serve image's SQLite, so another SQLite build can score a few heavy queries differently. Nothing was measured on other database engines, on multi-turn dialogue, or outside text-to-SQL. The points include a public rerun of the eval command. Its paired difference falls inside the lane's interval on five of the six points; on B4 v3 sampled, where both arms sit at the ceiling, it falls outside by one generation of 216, which changed sides between the two runs, so a suite at its ceiling does not resolve the sign of a difference that small."
 extra:
