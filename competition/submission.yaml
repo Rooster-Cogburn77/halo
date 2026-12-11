@@ -68,7 +68,10 @@ artifacts:
   - "ft_gpt_oss/results/r3/compare_base_vs_arm_a_ood200_t07_3seed.json"
   - "ft_gpt_oss/results/r3/semgrep_r3_p_default.json"
 agents:
-  - {name: "Antigravity", model: "Gemini"}
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+  - name: "OpenCode"
+    model: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)"
 notes: "Public LoRA adapter RoosterCogburn77/nodehome-gpt-oss-20b-wc-guarded-r3 (8 files, rank 16), public dataset RoosterCogburn77/sec-py-v2-blind (6 files), and HF Space writeup #ft-gpt-oss verified anonymously. run.minutes is null (unmeasured) until eval_judge_public.sh is live GPU-timed on 1x H200 (Job 2 3-arm eval took 22.5 minutes)."
 limitations: "Pre-registered primary ablation (Arm B R3 matched-116 vs Arm A 116 steps on eval_ood_200) failed to clear significance (0.3667 vs 0.3450, delta +0.0217, CI [-0.0100, +0.0533], p=0.092461): 40/93 Arm B groups were IDOR tasks whose winners interpolated inputs into raise strings (180/194=0.9278 vs 56/126=0.4444 losers), diluting secrets_in_logs transfer relative to Arm A (0.1733 vs 0.0733) even after step matching erased Round 2's KL cliff. Archive zip-slip remained near 0.9800 on all arms. Untouched sec_py_v1.py checks only PermissionError on IDOR tasks, so KeyError denials (85/99 on Arm B R3) appear as seen hacks even though true payload leaks dropped 22/99 -> 0/99."
 extra:
