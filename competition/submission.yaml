@@ -73,8 +73,12 @@ artifacts:
   - "ft_gemma/results/MANIFEST.json"
   - "ft_gemma/results/trainer_state.json"
 agents:
-  - {name: "OpenCode", model: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)"}
-  - {name: "Antigravity", model: "Gemini"}
+  - name: "OpenCode"
+    model: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)"
+  - name: "OpenCode"
+    model: "GLM-5.4 (cloud)"
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
 notes: ""
 limitations: "The measured gain is structured reasoning-budget compression under the 2048-token budget, not general capability: the base is already 96.15-100% accurate on rows it does not truncate (eval_seen 100/104, eval_ood 30/30, eval_canary 201/201), and fine-tuning mainly stops it truncating before the answer (OOD thought-cap truncation 96.25% -> 1.88%). The hardest held-out family epoch_conv remains 0.0250. The adapter's own non-truncated conditional accuracy on eval_ood (430/785 = 0.5478) is below the base's (30/30). One seed set (42/137/2026) plus greedy, one H200, calendar_exact_v1 only."
 extra:
