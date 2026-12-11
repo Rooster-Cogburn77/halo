@@ -104,8 +104,8 @@ artifacts:
 - opt_gpt_oss/run_hf_opt_gpt_oss.py
 - opt_gpt_oss/run_modal_opt_gpt_oss.py
 agents:
-- name: Antigravity (Gemini)
-  model: gemini-4-neon-high / gemini-4-neon-xhigh
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
 notes: 'All 7 toggles documented in agent-docs/reference/configuration-reference.md (HALO_GPTOSS_FUSED_MOE, HALO_GPTOSS_FLCE, HALO_ADAMW_BF16_SM90_FUSED, HALO_FUSED_GRAD_NORM, HALO_FSDP_LAYERS_PER_UNIT, HALO_GPTOSS_AUTO_GC_MIN_TOKENS, HALO_GPTOSS_AUTO_GC_KEEP_LAYERS). Code commit 884c5cf10588a6d9c606e0588cd15e657045b139 (kit_modified: false, 27 files). Update record steps 387 vs 435 tensors because packing separate gate/up expert weights and biases into [gate | up] merges 48 tensor objects (24 MoE layers x 2) with identical trainable scalar count; every repeat matches base. Seq 16k (15,751.4, 125.0 GiB) and 32k (11,990.1, 119.0 GiB) unlock where base OOMs and appear in result.conditions outside the 7-point geomean.'
 limitations: 'Measured on 2x NVIDIA H200 (SM90) for full BF16 EP2 SFT of openai/gpt-oss-20b with AdamWBF16 stochastic rounding. VRAM-aware Auto-GC defaults keep B300 32k and B200 EP>=4 32k GC-free and fall back to keep_layers=0 on <120 GiB GPUs or B*S>32768; live Blackwell B200/B300 and 8x EP8 were not directly measured.'
 extra:
