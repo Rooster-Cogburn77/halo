@@ -22,8 +22,8 @@ import tarfile
 import tempfile
 import threading
 
-OPT_REPO = pathlib.Path(r"C:\Users\bmoor\src\halo-opt-inkling")
-COMP_ROOT = pathlib.Path(r"C:\Users\bmoor\Local_AI\halo-competition")
+OPT_REPO = pathlib.Path(__file__).resolve().parents[1]
+COMP_ROOT = pathlib.Path.home() / "Local_AI" / "halo-competition"
 OUT_DIR = COMP_ROOT / "results_opt_inkling"
 BASE_COMMIT = "2e91de0e3aab1387d608845ecc3ec119c7924775"
 UPSTREAM_REPO_URL = "https://github.com/whitecircle/halo.git"

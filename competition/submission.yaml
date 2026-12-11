@@ -123,12 +123,12 @@ artifacts:
 - opt_inkling/results/official_1/MEASURE.txt
 - opt_inkling/run_modal_opt_inkling.py
 agents:
-- name: Antigravity (Gemini)
-  model: gemini-4-neon-high / gemini-4-neon-xhigh
-- name: OpenCode (GLM)
-  model: glm-5.4
-- name: Local Qwen (Audit)
-  model: qwen-4-local
+  - name: "Antigravity"
+    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
+  - name: "OpenCode"
+    model: "GLM-5.4 (cloud)"
+  - name: "OpenCode"
+    model: "Qwen4-35B-A3B Q8_0 (1M local)"
 notes: All five optimization levers sit behind independent HALO_INKLING2_* toggles documented in agent-docs/reference/configuration-reference.md.
   On 1x H200 (140.4 GiB), seq 32k batch 1 OOMs on base 2e91de0e3aab and fits on head fec27f0e3fcc at 102.0 GiB and 4,881.7
   tok/s/GPU; per compare.py report, 32k appears in result.conditions and is excluded from the 9-point paired geometric mean
