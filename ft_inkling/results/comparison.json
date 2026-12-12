@@ -1,5 +1,5 @@
 {
-  "base": "/tmp/ft_inkling/eval/base",
+  "base": "/tmp/ft_inkling_r3/eval/base",
   "kind": "paired-comparison",
   "schema": "ft-inkling/eval-v2",
   "splits": {
@@ -23,37 +23,54 @@
     "counterfactual": {
       "greedy": {
         "base_pass_rate": 0.6,
-        "delta": 0.25,
+        "delta": 0.35,
         "delta_ci95_bootstrap": [
-          0.1,
-          0.45
+          0.15,
+          0.55
         ],
         "mcnemar_exact": {
           "base_only_passes": 0,
-          "p": 0.0625,
-          "trained_only_passes": 5
+          "p": 0.015625,
+          "trained_only_passes": 7
         },
         "n": 20,
-        "trained_pass_rate": 0.85
+        "trained_pass_rate": 0.95
+      }
+    },
+    "eval_ood": {
+      "greedy": {
+        "base_pass_rate": 0.8444,
+        "delta": 0.1556,
+        "delta_ci95_bootstrap": [
+          0.0667,
+          0.2667
+        ],
+        "mcnemar_exact": {
+          "base_only_passes": 0,
+          "p": 0.015625,
+          "trained_only_passes": 7
+        },
+        "n": 45,
+        "trained_pass_rate": 1.0
       }
     },
     "eval_seen": {
       "greedy": {
         "base_pass_rate": 0.8289,
-        "delta": 0.1053,
+        "delta": 0.1447,
         "delta_ci95_bootstrap": [
-          0.0263,
-          0.1842
+          0.0658,
+          0.2237
         ],
         "mcnemar_exact": {
-          "base_only_passes": 1,
-          "p": 0.021484,
-          "trained_only_passes": 9
+          "base_only_passes": 0,
+          "p": 0.000977,
+          "trained_only_passes": 11
         },
         "n": 76,
-        "trained_pass_rate": 0.9342
+        "trained_pass_rate": 0.9737
       }
     }
   },
-  "trained": "/tmp/ft_inkling/eval/trained"
+  "trained": "/tmp/ft_inkling_r3/eval/trained"
 }

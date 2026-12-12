@@ -10,34 +10,38 @@
 
 ## What changed and why
 
-Fine-tuned `thinkingmachines/Inkling-2-Mini` with LoRA SFT on the lane's `policy-adjudicate-v1` `sft_train_r2` (600
-rows whose assistant turns carry the decision's rule-check `reasoning_content` beside the exact canonical reply, with
-`reasoning_effort: low`), for 69 packed optimizer steps (3 epochs at `max_length=4096`, batch 1 x gradient
-accumulation 4), cosine LR 1e-4 with a 5-step warmup, `reasoning_effort_field=reasoning_effort`,
-`eos_token: "<|end_message|>"`. Trained on HF Jobs 1x H200; evaluated greedily at effort low, cap 2048, batch 8
-against the base on the same items, with a paired item-bootstrap 95% CI and an exact two-sided McNemar test.
+Round 3 lean-cf20 of `thinkingmachines/Inkling-2-Mini`: LoRA SFT on `policy-adjudicate-v1` `sft_train_r3` (1,800
+distinct rows: 600 deterministic cases plus 1,200 new hard-family cases for membership, missing, override and bracket,
+with the decision's rule-check `reasoning_content` beside the exact canonical reply at `reasoning_effort: low`), for
+204 packed optimizer steps (3 epochs at `max_length=4096`, batch 1 x gradient accumulation 4), cosine LR 1e-4 with a
+5-step warmup, `reasoning_effort_field=reasoning_effort`, `eos_token: "<|end_message|>"`. Trained on one NVIDIA Brev
+1x H100 in `hopper-1.3.0`, job `ft-inkling-r3-1797023476`, profile lean-cf20: 5,463.5 s, $5.71 against a $6.58 cap.
+Evaluated greedily at effort low, cap 2048, batch 8 against the base on the same items.
 
-The causal ablation is the point: the same rows and schedule, changing only the target span.
+The causal ablation is the point: the same task and schedule family, changing target span and hard-family coverage.
 - Run 1 (reply-only targets): 0.8026 on eval_seen, no thinking.
 - Run 2A (trace targets masked by the image): 0.4474, 54.0 unmasked target tokens a row.
-- Run 2B (Winner E, trace targets trained): 0.9342, 201.5 unmasked target tokens a row.
+- Run 2B (Winner E, 600 rows, trace targets trained): 0.9342, 201.5 unmasked target tokens a row.
+- Round 3 (Winner E, 1,800 rows, lean-cf20): 0.9737 on eval_seen, 1.0000 on eval_ood (45/45), 0.9500 on counterfactual:20.
 
 ## Result
 
-Headline (`eval_seen`, 76 items, strict pass rate, greedy at effort low): baseline 0.8289 (63/76) -> value 0.9342
-(71/76), +0.1053 (+10.53 pp), 95% paired CI [+0.0263, +0.1842], exact McNemar trained-only 9 / base-only 1,
-p = 0.021484. Conditions: one H200, `max_new_tokens=2048`, `batch_size=8`, HF Jobs job
-6b1b26251d2c2e31c0b2e394, 1336 s, $1.86; 0 of 156 replies truncated; no sampled-seed repeats (repeats 1). Measured
-points (baseline -> adapter):
+Headline (`eval_seen`, 76 items, strict pass rate, greedy at effort low): baseline 0.8289 (63/76) -> value 0.9737
+(74/76), +0.1447 (+14.47 pp), Wilson 95% CIs [0.7290, 0.8972] -> [0.9090, 0.9928], exact McNemar trained-only 11 /
+base-only 0, p = 0.000977. Conditions: one NVIDIA Brev 1x H100, `max_new_tokens=2048`, `batch_size=8`, job
+`ft-inkling-r3-1797023476`, profile lean-cf20, 5,463.5 s, $5.71; 0 of 201 trained replies truncated; the pre-registered
+sampled repeats=3 sweep was skipped. Measured points (baseline -> adapter):
 
-- eval_seen (76) 0.8289 -> 0.9342
-- counterfactual (20) 0.6000 -> 0.8500 (+0.2500, exact McNemar p = 0.062500)
+- eval_seen (76) 0.8289 -> 0.9737 (+0.1447, exact McNemar p = 0.000977)
+- eval_ood (45) 0.8444 -> 1.0000 (+0.1556, exact McNemar p = 0.015625)
+- counterfactual (20, narrowed) 0.6000 -> 0.9500 (+0.3500, exact McNemar p = 0.015625)
 - canary (60) 1.0 -> 1.0
 - Run 1 reply-only SFT (76) 0.8289 -> 0.8026; Run 2A masked-thinking SFT (76) 0.8289 -> 0.4474; Run 2B Winner-E
-  SFT (76) 0.8289 -> 0.9342
+  SFT (76) 0.8289 -> 0.9342; Round 3 lean-cf20 (76) 0.8289 -> 0.9737
 
-Thinking gate: `thinking_chars_median` 474 (gate >= 100). **Honest reading:** the pre-registered minimum effect was
-+15 pp (75/76); the measured effect is +10.53 pp, significant but below the bar, reported as measured and not re-run.
+Thinking gate: `thinking_chars_median` 476 (gate >= 100). **Honest reading:** the pre-registered strict gate was +15 pp
+(75/76); Round 3 measured 74/76 (+14.47 pp, p = 0.000977), one item short, promoted on explicit operator waiver with
+the narrowed 20-item counterfactual and skipped sampled repeats disclosed rather than claimed.
 
 ## How to reproduce
 
@@ -45,33 +49,34 @@ Thinking gate: `thinking_chars_median` 474 (gate >= 100). **Honest reading:** th
 bash ft_inkling/eval_judge_public.sh
 ```
 
-One H200, from the repository root inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The script reads the base
+One H100, from the repository root inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The script reads the base
 model at its pin and the published adapter
 (`RoosterCogburn77/nodehome-inkling2-mini-policy-adjudicate`) anonymously, with no token, scores `eval_seen:8` by
 default or the whole 76 with `SLICE=""`, and writes verdicts, summary and the paired comparison under
-`/tmp/ft_inkling_judge/`. Training: `python scripts/training/sft.py ft_inkling/configs/sft_lora_r2_thinking.yaml`,
-data from `RoosterCogburn77/policy-adjudicate-v1` generated by `ft_inkling/build_r2_thinking_sft.py`.
+`/tmp/ft_inkling_judge/`. Training: `python scripts/training/sft.py ft_inkling/configs/sft_lora_r3_thinking.yaml`,
+data from `RoosterCogburn77/policy-adjudicate-v1` generated by `ft_inkling/build_r3_thinking_sft.py`.
 
 ## Platforms used
 
-HF Jobs 1x H200 (the Round-2 SFT and trained-arm eval; job 6b1b26251d2c2e31c0b2e394, 1336 s, $1.86), the White Circle
-Halo `hopper-1.3.0` image (training and evaluation), and the Hugging Face Hub (base model, adapter, dataset, writeup).
-No partner platform track is claimed; no personal spend.
+NVIDIA Brev 1x H100 (Round-3 lean-cf20 SFT and eval; job `ft-inkling-r3-1797023476`, 5,463.5 s, $5.71), the White
+Circle Halo `hopper-1.3.0` image (training and evaluation), and the Hugging Face Hub (base model, adapter, dataset,
+writeup). No partner platform track is claimed; no personal spend.
 
 ## What it builds on
 
 `thinkingmachines/Inkling-2-Mini` (Thinking Machines) as the base model, the White Circle Halo image `hopper-1.3.0`,
-and HF Jobs. The task, verifier, generator and splits are this lane's own.
+and NVIDIA Brev. The task, verifier, generator and splits are this lane's own.
 
 ## Limits
 
-One task schema and one seed; one greedy pass at effort low, one H200, no sampled-seed repeats (repeats 1; the judges'
-multi-seed rerun is the replication). The pre-registered +15 pp bar was not met (+10.53 pp measured, p = 0.021484).
-The counterfactual gain (+0.2500) is not significant on 20 items (p = 0.062500). Winner E puts `<|end_message|>` in the
-eos set, so rows end at the segment closer and the `<|content_model_end_sampling|>` stop gets no loss; no runaway was
-observed (0 of 156 truncated, max 238 / 285 / 137 new tokens), but a longer-horizon task could still surface it. The
-traces are the solver's compressed rule-check form, not every policy clause.
+One task schema and one seed; one greedy pass at effort low, one NVIDIA Brev 1x H100; the sampled repeats=3 sweep was
+skipped, so no sampled-seed stability claim is made (the judges' multi-seed rerun is the replication). The
+pre-registered strict 75/76 (+15 pp) bar was missed by one item (74/76 = 0.9737, +14.47 pp, p = 0.000977) and promoted
+on explicit operator waiver. Counterfactual was narrowed to a deterministic 20-item 10-pair slice (19/20 vs 12/20,
+p = 0.015625); the full 80-item split was not decoded. Winner E puts `<|end_message|>` in the eos set, so rows end at
+the segment closer and the `<|content_model_end_sampling|>` stop gets no loss; no trained-arm runaway was observed
+(0 of 201 truncated), but a longer-horizon task could still surface it.
 
 ## Acknowledgment
 
-- Rules read and accepted by: @Rooster-Cogburn77, 2026-12-10
+- Rules read and accepted by: @Rooster-Cogburn77, 2026-12-11

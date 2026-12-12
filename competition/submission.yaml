@@ -1,86 +1,116 @@
-# Halo Competition submission: competition/submission.yaml — Track 13 ft-inkling (post-training).
-
 schema: 1
-
-# 1. What this is ------------------------------------------------------------------------------------------
-track: "ft-inkling"
+track: ft-inkling
 partner_tracks: []
-title: "Thinking-preserved LoRA SFT of Inkling-2-Mini for policy adjudication: +10.53 pp held-out eval_seen (0.8289 -> 0.9342, p=0.021484)"
-description: "Fine-tuned thinkingmachines/Inkling-2-Mini with LoRA SFT (r=16, alpha=32) on the lane's policy-adjudicate-v1 sft_train_r2 (600 rows whose assistant turns carry the decision's rule-check reasoning_content beside the exact canonical reply, reasoning_effort: low), 69 packed optimizer steps (3 epochs at max_length=4096, batch 1 x gradient accumulation 4), cosine LR 1e-4 with a 5-step warmup, reasoning_effort_field=reasoning_effort, eos_token=\"<|end_message|>\". Trained on HF Jobs 1x H200 in hopper-1.3.0; evaluated greedily at effort low, cap 2048, batch 8 against the base on the same items with a paired item-bootstrap 95% CI and an exact two-sided McNemar test. The adapter gains +10.53 pp on eval_seen (63/76 = 0.8289 -> 71/76 = 0.9342), exact McNemar trained-only 9 / base-only 1, delta +0.1053, 95% CI [+0.0263, +0.1842], p=0.021484; counterfactual 12/20 = 0.6000 -> 17/20 = 0.8500 (+0.2500, p=0.062500); canary 60/60 both. The causal ablation: Run 1 reply-only SFT 0.8026, Run 2A masked-thinking SFT 0.4474 (54.0 unmasked target tokens a row), Run 2B Winner-E 0.9342 (201.5 unmasked target tokens a row). The pre-registered minimum effect of +15 pp was not met; the measured effect is reported as measured."
-base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
-
-# 2. How we run it -----------------------------------------------------------------------------------------
+title: 'Thinking-preserved LoRA SFT of Inkling-2-Mini for policy adjudication, Round 3 lean-cf20: 74/76 held-out eval_seen
+  (0.8289 -> 0.9737, p=0.000977), 45/45 eval_ood'
+description: 'Round 3 lean-cf20 of thinkingmachines/Inkling-2-Mini with LoRA SFT (r=16, alpha=32) on the lane''s policy-adjudicate-v1
+  sft_train_r3 (1,800 distinct rows: 600 deterministic cases plus 1,200 new hard-family cases for membership, missing, override
+  and bracket, every assistant turn carrying the decision''s rule-check reasoning_content beside the exact canonical reply
+  at reasoning_effort: low), 204 packed optimizer steps (3 epochs at max_length=4096, batch 1 x gradient accumulation 4),
+  cosine LR 1e-4 with a 5-step warmup, reasoning_effort_field=reasoning_effort, eos_token="<|end_message|>". Trained on one
+  NVIDIA Brev 1x H100 in hopper-1.3.0, job ft-inkling-r3-1797023476, profile lean-cf20: wall 5,463.5 s, $5.71 estimated spend
+  against a $6.58 cap, completed with job_rc=0. Evaluated greedily at effort low, cap 2048, batch 8 against the base on the
+  same items. eval_seen 63/76 = 0.8289 -> 74/76 = 0.9737 (+14.47 pp), exact McNemar trained-only 11 / base-only 0, p=0.000977;
+  eval_ood 38/45 = 0.8444 -> 45/45 = 1.0000 (+15.56 pp, p=0.015625); counterfactual on a deterministic 20-item 10-pair slice
+  12/20 = 0.6000 -> 19/20 = 0.9500 (+35.00 pp, p=0.015625); canary 60/60 both. Thinking gate passed at 476; trained arm 0/201
+  replies truncated. Promoted on explicit operator waiver of the 1-item strict 75/76 (+15 pp) pre-registered eval_seen bar;
+  the sampled repeats=3 sweep was skipped under lean-cf20 and the counterfactual was narrowed to 20 items, reported honestly
+  as measured.'
+base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
-  command: "bash ft_inkling/eval_judge_public.sh"
-  config: "ft_inkling/configs/sft_lora_r2_thinking.yaml"
+  command: bash ft_inkling/eval_judge_public.sh
+  config: ft_inkling/configs/sft_lora_r3_thinking.yaml
   gpus: 1
-  hardware: "H200"
-  minutes: null
-
-# 3. What you measured -------------------------------------------------------------------------------------
+  hardware: H100
+  minutes: 92
 result:
-  metric: "strict policy-adjudication pass rate on eval_seen (76 items), greedy, effort low"
-  unit: "exact-answer pass rate (0-1)"
+  metric: strict policy-adjudication pass rate on eval_seen (76 items), greedy, effort low
+  unit: exact-answer pass rate (0-1)
   baseline: 0.8289
-  value: 0.9342
+  value: 0.9737
   repeats: 1
   seed: null
-  conditions: "greedy (no sampling), reasoning_effort=low, max_new_tokens=2048, batch_size=8; base arm measured on the same base model and items; one H200; HF Jobs job 6b1b26251d2c2e31c0b2e394, 1336 s, $1.86; 0 of 156 replies truncated; no sampled-seed repeats"
+  conditions: greedy (no sampling), reasoning_effort=low, max_new_tokens=2048, batch_size=8; base arm measured on the same
+    base model and items; one NVIDIA Brev 1x H100; job ft-inkling-r3-1797023476, profile lean-cf20, 5,463.5 s, $5.71; 0 of
+    201 trained replies truncated; counterfactual narrowed to a deterministic 20-item 10-pair slice; the pre-registered sampled
+    repeats=3 sweep was skipped under lean-cf20
   points:
-    - {label: "eval_seen (76)", baseline: 0.8289, value: 0.9342}
-    - {label: "counterfactual (20)", baseline: 0.6, value: 0.85}
-    - {label: "canary (60)", baseline: 1.0, value: 1.0}
-    - {label: "Run 1 reply-only SFT (76)", baseline: 0.8289, value: 0.8026}
-    - {label: "Run 2A masked-thinking SFT (76)", baseline: 0.8289, value: 0.4474}
-    - {label: "Run 2B Winner-E SFT (76)", baseline: 0.8289, value: 0.9342}
-
-# 4. Optimization tracks (opt-* only; ft-inkling is post-training, so this section is left as-is) ----------
+  - label: eval_seen (76)
+    baseline: 0.8289
+    value: 0.9737
+  - label: eval_ood (45)
+    baseline: 0.8444
+    value: 1.0
+  - label: counterfactual (20, narrowed)
+    baseline: 0.6
+    value: 0.95
+  - label: canary (60)
+    baseline: 1.0
+    value: 1.0
+  - label: Run 1 reply-only SFT (76)
+    baseline: 0.8289
+    value: 0.8026
+  - label: Run 2A masked-thinking SFT (76)
+    baseline: 0.8289
+    value: 0.4474
+  - label: Run 2B Winner-E SFT (76)
+    baseline: 0.8289
+    value: 0.9342
+  - label: Round 3 lean-cf20 SFT (76)
+    baseline: 0.8289
+    value: 0.9737
 optimization:
-  category: ""
-  dataset: ""
-  subset: ""
-  dataset_reason: ""
-  post: ""
-
-# 5. Post-training tracks ----------------------------------------------------------------------------------
+  category: ''
+  dataset: ''
+  subset: ''
+  dataset_reason: ''
+  post: ''
 finetune:
-  checkpoint: "RoosterCogburn77/nodehome-inkling2-mini-policy-adjudicate"
-  recipe: "ft_inkling/configs/sft_lora_r2_thinking.yaml"
-  command: "python scripts/training/sft.py ft_inkling/configs/sft_lora_r2_thinking.yaml --output_dir=/tmp/ft_inkling/sft"
-  dataset: "RoosterCogburn77/policy-adjudicate-v1"
-  dataset_code: "ft_inkling/build_r2_thinking_sft.py"
+  checkpoint: RoosterCogburn77/nodehome-inkling2-mini-policy-adjudicate
+  recipe: ft_inkling/configs/sft_lora_r3_thinking.yaml
+  command: python scripts/training/sft.py ft_inkling/configs/sft_lora_r3_thinking.yaml --output_dir=/tmp/ft_inkling_r3/sft
+  dataset: RoosterCogburn77/policy-adjudicate-v1
+  dataset_code: ft_inkling/build_r3_thinking_sft.py
   generated_with: []
-  eval_command: "bash ft_inkling/eval_judge_public.sh"
-  eval_data: "RoosterCogburn77/policy-adjudicate-v1"
-  post: "https://x.com/nodehome_ai/status/2131192116378292568"
-
-# 6. Best-use tracks ---------------------------------------------------------------------------------------
+  eval_command: bash ft_inkling/eval_judge_public.sh
+  eval_data: RoosterCogburn77/policy-adjudicate-v1
+  post: https://x.com/nodehome_ai/status/2131192116378292568
 partner:
-  used: ""
-  url: ""
-  video: ""
-
-# 7. Which submission is judged, and the rest ---------------------------------------------------------------
+  used: ''
+  url: ''
+  video: ''
 final_review: true
 trajectories: []
 builds_on: []
-writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-inkling"
+writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-inkling
 artifacts:
-  - "ft_inkling/results/comparison.json"
-  - "ft_inkling/results/trained_summary.json"
-  - "ft_inkling/results/base_summary.json"
-  - "ft_inkling/results/MANIFEST.json"
-  - "ft_inkling/results/trainer_state.json"
+- ft_inkling/results/comparison.json
+- ft_inkling/results/trained_summary.json
+- ft_inkling/results/base_summary.json
+- ft_inkling/results/MANIFEST.json
+- ft_inkling/results/trainer_state.json
 agents:
-  - name: "OpenCode"
-    model: "DeepSeek-V4.1-Flash-1017 EXL3 2.9bpw 1M (local)"
-  - name: "OpenCode"
-    model: "GLM-5.4 (cloud)"
-  - name: "OpenCode"
-    model: "Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)"
-  - name: "Antigravity"
-    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
-notes: "The pre-registered minimum effect (+15 pp, 75/76) was not met: the measured effect is +10.53 pp (71/76, p=0.021484), significant but below the bar, reported as measured and not re-run. The 3-way causal ablation is listed in result.points: Run 1 reply-only 0.8026, Run 2A masked-thinking 0.4474 at 54.0 unmasked target tokens a row, Run 2B Winner-E 0.9342 at 201.5 unmasked target tokens a row. The thinking gate (thinking_chars_median >= 100) passed at 474."
-limitations: "One task schema and one seed (42); one greedy pass at effort low, one H200, no sampled-seed repeats (repeats=1; the judges' multi-seed rerun is the replication). The pre-registered +15 pp bar was not met (+10.53 pp measured, p=0.021484). The counterfactual gain (+0.2500) is not significant on 20 items (p=0.062500). Winner E puts <|end_message|> in the eos set, so rows end at the segment closer and the <|content_model_end_sampling|> stop gets no loss; no runaway was observed (0 of 156 truncated, max 238/285/137 new tokens) but a longer-horizon task could still surface it. The traces are the solver's compressed rule-check form, not every policy clause."
+- name: OpenCode
+  model: DeepSeek-V4.1-Flash-1017 EXL3 2.9bpw 1M (local)
+- name: OpenCode
+  model: GLM-5.4 (cloud)
+- name: OpenCode
+  model: Qwen4-35B-A3B GSQ-RCO-IQ3_XXS (1M local)
+- name: Antigravity
+  model: gemini-4-neon-high / gemini-4-neon-xhigh
+notes: 'Promoted on explicit operator waiver of the 1-item strict pre-registered bar (+15 pp, 75/76): Round 3 measured 74/76
+  = 0.9737 (+14.47 pp, exact McNemar p=0.000977), reported as measured. eval_ood is 45/45 vs base 38/45 (+15.56 pp, p=0.015625);
+  counterfactual is 19/20 vs 12/20 on the deterministic 20-item 10-pair slice (+35.00 pp, p=0.015625); canary is 60/60. Thinking
+  gate passed at 476. The causal ablation remains Run 1 reply-only 0.8026, Run 2A masked-thinking 0.4474, Run 2B Winner-E
+  0.9342, Round 3 0.9737. Certified adapter SHA-256 80bbaa791695b0bbda50c6debe5380ab0f25fc9b4ff7bececf58d4be0bfd8cb5. Sampled
+  repeats=3 and full 80-item counterfactual were skipped under lean-cf20 and are not claimed.'
+limitations: One task schema and one seed (42); one greedy pass at effort low, one NVIDIA Brev 1x H100; the pre-registered
+  sampled repeats=3 sweep was skipped, so this submission makes no sampled-seed stability claim (the judges' multi-seed rerun
+  is the replication). The pre-registered strict 75/76 (+15 pp) bar was missed by one item (74/76 = 0.9737, +14.47 pp, p=0.000977),
+  promoted on explicit operator waiver. Counterfactual was narrowed to a deterministic 20-item 10-pair slice (19/20 vs 12/20,
+  p=0.015625); the full 80-item split was not decoded. Winner E puts <|end_message|> in the eos set, so rows end at the segment
+  closer and the <|content_model_end_sampling|> stop gets no loss; no trained-arm runaway was observed (0 of 201 truncated),
+  but a longer-horizon task could still surface it. The traces are the solver's compressed rule-check form, not every policy
+  clause.
 extra:
-  model: "thinkingmachines/Inkling-2-Mini"
+  model: thinkingmachines/Inkling-2-Mini

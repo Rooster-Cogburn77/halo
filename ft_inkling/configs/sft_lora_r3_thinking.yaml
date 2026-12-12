@@ -1,0 +1,63 @@
+# Inkling-2-Mini (24 layers, 6-17 looped three times) - Round 3: LoRA SFT on thinking-preserving traces, one H100 80 GB,
+# EP1, for the policy-adjudication task. Every key is the Round-2 config's (`sft_lora_r2_thinking.yaml`, validated
+# against Halo 1.3.0's sft.py); the one change is the dataset: 1,800 rows (600 training cases; the measured failure
+# families membership/missing/override/bracket x4, threshold/conjunction x1), each assistant turn carrying the
+# deterministic rule-check trace in `reasoning_content`, the exact canonical reply in `content`, and
+# `reasoning_effort: low`.
+#
+# Winner E (ft_inkling/R2_MASKING_FORENSICS.md) and Candidate C stay: the eos set must include `<|end_message|>` so the
+# image's span code trains the thinking segment, and the field hands each row's effort to the chat template.
+#
+# The rows are built at $0, not sampled on a GPU:
+#   python3 build_r3_thinking_sft.py --out-dir /tmp/ft_inkling/data
+# Launch, inside the Halo image from the root of the checkout:
+#   CUDA_VISIBLE_DEVICES=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py <this config>
+# The measured packed-block count and optimizer-step total (bfd, 4,096, 1,000-row batches, accumulation 4) are in
+# PRE_REGISTRATION_R3.md — the probe prints them as R3_PACKED_STEPS.
+
+# --- Model ---
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+pad_token: "<|endoftext|>"  # the release's tokenizer names no pad token of its own, and packed rows still pad the tail
+eos_token: "<|end_message|>"  # Winner E: the segment closer joins the eos set; the model config keeps 200006 too
+reasoning_effort_field: reasoning_effort  # Candidate C: every row carries reasoning_effort: low (eval's 0.2)
+moe_balancing: none  # the experts are frozen, so there is no routing to balance
+
+# --- LoRA (the default r=16, alpha 32, on the text tower's attention: the vision tower's also names q/k/v_proj) ---
+use_peft: true
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+# --- Dataset (the R3 rows: reasoning_content carries the trace; content carries the canonical reply) ---
+dataset:
+- /tmp/ft_inkling/data/sft_train_r3.jsonl
+conversation_field: messages
+assistant_message_template: "<|message_model|>"  # the release's chat template opens each assistant turn with it
+test_size: 0.05
+dataset_num_proc: 4
+
+# --- Sequence (packed rows, each document kept apart by inkling2_relative_flex and the convolution patches) ---
+packing: true
+max_length: 4096
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+# --- Optimizer & LR (grounded in R2's 69-step trace: r=16, 1e-4 cosine, 5 warmup steps; 3 epochs over 3x the rows) ---
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 5
+num_train_epochs: 3.0
+seed: 42
+
+# --- Checkpointing & logging ---
+output_dir: /tmp/ft_inkling/sft_r3
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: []

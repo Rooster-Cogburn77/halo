@@ -1,5 +1,5 @@
 {
-  "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+  "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
   "max_new_tokens": 2048,
   "reasoning_effort": "low",
   "schema": "ft-inkling/eval-v2",
@@ -20,18 +20,18 @@
             "empty_reply": 0,
             "n": 60,
             "new_tokens": {
-              "max": 137,
-              "median": 74,
-              "p90": 96,
-              "total": 4691
+              "max": 111,
+              "median": 73,
+              "p90": 98,
+              "total": 4640
             },
-            "thinking_chars_median": 189
+            "thinking_chars_median": 160
           }
         },
-        "generated_tokens_per_second": 27.16,
-        "seconds": 172.7
+        "generated_tokens_per_second": 20.02,
+        "seconds": 231.8
       },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
       "greedy_by_family": {
         "plain_math": {
           "greedy_pass_rate": 1.0,
@@ -60,7 +60,7 @@
     "counterfactual": {
       "cases": 20,
       "counterfactual_pairs_both_right_greedy": {
-        "both_right": 7,
+        "both_right": 9,
         "n": 10
       },
       "decode": {
@@ -72,25 +72,25 @@
             "empty_reply": 0,
             "n": 20,
             "new_tokens": {
-              "max": 285,
-              "median": 206,
+              "max": 270,
+              "median": 204,
               "p90": 239,
-              "total": 4177
+              "total": 4130
             },
             "thinking_chars_median": 495
           }
         },
-        "generated_tokens_per_second": 28.53,
-        "seconds": 146.4
+        "generated_tokens_per_second": 19.93,
+        "seconds": 207.2
       },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
       "greedy_by_family": {
         "bracket": {
-          "greedy_pass_rate": 0.6667,
+          "greedy_pass_rate": 0.8333,
           "n": 6
         },
         "disjunction": {
-          "greedy_pass_rate": 0.5,
+          "greedy_pass_rate": 1.0,
           "n": 2
         },
         "membership": {
@@ -114,11 +114,59 @@
       "rates": {
         "greedy": {
           "by_reason": {
-            "facts": 1,
-            "rule": 2
+            "rule": 1
           },
           "n": 20,
-          "pass_rate": 0.85
+          "pass_rate": 0.95
+        }
+      },
+      "schema": "ft-inkling/eval-v2",
+      "seeds": []
+    },
+    "eval_ood": {
+      "cases": 45,
+      "counterfactual_pairs_both_right_greedy": null,
+      "decode": {
+        "batches": 6,
+        "by_mode": {
+          "greedy": {
+            "capped": 0,
+            "content_chars_median": 115,
+            "empty_reply": 0,
+            "n": 45,
+            "new_tokens": {
+              "max": 221,
+              "median": 197,
+              "p90": 218,
+              "total": 8917
+            },
+            "thinking_chars_median": 454
+          }
+        },
+        "generated_tokens_per_second": 23.08,
+        "seconds": 386.4
+      },
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
+      "greedy_by_family": {
+        "disjunction": {
+          "greedy_pass_rate": 1.0,
+          "n": 15
+        },
+        "exception": {
+          "greedy_pass_rate": 1.0,
+          "n": 15
+        },
+        "window": {
+          "greedy_pass_rate": 1.0,
+          "n": 15
+        }
+      },
+      "max_new_tokens": 2048,
+      "rates": {
+        "greedy": {
+          "by_reason": {},
+          "n": 45,
+          "pass_rate": 1.0
         }
       },
       "schema": "ft-inkling/eval-v2",
@@ -138,16 +186,16 @@
             "new_tokens": {
               "max": 238,
               "median": 203,
-              "p90": 219,
-              "total": 15417
+              "p90": 218,
+              "total": 15413
             },
-            "thinking_chars_median": 474
+            "thinking_chars_median": 475
           }
         },
-        "generated_tokens_per_second": 35.9,
-        "seconds": 429.4
+        "generated_tokens_per_second": 22.95,
+        "seconds": 671.7
       },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling/sft/checkpoint-69",
+      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
       "greedy_by_family": {
         "bracket": {
           "greedy_pass_rate": 1.0,
@@ -158,15 +206,15 @@
           "n": 13
         },
         "membership": {
-          "greedy_pass_rate": 0.9231,
+          "greedy_pass_rate": 1.0,
           "n": 13
         },
         "missing": {
-          "greedy_pass_rate": 0.8333,
+          "greedy_pass_rate": 0.9167,
           "n": 12
         },
         "override": {
-          "greedy_pass_rate": 0.8333,
+          "greedy_pass_rate": 0.9167,
           "n": 12
         },
         "threshold": {
@@ -179,11 +227,10 @@
         "greedy": {
           "by_reason": {
             "decision": 1,
-            "missing": 2,
-            "rule": 2
+            "rule": 1
           },
           "n": 76,
-          "pass_rate": 0.9342
+          "pass_rate": 0.9737
         }
       },
       "schema": "ft-inkling/eval-v2",
