@@ -9,6 +9,7 @@ import os
 import shutil
 import sys
 from dataclasses import dataclass, field
+from typing import Any
 
 from accelerate import PartialState
 from datasets import Dataset, DatasetDict
@@ -21,7 +22,7 @@ from halo.checkpoint.atomic import DISPLACED_SUFFIX, clear_staging_path
 from halo.data.collators.collator_rules import reject_unpackable_family
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS
 from halo.data.pipeline.coordinated_map import dataset_num_proc_override, ensure_cache_dir, scratch_dataset_maps
-from halo.data.pipeline.native_text_ops import start_bg_compile
+from halo.data.pipeline.native_text_ops import start_bg_compile, start_bg_prepare
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.preparation import preprocess_dataset
 from halo.data.render_columns import reject_missing_render_column
@@ -97,9 +98,11 @@ class _LazyC11FastTokenizer:
         eos_token: str | None,
         eos_id: int | None,
         pad_token: str | None,
+        prebuilt: Any = None,
     ) -> None:
         self._config = config
         self._c11_tokenizer_json_path = tok_json
+        self._c11_prebuilt_engine = prebuilt
         self.eos_token = eos_token
         self.eos_token_id = eos_id
         self.pad_token = pad_token if pad_token is not None else eos_token
@@ -107,6 +110,8 @@ class _LazyC11FastTokenizer:
         self._real: PreTrainedTokenizer | None = None
 
     def _materialize(self) -> PreTrainedTokenizer:
+        if self._c11_prebuilt_engine is not None:
+            self._c11_prebuilt_engine.close()
         if self._real is None:
             tok = AutoTokenizer.from_pretrained(
                 self._config.model_name_or_path, trust_remote_code=self._config.trust_remote_code
@@ -160,8 +165,7 @@ def _try_lazy_c11_tokenizer(config: PreprocessingConfig) -> _LazyC11FastTokenize
                     pass
     if eos_str is not None and eos_id is None:
         return None
-    start_bg_compile()
-    return _LazyC11FastTokenizer(config, tj, eos_str, eos_id, pad_str)
+    return _LazyC11FastTokenizer(config, tj, eos_str, eos_id, pad_str, prebuilt=start_bg_prepare(tj))
 
 
 def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
@@ -385,6 +389,8 @@ def run_dataset_preparation(args: PrepareDatasetArguments, config: Preprocessing
 
     if args.allow_cross_document_linear_attention and not config.pack_sequences:
         raise ValueError("--allow_cross_document_linear_attention needs --pack_sequences: only packed rows cross.")
+    if getattr(config, "mode", None) == "text" and not getattr(config, "is_vlm", False) and getattr(config, "tokenizer_backend", None) == "hf":
+        start_bg_compile()
     if config.pack_sequences:
         hf_config = AutoConfig.from_pretrained(config.model_name_or_path, trust_remote_code=config.trust_remote_code)
         reject_unpackable_family(
