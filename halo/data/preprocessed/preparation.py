@@ -1,10 +1,12 @@
 """Offline dataset preparation: tokenize, optionally pack, then save or shard the artifact beside its stamp."""
 
+import json
 import logging
 import os
 from dataclasses import asdict
 from typing import Any
 
+import pyarrow as pa
 from datasets import Dataset, DatasetDict
 
 from halo.data.chat_render import resolve_final_turn_closers
@@ -160,6 +162,49 @@ def _has_pixel_values(tokenized: dict[str, Dataset], config: PreprocessingConfig
     return has_pixels
 
 
+def _fast_save_dataset_dict(splits: dict[str, Dataset], output_dir: str) -> bool:
+    """Write an unindexed single-shard DatasetDict directly via pyarrow.ipc.new_stream, matching save_to_disk."""
+    try:
+        if not splits or any(ds._indices is not None or len(ds) == 0 for ds in splits.values()):
+            return False
+        tables: dict[str, pa.Table] = {}
+        for name, ds in splits.items():
+            tbl = getattr(ds.data, "table", ds.data)
+            if not isinstance(tbl, pa.Table):
+                return False
+            tables[name] = tbl
+        os.makedirs(output_dir, exist_ok=True)
+        for name, ds in splits.items():
+            tbl = tables[name]
+            split_dir = os.path.join(output_dir, name)
+            os.makedirs(split_dir, exist_ok=True)
+            arrow_file = "data-00000-of-00001.arrow"
+            arrow_path = os.path.join(split_dir, arrow_file)
+            with pa.OSFile(arrow_path, "wb") as sink, pa.ipc.new_stream(sink, tbl.schema) as writer:
+                writer.write_table(tbl)
+            info = ds.info.copy()
+            info.dataset_size = os.path.getsize(arrow_path)
+            info.size_in_bytes = info.dataset_size
+            info.splits = None
+            info.write_to_directory(split_dir)
+            state = {
+                "_data_files": [{"filename": arrow_file}],
+                "_fingerprint": ds._fingerprint,
+                "_format_columns": ds._format_columns,
+                "_format_kwargs": ds._format_kwargs,
+                "_format_type": ds._format_type,
+                "_output_all_columns": ds._output_all_columns,
+                "_split": str(ds.split) if ds.split is not None else None,
+            }
+            with open(os.path.join(split_dir, "state.json"), "w", encoding="utf-8") as fh:
+                json.dump(state, fh, indent=2, sort_keys=True)
+        with open(os.path.join(output_dir, "dataset_dict.json"), "w", encoding="utf-8") as fh:
+            json.dump({"splits": list(splits)}, fh)
+        return True
+    except Exception:
+        return False
+
+
 def _write_artifact(
     splits: dict[str, Dataset], metadata: PreprocessedDatasetMetadata, config: PreprocessingConfig, output_dir: str
 ) -> dict[str, ShardIndex] | None:
@@ -176,7 +221,8 @@ def _write_artifact(
         _warn_on_shard_count_ceiling(shard_indices, config.num_shards)
     else:
         # No shard index: every rank loads the whole dataset and its DataLoader splits by DP rank, at any DP size.
-        DatasetDict(splits).save_to_disk(output_dir)
+        if not _fast_save_dataset_dict(splits, output_dir):
+            DatasetDict(splits).save_to_disk(output_dir)
 
     write_stamped_sidecar(os.path.join(output_dir, METADATA_FILE), metadata)
     logger.info(f"Saved metadata to {os.path.join(output_dir, METADATA_FILE)}")

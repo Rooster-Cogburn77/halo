@@ -131,6 +131,47 @@ class _LazyC11FastTokenizer:
         return getattr(self._materialize(), name)
 
 
+def _find_eos_id_in_tokenizer_json(tok_json: str, eos_str: str) -> int | None:
+    """Resolve eos_token_id from tokenizer.json added_tokens when tokenizer_config omits added_tokens_decoder."""
+    try:
+        with open(tok_json, "rb") as fh:
+            raw = fh.read(524288)
+        for attempt in range(2):
+            idx = raw.find(b'"added_tokens"')
+            lb = raw.find(b"[", idx) if idx >= 0 else -1
+            if lb >= 0:
+                depth, in_str, esc, end = 0, False, False, -1
+                for i in range(lb, len(raw)):
+                    b = raw[i]
+                    if in_str:
+                        if esc:
+                            esc = False
+                        elif b == 92:
+                            esc = True
+                        elif b == 34:
+                            in_str = False
+                    elif b == 34:
+                        in_str = True
+                    elif b == 91:
+                        depth += 1
+                    elif b == 93:
+                        depth -= 1
+                        if depth == 0:
+                            end = i + 1
+                            break
+                if end > 0:
+                    for e in json.loads(raw[lb:end]):
+                        if isinstance(e, dict) and e.get("content") == eos_str and isinstance(e.get("id"), int):
+                            return int(e["id"])
+                    return None
+            if attempt == 0:
+                with open(tok_json, "rb") as fh:
+                    raw = fh.read()
+    except (OSError, ValueError):
+        return None
+    return None
+
+
 def _try_lazy_c11_tokenizer(config: PreprocessingConfig) -> _LazyC11FastTokenizer | None:
     if config.mode != "text" or config.is_vlm or config.train_on_completions_only or config.tokenizer_backend != "hf":
         return None
@@ -163,6 +204,8 @@ def _try_lazy_c11_tokenizer(config: PreprocessingConfig) -> _LazyC11FastTokenize
                     break
                 except ValueError:
                     pass
+    if eos_str is not None and eos_id is None:
+        eos_id = _find_eos_id_in_tokenizer_json(tj, eos_str)
     if eos_str is not None and eos_id is None:
         return None
     return _LazyC11FastTokenizer(config, tj, eos_str, eos_id, pad_str, prebuilt=start_bg_prepare(tj))
