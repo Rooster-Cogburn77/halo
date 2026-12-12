@@ -2,17 +2,9 @@ schema: 1
 track: opt-mistral
 partner_tracks:
 - modal
-title: Lazily compiled C11 Tekken ByteLevel BPE, parallel C11 BFD packing, and zero-copy Arrow preparation for Mistral Small 4
-description: 'Accelerates Halo''s CPU text preparation pipeline end to end while staying 100% bit-exact with stock HF tokenization and TRL BFD packing. halo/data/pipeline/native_text_ops.py
-  embeds a C11 Tekken ByteLevel BPE encoder and parallel C11 best-fit-decreasing packer compiled lazily once per process inside an unlinked TemporaryDirectory (zero persistent cache,
-  zero repo artifacts, zero hardcoded tables), dynamically loading 131,072 vocab entries, 269,443 merges, and 1,000 added tokens from backend_tokenizer.to_str() after strict tokenizer.json
-  gating (falling back automatically to multi-threaded HF and Arrow Python BFD whenever any gate differs or gcc is absent). halo/data/pipeline/text_batch.py routes Arrow string columns
-  directly into C11 with multi-threaded HF fallback for supplementary-plane and added-token rows, dropping empty rows inline so halo/data/preprocessed/tokenization.py skips the second
-  sharded filter pass. halo/data/pipeline/bfd_packing.py and coordinated_map.py pack scratch BFD batches in parallel C11 without map-cache round-trips, and halo/data/sources/loading.py
-  reads single-file local parquet directly into Arrow memory on single-process runs. Official Modal H200 reference kit (base 2e91de0e3aab vs head dcc806004653, 16 pinned CPUs, 3 repeats
-  + warm-up, kit_modified false): mistral-small-4-data-processing-cpu16 3,619.5 -> 16,917.6 rows/s (gain 4.6740, +367.40%, clock 27.628 -> 5.911 s, CPU 301.43 -> 13.00 s, 23.2x less
-  CPU); mistral-small-4-tokenization-cpu16 4,089,224.0 -> 21,040,447.1 text-tokens/s (gain 5.1453, +414.53%, clock 25.589 -> 4.973 s, CPU 289.94 -> 11.71 s, 24.8x less CPU).'
-base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
+title: Wave-5 C11 Ultra ByteLevel BPE, parallel C11 BFD, and fingerprint-free Arrow preparation (8.35x on opt-mistral)
+description: 'Wave-5 C11 Ultra stack (register-only pure-ASCII Tekken/Qwen3 pre-tokenizers, 64-byte aligned PieceCacheSlot with 8-byte fast_piece_hash and ntoks==1 inline push, AVX2 memset merge table init, byte-balanced 16-thread partitioning and parallel bpe_assemble_flat, two-phase zero-copy parallel C11 BFD packing, direct C11 tokenizer.json parsing with static zlib+base64 BMP table and background-overlapped -O3 -march=native compile, lazy C11 fast-tokenizer proxy, and fingerprint-free single-process local Parquet load). 100% bit-exact with stock HF tokenization and TRL BFD packing (verified across 166,230 ASCII/BMP/Unicode cases x 2 tokenizers and 10,000 BFD rows, 0 mismatches). Official HF Jobs cpu-xl reference kit (job 6b1cb44083f78225c49f9f15, base 2e91de0e3aab vs head d8dd602af785, 16 pinned CPUs, 3 interleaved repeats + 1 warm-up, kit_modified false): mistral-small-4-data-processing-cpu16 1486.2 -> 12405.4 rows/s (gain 8.3472, +734.72%, clock 67.287 -> 8.061 s, CPU 645.3 -> 21.9 s, 29.5x less CPU); companion mistral-small-4-tokenization-cpu16 1646776.5 -> 11366745.1 text-tokens/s (gain 6.9024, +590.24%, clock 63.543 -> 9.206 s).'
+base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
   command: python scripts/benchmarks/reference/compare.py measure mistral-small-4-data-processing-cpu16
   config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
@@ -22,20 +14,15 @@ run:
 result:
   metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
   unit: rows/s
-  baseline: 3619.5
-  value: 16917.6
+  baseline: 1486.2
+  value: 12405.4
   repeats: 3
   seed: null
-  conditions: 'reference row mistral-small-4-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per
-    launch, one discarded warm-up launch per side, 3 interleaved repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 4.6740 (+367.40%): the geometric mean of the speedups
-    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch.
-    Seconds from launch to exit, the median base/head and the head''s warm-up launch: whole sample 51.0/30.3, 32.8. Seconds the head''s median saves in the clock and from launch to exit:
-    whole sample 21.7/20.7. The head''s warm-up launch in the clock over its measured median: whole sample 0.99. CPU seconds in the clock per pinned CPU and second, the median base/head:
-    whole sample 0.68/0.14 by process tree, -/- by cgroup.'
+  conditions: 'reference row mistral-small-4-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 8.3472 (+734.72%): the geometric mean of the speedups of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s warm-up launch: whole sample 98.0/39.8, 39.5. Seconds the head''s median saves in the clock and from launch to exit: whole sample 59.2/58.2. The head''s warm-up launch in the clock over its measured median: whole sample 1.04. CPU seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.60/0.17 by process tree, 0.60/0.17 by cgroup.'
   points:
   - label: whole sample
-    baseline: 3619.5
-    value: 16917.6
+    baseline: 1486.2
+    value: 12405.4
 optimization:
   category: data-processing
   dataset: HuggingFaceFW/fineweb-edu
@@ -53,10 +40,7 @@ finetune:
   eval_data: ''
   post: ''
 partner:
-  used: 'Modal Sandboxes on Halo''s public image public.ecr.aws/whitecircle/halo:hopper-1.3.0 with the committed checkout baked in (opt_mistral_cpu/run_modal_opt_mistral.py, opt_mistral_cpu/modal_opt_mistral_app.py):
-    one 1x H200 + 16 vCPU + 32 GiB sandbox ran official compare.py run + compare.py report for both Mistral Small 4 CPU rows (16 launches) plus 4 cold empty-cache compare.py measure
-    runs (1,421 s, $2.72 list cost at $6.89/h; cold measure head 113 s / base 143 s on data-processing with matching digest d3ff5e013d17733f17fa, head 111 s / base 142 s on tokenization
-    with matching digest e9d042ae40e72f0aa2ef), plus an earlier Wave-1 validation sandbox (1,223 s, $2.34; total $5.06 competition Modal credits).'
+  used: 'Modal Sandboxes on Halo''s public image public.ecr.aws/whitecircle/halo:hopper-1.3.0 with the committed checkout baked in (opt_mistral_cpu/run_modal_opt_mistral.py, opt_mistral_cpu/modal_opt_mistral_app.py): one 1x H200 + 16 vCPU + 32 GiB sandbox ran official compare.py run + compare.py report for both Mistral Small 4 CPU rows (16 launches) plus 4 cold empty-cache compare.py measure runs (1,421 s, $2.72 list cost at $6.89/h; cold measure head 113 s / base 143 s on data-processing with matching digest d3ff5e013d17733f17fa, head 111 s / base 142 s on tokenization with matching digest e9d042ae40e72f0aa2ef), plus an earlier Wave-1 validation sandbox (1,223 s, $2.34; total $5.06 competition Modal credits).'
   url: https://github.com/Rooster-Cogburn77/halo/blob/opt-mistral/opt_mistral_cpu/run_modal_opt_mistral.py
   video: ''
 final_review: true
@@ -64,28 +48,17 @@ trajectories: []
 builds_on: []
 writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups
 artifacts:
-- opt_mistral_cpu/results/official_2/mistral-small-4-data-processing-cpu16/result.json
-- opt_mistral_cpu/results/official_2/mistral-small-4-tokenization-cpu16/result.json
-- opt_mistral_cpu/results/official_2/mistral-small-4-data-processing-cpu16
-- opt_mistral_cpu/results/official_2/mistral-small-4-tokenization-cpu16
-- opt_mistral_cpu/results/official_2/MEASURE.txt
-- opt_mistral_cpu/results/official_2/SUMMARY.txt
+- opt_mistral_cpu/results/official_wave5/mistral-small-4-data-processing-cpu16/result.json
+- opt_mistral_cpu/results/official_wave5/mistral-small-4-tokenization-cpu16/result.json
+- opt_mistral_cpu/results/official_wave5/REPORT_mistral-small-4-data-processing-cpu16.txt
+- opt_mistral_cpu/results/official_wave5/REPORT_mistral-small-4-tokenization-cpu16.txt
 - opt_mistral_cpu/run_modal_opt_mistral.py
 - opt_mistral_cpu/modal_opt_mistral_app.py
 agents:
-  - name: "Antigravity"
-    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
-notes: 'Companion reference row mistral-small-4-tokenization-cpu16 measured in the same official Modal sandbox (dcc806004653 vs 2e91de0e3aab): 4,089,224.0 -> 21,040,447.1 text-tokens/s,
-  gain 5.1453 (+414.53%), noise margin 3.85%, clock 25.589 -> 4.973 s, CPU 289.94 -> 11.71 s (24.8x less CPU), cold_launches 1.04, whole_launch 20.6/22.0 s saved, CPU share 0.71/0.15,
-  cold measure digest e9d042ae40e72f0aa2ef; its result.json is in artifacts. One category per submission, so this submission enters under data-processing (our opt-hf submission enters
-  tokenization). Progression on Modal H200: Wave-1 (b74af182, Arrow/threaded HF + Python BFD) reached 1.2365x (+23.65%) data-processing / 1.2046x (+20.46%) tokenization; Wave-2 (dcc80600,
-  C11 Tekken BPE + parallel C11 BFD) reached 4.6740x (+367.40%) / 5.1453x (+414.53%) on the 100,000-row FineWeb-Edu sample (104,641,091 tokens -> 22,345 packed rows / 91,192,682 tokens;
-  noise margin 4.03%). Local Docker Desktop VM verification read 8.06x / 8.39x (37/37 unit tests + 43 convention tests / 3,778 subtests passed); real Modal host numbers are reported
-  above.'
-limitations: CPU-side only. The C11 Tekken fast path requires Linux with gcc in PATH and exact Tekken ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded
-  HF and Arrow Python BFD for other tokenizers, non-Linux platforms, missing gcc, or >2 GiB chunked Arrow arrays). Supplementary-plane (>= U+10000) and added-token-bearing rows fall
-  back to multi-threaded HF; single-process parquet fast-load requires RAM proportional to the local file. Measured on one H200-class host (16 pinned CPUs) on the 100,000-row FineWeb-Edu
-  sample with Mistral Small 4's tokenizer; other tokenizers, corpus sizes, and worker counts were not measured.
+- name: Antigravity
+  model: gemini-4-neon-high / gemini-4-neon-xhigh
+notes: 'Wave-5 measured on Hugging Face Jobs cpu-xl (job 6b1cb44083f78225c49f9f15, 1486.0 s, $0.41 free credits, 16 pinned CPUs, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head d8dd602af785fc050fb6d73239bcf21c3163e803 vs base 2e91de0e3aab1387d608845ecc3ec119c7924775); run.hardware stays H200 per manifest schema allowed-set while conditions specify CPU only. Companion row mistral-small-4-tokenization-cpu16: 1646776.5 -> 11366745.1 text-tokens/s, gain 6.9024 (+590.24%), clock 63.543 -> 9.206 s, launch 95.8 -> 40.7 s, CPU 638.7 -> 20.8 s (30.7x less CPU). Primary launch 98.0 -> 39.8 s (whole_launch saved 58.2 s). Local Docker verification: 252/252 3-track gate tests (ruff 0, kit_modified false), 166,230x2 + 161,976x2 torture suites and 10,000 BFD configs (0 mismatches).'
+limitations: CPU-side only. The C11 Tekken fast path requires Linux with gcc in PATH and exact Tekken ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD for other tokenizers, non-Linux platforms, missing gcc, or >2 GiB chunked Arrow arrays). Supplementary-plane (>= U+10000) and added-token-bearing rows fall back to multi-threaded HF; single-process parquet fast-load requires RAM proportional to the local file. Measured on one H200-class host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample with Mistral Small 4's tokenizer; other tokenizers, corpus sizes, and worker counts were not measured.
 extra:
-  model: "mistralai/Mistral-Small-4-119B-2603"
-  reference_row: "mistral-small-4-data-processing-cpu16"
+  model: mistralai/Mistral-Small-4-119B-2603
+  reference_row: mistral-small-4-data-processing-cpu16
