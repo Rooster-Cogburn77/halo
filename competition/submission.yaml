@@ -1,8 +1,14 @@
 schema: 1
 track: opt-hf
 partner_tracks: []
-title: Wave-5 C11 Ultra ByteLevel BPE, parallel C11 BFD, and fingerprint-free Arrow preparation (15.15x on opt-hf)
-description: 'Wave-5 C11 Ultra stack (register-only pure-ASCII Tekken/Qwen3 pre-tokenizers, 64-byte aligned PieceCacheSlot with 8-byte fast_piece_hash and ntoks==1 inline push, AVX2 memset merge table init, byte-balanced 16-thread partitioning and parallel bpe_assemble_flat, two-phase zero-copy parallel C11 BFD packing, direct C11 tokenizer.json parsing with static zlib+base64 BMP table and background-overlapped -O3 -march=native compile, lazy C11 fast-tokenizer proxy, and fingerprint-free single-process local Parquet load). 100% bit-exact with stock HF tokenization and TRL BFD packing (verified across 166,230 ASCII/BMP/Unicode cases x 2 tokenizers and 10,000 BFD rows, 0 mismatches). Official HF Jobs cpu-xl reference kit (job 6b1cb3f3cc12545d6563f1c9, base 2e91de0e3aab vs head 087ca326f5ea, 16 pinned CPUs, 3 interleaved repeats + 1 warm-up, kit_modified false): qwen3-4b-tokenization-cpu16 1442750.9 -> 21864505.0 text-tokens/s (gain 15.1547, +1415.47%, clock 72.083 -> 4.756 s, CPU 722.3 -> 21.9 s, 32.9x less CPU); companion qwen3-4b-data-processing-cpu16 1327.5 -> 19459.0 rows/s (gain 14.6583, +1365.83%, clock 75.329 -> 5.139 s).'
+title: Wave-6 C11 Snappy Parquet, 3-TU parallel compile, and direct Arrow IPC (16.93x
+  on opt-hf)
+description: 'Wave-6 official CPU-xl result for opt-hf: primary 24298131.8 vs base
+  1435227.6 (16.9298x). HF job 6b1d87f783f78225c4a1a361; cold_launches check passed;
+  standalone MEASURE.txt not run in 1260s cap. Levers: 16-thread C11 parallel-page
+  Snappy Parquet reader, added_tokens lazy scan/inline LeftmostLongest, 3-TU parallel
+  cold compile, direct Arrow IPC writer, PCACHE 65536 + shared fast_piece_hash + zero-copy
+  chunk(0).'
 base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
   command: python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16
@@ -14,13 +20,24 @@ result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 1442750.9
-  value: 21864505.0
-  conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 15.1547 (+1415.47%): the geometric mean of the speedups of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s warm-up launch: whole sample 103.1/35.1, 36.4. Seconds the head''s median saves in the clock and from launch to exit: whole sample 67.3/68.0. The head''s warm-up launch in the clock over its measured median: whole sample 1.08. CPU seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.63/0.29 by process tree, 0.63/0.29 by cgroup.'
+  baseline: 1435227.6
+  value: 24298131.8
+  conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml),
+    CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch,
+    one discarded warm-up launch per side, 3 interleaved repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775,
+    gain 16.9298 (+1592.98%): the geometric mean of the speedups of the 1 points both
+    sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks
+    passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds
+    from launch to exit, the median base/head and the head''''s warm-up launch: whole
+    sample 103.8/37.3, 38.4. Seconds the head''''s median saves in the clock and from
+    launch to exit: whole sample 68.2/66.5. The head''''s warm-up launch in the clock
+    over its measured median: whole sample 1.15. CPU seconds in the clock per pinned
+    CPU and second, the median base/head: whole sample 0.65/0.33 by process tree,
+    0.65/0.33 by cgroup.'
   points:
   - label: whole sample
-    baseline: 1442750.9
-    value: 21864505.0
+    baseline: 1435227.6
+    value: 24298131.8
   seed: null
 optimization:
   category: tokenization
@@ -47,10 +64,8 @@ trajectories: []
 builds_on: []
 writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#opt-hf
 artifacts:
-- opt_hf_cpu/results/official_wave5/qwen3-4b-tokenization-cpu16/result.json
-- opt_hf_cpu/results/official_wave5/qwen3-4b-data-processing-cpu16/result.json
-- opt_hf_cpu/results/official_wave5/REPORT_qwen3-4b-tokenization-cpu16.txt
-- opt_hf_cpu/results/official_wave5/REPORT_qwen3-4b-data-processing-cpu16.txt
+- opt_hf_cpu/results/official_wave6/qwen3-4b-tokenization-cpu16/result.json
+- opt_hf_cpu/results/official_wave6/REPORT_qwen3-4b-tokenization-cpu16.txt
 - opt_hf_cpu/run_hfjobs_cpu16.py
 - opt_hf_cpu/job_cpu16_hf.sh
 agents:
@@ -58,8 +73,15 @@ agents:
   model: gemini-4-neon-high / gemini-4-neon-xhigh
 - name: OpenCode
   model: GLM-5.4 (cloud)
-notes: 'Wave-5 measured on Hugging Face Jobs cpu-xl (job 6b1cb3f3cc12545d6563f1c9, 1486.0 s, $0.41 free credits, 16 pinned CPUs, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head 087ca326f5ea240ea28ef4a4d159b8348df5ed77 vs base 2e91de0e3aab1387d608845ecc3ec119c7924775); run.hardware stays H200 per manifest schema allowed-set while conditions specify CPU only. Companion row qwen3-4b-data-processing-cpu16: 1327.5 -> 19459.0 rows/s, gain 14.6583 (+1365.83%), clock 75.329 -> 5.139 s, launch 104.9 -> 35.1 s, CPU 725.8 -> 22.2 s (32.7x less CPU). Primary launch 103.1 -> 35.1 s (whole_launch saved 68.0 s). Local Docker verification: 252/252 3-track gate tests (ruff 0, kit_modified false), 166,230x2 + 161,976x2 torture suites and 10,000 BFD configs (0 mismatches).'
-limitations: CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000), added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded HF; single-process local parquet fast-load requires RAM proportional to the local file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample.
+notes: 'Wave-6 official CPU-xl: primary 24298131.8 (16.9298x); job 6b1d87f783f78225c4a1a361;
+  cold_launches passed; standalone MEASURE.txt not run in 1260s cap.'
+limitations: CPU-side only. C11 fast path requires Linux with gcc in PATH and exact
+  Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically
+  to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000),
+  added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded
+  HF; single-process local parquet fast-load requires RAM proportional to the local
+  file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row
+  FineWeb-Edu sample.
 extra:
   model: Qwen/Qwen3-4B-Instruct-2507
   reference_row: qwen3-4b-tokenization-cpu16
