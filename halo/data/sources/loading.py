@@ -10,6 +10,7 @@ from datasets import Dataset, DatasetDict, concatenate_datasets, load_dataset, l
 
 from halo.data.pipeline.coordinated_map import datasets_cache_dir, run_load_rank_first
 from halo.data.pipeline.map_cache_key import stamp_cache_key
+from halo.data.pipeline.native_text_ops import read_parquet_table_c11
 from halo.data.preprocessed.metadata import is_preprocessed_dataset, load_preprocessed_metadata
 from halo.data.preprocessed.shard_index import SHARD_INDEX_FILE
 from halo.data.render_columns import (
@@ -35,6 +36,7 @@ from halo.data.sources.paths import (
 from halo.data.sources.replica_identity import reject_divergent_replicas
 from halo.data.sources.s3_dataset_store import load_dataset_from_s3_uri, share_control_files
 from halo.data.sources.sharded_dataset import ShardedDatasetLoader
+from halo.hardware import available_cpu_count
 from halo.log import info_logger
 from halo.runtime.collectives import combine_across_ranks
 from halo.runtime.consensus import (
@@ -69,7 +71,10 @@ def _load_local_parquet_in_memory(path: str) -> DatasetDict | None:
         return None
     stat = os.stat(path)
     sig = f"{os.path.realpath(path)}|{stat.st_size}|{stat.st_mtime_ns}"
-    dataset = Dataset(pq.read_table(path), fingerprint=hashlib.md5(sig.encode()).hexdigest())
+    table = read_parquet_table_c11(path, workers=available_cpu_count())
+    if table is None:
+        table = pq.read_table(path)
+    dataset = Dataset(table, fingerprint=hashlib.md5(sig.encode()).hexdigest())
     return DatasetDict({"train": dataset})
 
 
