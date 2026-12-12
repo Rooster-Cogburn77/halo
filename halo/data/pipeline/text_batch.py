@@ -1,5 +1,6 @@
 """Multi-threaded raw-text tokenization over Arrow string columns using HF fast backends."""
 
+import hashlib
 import logging
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -122,7 +123,12 @@ def tokenize_text_dataset_batched(
         if not config.pack_sequences:
             columns["attention_mask"] = pa.array([], type=pa.list_(pa.int8()))
         logger.info(f"[{operation_name}] Main (rank {rank}) completed")
-        return Dataset(pa.table(columns))
+        efp = (
+            hashlib.md5(f"{dataset._fingerprint}|empty|{split_name}|{config.pack_sequences}".encode()).hexdigest()
+            if dataset._fingerprint
+            else None
+        )
+        return Dataset(pa.table(columns), fingerprint=efp) if efp else Dataset(pa.table(columns))
 
     if config.text_field not in dataset.column_names:
         _raise_all_rejected(split_name, original_len, config.max_length)
@@ -225,4 +231,10 @@ def tokenize_text_dataset_batched(
     if not config.pack_sequences:
         table_columns["attention_mask"] = _build_attention_mask_chunks(id_chunks)
     logger.info(f"[{operation_name}] Main (rank {rank}) completed")
-    return Dataset(pa.table(table_columns))
+    total_toks = sum(int(chunk.offsets[-1].as_py()) for chunk in id_chunks)
+    fp_src = (
+        f"{dataset._fingerprint}|tok|{split_name}|{config.text_field}|{config.model_name_or_path}|"
+        f"{config.max_length}|{config.pack_sequences}|{config.append_eos}|{eos_id}|{kept_len}|{total_toks}"
+    )
+    fp = hashlib.md5(fp_src.encode()).hexdigest() if dataset._fingerprint else None
+    return Dataset(pa.table(table_columns), fingerprint=fp) if fp else Dataset(pa.table(table_columns))

@@ -68,9 +68,8 @@ def _load_local_parquet_in_memory(path: str) -> DatasetDict | None:
     if schema.metadata and b"huggingface" in schema.metadata:
         return None
     stat = os.stat(path)
-    dataset = Dataset(pq.read_table(path))
     sig = f"{os.path.realpath(path)}|{stat.st_size}|{stat.st_mtime_ns}"
-    dataset._fingerprint = hashlib.md5(sig.encode()).hexdigest()
+    dataset = Dataset(pq.read_table(path), fingerprint=hashlib.md5(sig.encode()).hexdigest())
     return DatasetDict({"train": dataset})
 
 
