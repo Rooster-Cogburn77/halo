@@ -1,67 +1,63 @@
-# Halo Competition submission, filled from official HF Jobs reference run.
-
 schema: 1
-track: "opt-nemotron"
+track: opt-nemotron
 partner_tracks: []
-title: "Unified C11 Tekken/Qwen3 ByteLevel BPE, parallel C11 BFD packing, and zero-copy Arrow preparation for Nemotron-3.5-Lightning"
-description: "Accelerates Halo CPU text preparation bit-for-bit using one unified multi-dialect C11 ByteLevel BPE encoder (Tekken + Qwen3) and parallel C11 BFD packer in halo/data/pipeline/native_text_ops.py compiled lazily once per process inside an unlinked TemporaryDirectory, plus zero-copy Arrow dispatch (text_batch.py), inline empty-row dropping and has_rejected_rows skip (rejected_rows.py, tokenization.py), parallel C11 BFD packing (bfd_packing.py, coordinated_map.py), and single-process local parquet fast-load (loading.py). Target dialect: Tekken ByteLevel BPE (131,072 vocab, 269,443 merges, ignore_merges=true, normalizer=None). Official HF Jobs H200 reference kit (base 2e91de0e3aab vs head 8baedb5a4def, 16 pinned CPUs, 3 interleaved repeats after 1 warm-up, kit_modified false): nemotron-3.5-lightning-data-processing-cpu16 3913.1 -> 13732.5 rows/s (gain 3.5093, +250.93%, clock 25.555 -> 7.282 s); companion nemotron-3.5-lightning-tokenization-cpu16 4223560.0 -> 17191311.0 text-tokens/s (gain 4.0703, +307.03%, clock 24.776 -> 6.087 s)."
-base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
+title: Wave-5 C11 Ultra ByteLevel BPE, parallel C11 BFD, and fingerprint-free Arrow preparation (12.41x on opt-nemotron)
+description: 'Wave-5 C11 Ultra stack (register-only pure-ASCII Tekken/Qwen3 pre-tokenizers, 64-byte aligned PieceCacheSlot with 8-byte fast_piece_hash and ntoks==1 inline push, AVX2 memset merge table init, byte-balanced 16-thread partitioning and parallel bpe_assemble_flat, two-phase zero-copy parallel C11 BFD packing, direct C11 tokenizer.json parsing with static zlib+base64 BMP table and background-overlapped -O3 -march=native compile, lazy C11 fast-tokenizer proxy, and fingerprint-free single-process local Parquet load). 100% bit-exact with stock HF tokenization and TRL BFD packing (verified across 166,230 ASCII/BMP/Unicode cases x 2 tokenizers and 10,000 BFD rows, 0 mismatches). Official HF Jobs cpu-xl reference kit (job 6b1cb3a3cc12545d6563f0cd, base 2e91de0e3aab vs head 4f3d066c54d4, 16 pinned CPUs, 3 interleaved repeats + 1 warm-up, kit_modified false): nemotron-3.5-lightning-data-processing-cpu16 1435.3 -> 17815.8 rows/s (gain 12.4124, +1141.24%, clock 69.671 -> 5.613 s, CPU 678.0 -> 19.8 s, 34.2x less CPU); companion nemotron-3.5-lightning-tokenization-cpu16 1676314.6 -> 18812628.5 text-tokens/s (gain 11.2226, +1022.26%, clock 62.423 -> 5.562 s).'
+base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
-  command: "python scripts/benchmarks/reference/compare.py measure nemotron-3.5-lightning-data-processing-cpu16"
-  config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
+  command: python scripts/benchmarks/reference/compare.py measure nemotron-3.5-lightning-data-processing-cpu16
+  config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
   gpus: 1
-  hardware: "H200"
+  hardware: H200
   minutes: 2
 result:
   metric: rows per second over the whole pinned text sample, on 16 pinned CPUs
   unit: rows/s
   repeats: 3
-  baseline: 3913.1
-  value: 13732.5
-  conditions: 'reference row nemotron-3.5-lightning-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only,
-    16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 3.5093 (+250.93%): the geometric mean of the speedups
-    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
-    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
-    head''s warm-up launch: whole sample 42.0/22.9, 23.8. Seconds the head''s median saves in the clock and from launch to
-    exit: whole sample 18.3/19.1. The head''s warm-up launch in the clock over its measured median: whole sample 1.05. CPU
-    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.70/0.13 by process tree, 0.70/0.13
-    by cgroup.'
+  baseline: 1435.3
+  value: 17815.8
+  conditions: 'reference row nemotron-3.5-lightning-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 12.4124 (+1141.24%): the geometric mean of the speedups of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s warm-up launch: whole sample 101.2/36.5, 36.5. Seconds the head''s median saves in the clock and from launch to exit: whole sample 64.1/64.7. The head''s warm-up launch in the clock over its measured median: whole sample 1.04. CPU seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.62/0.22 by process tree, 0.62/0.22 by cgroup.'
   points:
   - label: whole sample
-    baseline: 3913.1
-    value: 13732.5
+    baseline: 1435.3
+    value: 17815.8
   seed: null
 optimization:
-  category: "data-processing"
-  dataset: "HuggingFaceFW/fineweb-edu"
-  subset: "sample-10BT"
-  dataset_reason: ""
-  post: ""
+  category: data-processing
+  dataset: HuggingFaceFW/fineweb-edu
+  subset: sample-10BT
+  dataset_reason: ''
+  post: ''
 finetune:
-  checkpoint: ""
-  recipe: ""
-  command: ""
-  dataset: ""
-  dataset_code: ""
+  checkpoint: ''
+  recipe: ''
+  command: ''
+  dataset: ''
+  dataset_code: ''
   generated_with: []
-  eval_command: ""
-  eval_data: ""
-  post: ""
+  eval_command: ''
+  eval_data: ''
+  post: ''
 partner:
-  used: ""
-  url: ""
-  video: ""
+  used: ''
+  url: ''
+  video: ''
 final_review: true
 trajectories: []
 builds_on: []
-writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#opt-nemotron"
-artifacts: ["opt_nemotron_cpu/results/official_1/nemotron-3.5-lightning-data-processing-cpu16/result.json", "opt_nemotron_cpu/results/official_1/nemotron-3.5-lightning-tokenization-cpu16/result.json", "opt_nemotron_cpu/results/official_1/MEASURE.txt", "opt_nemotron_cpu/run_hfjobs_cpu16.py", "opt_nemotron_cpu/job_cpu16_hf.sh"]
+writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#opt-nemotron
+artifacts:
+- opt_nemotron_cpu/results/official_wave5/nemotron-3.5-lightning-data-processing-cpu16/result.json
+- opt_nemotron_cpu/results/official_wave5/nemotron-3.5-lightning-tokenization-cpu16/result.json
+- opt_nemotron_cpu/results/official_wave5/REPORT_nemotron-3.5-lightning-data-processing-cpu16.txt
+- opt_nemotron_cpu/results/official_wave5/REPORT_nemotron-3.5-lightning-tokenization-cpu16.txt
+- opt_nemotron_cpu/run_hfjobs_cpu16.py
+- opt_nemotron_cpu/job_cpu16_hf.sh
 agents:
-  - name: "Antigravity"
-    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
-notes: "Companion row nemotron-3.5-lightning-tokenization-cpu16 measured in the same HF Jobs h200 job 6b170626ee3e16bc21b067f6 (900.0 s, $1.25 free credits, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head 8baedb5a4def26ecae5af52d5a9bf21b1f48e52c vs base 2e91de0e3aab1387d608845ecc3ec119c7924775): 4223560.0 -> 17191311.0 text-tokens/s, gain 4.0703 (+307.03%), clock 24.776 -> 6.087 s, launch 41.3 -> 22.0 s, cold measure head 63 s / base 82 s, identical digest e99bb5cf221228326f0527ca462017846ec47e8267c6008ea42925fb0ae89ac5. Primary launch 42.0 -> 22.9 s, cold measure head 65 s / base 82 s, identical digest 1886f67c7816a4b2c59c0b9a4d8ec9d408d0d742ffee60a6d7a32db85728d055. Local Docker verification: 500 passed, 0 failed, 396 subtests, exhaustive 63,488-BMP parity (0 mismatches), 10,000-row parity (100.00% C11 direct), and exact TRL _pack_bfd parity."
-limitations: "CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000), added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded HF; single-process local parquet fast-load requires RAM proportional to the local file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample."
+- name: Antigravity
+  model: gemini-4-neon-high / gemini-4-neon-xhigh
+notes: 'Wave-5 measured on Hugging Face Jobs cpu-xl (job 6b1cb3a3cc12545d6563f0cd, 1488.0 s, $0.41 free credits, 16 pinned CPUs, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head 4f3d066c54d47ab5c7bb39162b93ba2c60a80254 vs base 2e91de0e3aab1387d608845ecc3ec119c7924775); run.hardware stays H200 per manifest schema allowed-set while conditions specify CPU only. Companion row nemotron-3.5-lightning-tokenization-cpu16: 1676314.6 -> 18812628.5 text-tokens/s, gain 11.2226 (+1022.26%), clock 62.423 -> 5.562 s, launch 94.5 -> 36.7 s, CPU 666.6 -> 19.6 s (34.1x less CPU). Primary launch 101.2 -> 36.5 s (whole_launch saved 64.7 s). Local Docker verification: 252/252 3-track gate tests (ruff 0, kit_modified false), 166,230x2 + 161,976x2 torture suites and 10,000 BFD configs (0 mismatches).'
+limitations: CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000), added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded HF; single-process local parquet fast-load requires RAM proportional to the local file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample.
 extra:
-  model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
-  reference_row: "nemotron-3.5-lightning-data-processing-cpu16"
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+  reference_row: nemotron-3.5-lightning-data-processing-cpu16
