@@ -13,14 +13,14 @@
 
 ## What changed and why
 
-Unified multi-dialect C11 ByteLevel BPE (Tekken + Qwen3) and parallel C11 BFD packing (`halo/data/pipeline/native_text_ops.py`, `text_batch.py`, `bfd_packing.py`, `coordinated_map.py`, `rejected_rows.py`, `tokenization.py`, `loading.py`) accelerate `Qwen/Qwen3-4B-Instruct-2507` CPU16 preparation bit-for-bit (Qwen3 ByteLevel BPE (151,643 vocab, 151,387 merges, ignore_merges=false, normalizer=NFC, per-thread 4,096-slot piece cache)). Compiled lazily once per process inside an unlinked `TemporaryDirectory` with zero hardcoded tables and automatic fallback.
+Wave-5 C11 Ultra stack (register-only pure-ASCII Tekken/Qwen3 pre-tokenizers, 64-byte aligned PieceCacheSlot with 8-byte fast_piece_hash and ntoks==1 inline push, AVX2 memset merge table init, byte-balanced 16-thread partitioning and parallel bpe_assemble_flat, two-phase zero-copy parallel C11 BFD packing, direct C11 tokenizer.json parsing with static zlib+base64 BMP table and background-overlapped -O3 -march=native compile, lazy C11 fast-tokenizer proxy, and fingerprint-free single-process local Parquet load). Bit-exact with stock HF tokenization and TRL BFD packing; automatic fallback whenever any gate differs.
 
 ## Result
 
-Official HF Jobs H200 reference kit (`16` pinned CPUs, `base 2e91de0e3aab` vs `head cfb6068a9181`, `3` interleaved repeats after `1` warm-up per side, `100,000` FineWeb-Edu rows, `kit_modified: false`):
+Official HF Jobs `cpu-xl` reference kit (`16` pinned CPUs, job `6b1cb3f3cc12545d6563f1c9`, `base 2e91de0e3aab` vs `head 087ca326f5ea`, `3` interleaved repeats after `1` warm-up per side, `kit_modified: false`):
 
-- **`qwen3-4b-tokenization-cpu16`** (primary): **`3705073.2` -> `16400761.9 text-tokens/s`**, gain **`4.4266`** (**`+342.66%`**), clock `28.069` -> `6.341 s`. All checks passed on every repeat.
-- **`qwen3-4b-data-processing-cpu16`** (companion): **`3404.5` -> `12845.2 rows/s`**, gain **`3.7730`** (**`+277.30%`**), clock `29.373` -> `7.785 s`. All checks passed on every repeat.
+- **`qwen3-4b-tokenization-cpu16`** (primary): **`1442750.9` -> `21864505.0 text-tokens/s`**, gain **`15.1547`** (**`+1415.47%`**), clock `72.083` -> `4.756 s`, launch `103.1` -> `35.1 s`, CPU `722.3` -> `21.9 s` (`32.9x` less CPU).
+- **`qwen3-4b-data-processing-cpu16`** (companion): **`1327.5` -> `19459.0 rows/s`**, gain **`14.6583`** (**`+1365.83%`**), clock `75.329` -> `5.139 s`, launch `104.9` -> `35.1 s`, CPU `725.8` -> `22.2 s` (`32.7x` less CPU).
 
 ## How to reproduce
 
@@ -28,7 +28,7 @@ Official HF Jobs H200 reference kit (`16` pinned CPUs, `base 2e91de0e3aab` vs `h
 python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16
 ```
 
-Run inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0` on an idle host with at least `16` CPUs. Cold empty-cache run takes about `2` minutes (`94 s` head / `121 s` base, identical digest `ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446`; companion `104 s` / `130 s`, identical digest `67589e2129ce273b4c4fe5f8ac9929d8f921432493d29c87711ccf27cf3023ee`).
+Run inside `public.ecr.aws/whitecircle/halo:hopper-1.3.0` on an idle host with at least `16` CPUs, cold empty-cache.
 
 ## What it builds on
 
@@ -40,4 +40,4 @@ CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or
 
 ## Acknowledgment
 
-- Rules read and accepted by: @Rooster-Cogburn77, 2026-12-01
+- Rules read and accepted by: @Rooster-Cogburn77, 2026-12-11

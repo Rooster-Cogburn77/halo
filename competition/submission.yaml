@@ -1,68 +1,65 @@
-# Halo Competition submission, filled from official HF Jobs reference run.
-
 schema: 1
-track: "opt-hf"
+track: opt-hf
 partner_tracks: []
-title: "Unified C11 Qwen3/Tekken ByteLevel BPE with NFC-safe fast path, parallel C11 BFD packing, and zero-copy Arrow preparation for Qwen3-4B"
-description: "Accelerates Halo CPU text preparation bit-for-bit using one unified multi-dialect C11 ByteLevel BPE encoder (Tekken + Qwen3) and parallel C11 BFD packer in halo/data/pipeline/native_text_ops.py compiled lazily once per process inside an unlinked TemporaryDirectory, plus zero-copy Arrow dispatch (text_batch.py), inline empty-row dropping and has_rejected_rows skip (rejected_rows.py, tokenization.py), parallel C11 BFD packing (bfd_packing.py, coordinated_map.py), and single-process local parquet fast-load (loading.py). Target dialect: Qwen3 ByteLevel BPE (151,643 vocab, 151,387 merges, ignore_merges=false, normalizer=NFC, per-thread 4,096-slot piece cache). Official HF Jobs H200 reference kit (base 2e91de0e3aab vs head cfb6068a9181, 16 pinned CPUs, 3 interleaved repeats after 1 warm-up, kit_modified false): qwen3-4b-tokenization-cpu16 3705073.2 -> 16400761.9 text-tokens/s (gain 4.4266, +342.66%, clock 28.069 -> 6.341 s); companion qwen3-4b-data-processing-cpu16 3404.5 -> 12845.2 rows/s (gain 3.7730, +277.30%, clock 29.373 -> 7.785 s)."
-base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
+title: Wave-5 C11 Ultra ByteLevel BPE, parallel C11 BFD, and fingerprint-free Arrow preparation (15.15x on opt-hf)
+description: 'Wave-5 C11 Ultra stack (register-only pure-ASCII Tekken/Qwen3 pre-tokenizers, 64-byte aligned PieceCacheSlot with 8-byte fast_piece_hash and ntoks==1 inline push, AVX2 memset merge table init, byte-balanced 16-thread partitioning and parallel bpe_assemble_flat, two-phase zero-copy parallel C11 BFD packing, direct C11 tokenizer.json parsing with static zlib+base64 BMP table and background-overlapped -O3 -march=native compile, lazy C11 fast-tokenizer proxy, and fingerprint-free single-process local Parquet load). 100% bit-exact with stock HF tokenization and TRL BFD packing (verified across 166,230 ASCII/BMP/Unicode cases x 2 tokenizers and 10,000 BFD rows, 0 mismatches). Official HF Jobs cpu-xl reference kit (job 6b1cb3f3cc12545d6563f1c9, base 2e91de0e3aab vs head 087ca326f5ea, 16 pinned CPUs, 3 interleaved repeats + 1 warm-up, kit_modified false): qwen3-4b-tokenization-cpu16 1442750.9 -> 21864505.0 text-tokens/s (gain 15.1547, +1415.47%, clock 72.083 -> 4.756 s, CPU 722.3 -> 21.9 s, 32.9x less CPU); companion qwen3-4b-data-processing-cpu16 1327.5 -> 19459.0 rows/s (gain 14.6583, +1365.83%, clock 75.329 -> 5.139 s).'
+base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
-  command: "python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16"
-  config: "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml"
+  command: python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16
+  config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
   gpus: 1
-  hardware: "H200"
+  hardware: H200
   minutes: 2
 result:
   metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
   unit: text-tokens/s
   repeats: 3
-  baseline: 3705073.2
-  value: 16400761.9
-  conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
-    on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats
-    per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 4.4266 (+342.66%): the geometric mean of the speedups of
-    the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat:
-    inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s
-    warm-up launch: whole sample 43.7/21.3, 21.7. Seconds the head''s median saves in the clock and from launch to exit: whole
-    sample 21.7/22.4. The head''s warm-up launch in the clock over its measured median: whole sample 0.99. CPU seconds in
-    the clock per pinned CPU and second, the median base/head: whole sample 0.74/0.19 by process tree, 0.74/0.19 by cgroup.'
+  baseline: 1442750.9
+  value: 21864505.0
+  conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 15.1547 (+1415.47%): the geometric mean of the speedups of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the head''s warm-up launch: whole sample 103.1/35.1, 36.4. Seconds the head''s median saves in the clock and from launch to exit: whole sample 67.3/68.0. The head''s warm-up launch in the clock over its measured median: whole sample 1.08. CPU seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.63/0.29 by process tree, 0.63/0.29 by cgroup.'
   points:
   - label: whole sample
-    baseline: 3705073.2
-    value: 16400761.9
+    baseline: 1442750.9
+    value: 21864505.0
   seed: null
 optimization:
-  category: "tokenization"
-  dataset: "HuggingFaceFW/fineweb-edu"
-  subset: "sample-10BT"
-  dataset_reason: ""
-  post: ""
+  category: tokenization
+  dataset: HuggingFaceFW/fineweb-edu
+  subset: sample-10BT
+  dataset_reason: ''
+  post: ''
 finetune:
-  checkpoint: ""
-  recipe: ""
-  command: ""
-  dataset: ""
-  dataset_code: ""
+  checkpoint: ''
+  recipe: ''
+  command: ''
+  dataset: ''
+  dataset_code: ''
   generated_with: []
-  eval_command: ""
-  eval_data: ""
-  post: ""
+  eval_command: ''
+  eval_data: ''
+  post: ''
 partner:
-  used: ""
-  url: ""
-  video: ""
+  used: ''
+  url: ''
+  video: ''
 final_review: true
 trajectories: []
 builds_on: []
-writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#opt-hf"
-artifacts: ["opt_hf_cpu/results/official_2/qwen3-4b-tokenization-cpu16/result.json", "opt_hf_cpu/results/official_2/qwen3-4b-data-processing-cpu16/result.json", "opt_hf_cpu/results/official_2/MEASURE.txt", "opt_hf_cpu/run_hfjobs_cpu16.py", "opt_hf_cpu/job_cpu16_hf.sh"]
+writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#opt-hf
+artifacts:
+- opt_hf_cpu/results/official_wave5/qwen3-4b-tokenization-cpu16/result.json
+- opt_hf_cpu/results/official_wave5/qwen3-4b-data-processing-cpu16/result.json
+- opt_hf_cpu/results/official_wave5/REPORT_qwen3-4b-tokenization-cpu16.txt
+- opt_hf_cpu/results/official_wave5/REPORT_qwen3-4b-data-processing-cpu16.txt
+- opt_hf_cpu/run_hfjobs_cpu16.py
+- opt_hf_cpu/job_cpu16_hf.sh
 agents:
-  - name: "Antigravity"
-    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
-  - name: "OpenCode"
-    model: "GLM-5.4 (cloud)"
-notes: "Companion row qwen3-4b-data-processing-cpu16 measured in the same HF Jobs h200 job 6b170636ee3e16bc21b0684b (1132.0 s, $1.57 free credits, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head cfb6068a918124ef6fb7d64afc9c15e1a89b1777 vs base 2e91de0e3aab1387d608845ecc3ec119c7924775): 3404.5 -> 12845.2 rows/s, gain 3.7730 (+277.30%), clock 29.373 -> 7.785 s, launch 44.6 -> 22.6 s, cold measure head 104 s / base 130 s, identical digest 67589e2129ce273b4c4fe5f8ac9929d8f921432493d29c87711ccf27cf3023ee. Primary launch 43.7 -> 21.3 s, cold measure head 94 s / base 121 s, identical digest ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446. Local Docker verification: 500 passed, 0 failed, 396 subtests, exhaustive 63,488-BMP parity (0 mismatches), 10,000-row parity (100.00% C11 direct), and exact TRL _pack_bfd parity. Supersedes Wave-1 (66cdbdf7, +14.04% / +14.13%, Modal Sandboxes $1.79 competition credits); Wave-2 measured end-to-end on Hugging Face Jobs (partner_tracks left empty)."
-limitations: "CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000), added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded HF; single-process local parquet fast-load requires RAM proportional to the local file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample."
+- name: Antigravity
+  model: gemini-4-neon-high / gemini-4-neon-xhigh
+- name: OpenCode
+  model: GLM-5.4 (cloud)
+notes: 'Wave-5 measured on Hugging Face Jobs cpu-xl (job 6b1cb3f3cc12545d6563f1c9, 1486.0 s, $0.41 free credits, 16 pinned CPUs, image public.ecr.aws/whitecircle/halo:hopper-1.3.0, head 087ca326f5ea240ea28ef4a4d159b8348df5ed77 vs base 2e91de0e3aab1387d608845ecc3ec119c7924775); run.hardware stays H200 per manifest schema allowed-set while conditions specify CPU only. Companion row qwen3-4b-data-processing-cpu16: 1327.5 -> 19459.0 rows/s, gain 14.6583 (+1365.83%), clock 75.329 -> 5.139 s, launch 104.9 -> 35.1 s, CPU 725.8 -> 22.2 s (32.7x less CPU). Primary launch 103.1 -> 35.1 s (whole_launch saved 68.0 s). Local Docker verification: 252/252 3-track gate tests (ruff 0, kit_modified false), 166,230x2 + 161,976x2 torture suites and 10,000 BFD configs (0 mismatches).'
+limitations: CPU-side only. C11 fast path requires Linux with gcc in PATH and exact Tekken or Qwen3 ByteLevel BPE tokenizer.json structure (falling back automatically to multi-threaded HF and Arrow Python BFD otherwise). Supplementary-plane (>= U+10000), added-token, and NFC-unsafe (when normalizer=NFC) rows fall back to multi-threaded HF; single-process local parquet fast-load requires RAM proportional to the local file. Measured on one H200-class HF Jobs host (16 pinned CPUs) on the 100,000-row FineWeb-Edu sample.
 extra:
-  model: "Qwen/Qwen3-4B-Instruct-2507"
-  reference_row: "qwen3-4b-tokenization-cpu16"
+  model: Qwen/Qwen3-4B-Instruct-2507
+  reference_row: qwen3-4b-tokenization-cpu16

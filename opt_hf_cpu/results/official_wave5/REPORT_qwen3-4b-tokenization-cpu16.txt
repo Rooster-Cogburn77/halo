@@ -1,0 +1,26 @@
+qwen3-4b-tokenization-cpu16: base 2e91de0e3aab, head 087ca326f5ea
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   1,442,750.9        21,864,505.0   15.155  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 15.155 (+1415.5%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 3
+  baseline: 1442750.9
+  value: 21864505.0
+  conditions: 'reference row qwen3-4b-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map workers
+    on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved repeats
+    per side, base 2e91de0e3aab1387d608845ecc3ec119c7924775, gain 15.1547 (+1415.47%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 103.1/35.1, 36.4. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 67.3/68.0. The head''s warm-up launch in the clock over its measured median: whole sample 1.08. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.63/0.29 by process tree, 0.63/0.29
+    by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 1442750.9
+    value: 21864505.0
+
