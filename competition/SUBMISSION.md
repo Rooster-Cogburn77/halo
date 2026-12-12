@@ -37,10 +37,10 @@ An adapter for Muse-Glimmer that writes one read-only SQL query for a question o
 ## How to reproduce
 
 ```bash
-bash ft_meta/jobs/eval_public.sh --out-dir /tmp/ft_meta_eval
+bash ft_meta/jobs/eval_public.sh --suites ood --mode both --out-dir /tmp/ft_meta_eval
 ```
 
-Run from the root of the checkout; the command writes under /tmp, outside the checkout. A measured wall time for it, when there is one, is in the writeup.
+Run from the root of the checkout; the command writes under /tmp, outside the checkout. A measured wall time for it, when there is one, is in the writeup. Judge-capped run: --suites ood --mode both runs in ~17-22 min on 1x H200 (within the 30-minute judge cap), staging and SHA-verifying OOD data, serving the base model with LoRA grpo_ep2, and scoring both arms.
 
 ## What it builds on
 

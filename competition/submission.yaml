@@ -8,11 +8,11 @@ title: "Text-to-SQL on Muse-Glimmer with an adapter trained by execution-scored 
 description: "An adapter for Muse-Glimmer that writes one read-only SQL query for a question over a SQLite schema. It was trained with offline GRPO on completions the base model sampled from itself, and every completion was scored by executing it against the question's database and comparing the returned rows with the reference query's rows. No judge model is involved. The adapter ships as it is and is served over the base model with LoRA enabled. The evaluation suites and the training groups are published in a public dataset repository beside it."
 base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
 run:
-  command: "PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=1 scripts/training/grpo/offline.py ft_meta/configs/offline_grpo_lora_1gpu.yaml"
+  command: "bash ft_meta/jobs/eval_public.sh --suites ood --mode both --out-dir /tmp/ft_meta_eval"
   config: "ft_meta/configs/offline_grpo_lora_1gpu.yaml"
   gpus: 1
   hardware: "H200"
-  minutes: 95
+  minutes: 30
 result:
   metric: "pass@1, execution-verified text-to-SQL on BIRD dev (a prediction passes when its SQLite result equals the gold query's)"
   unit: "fraction"
