@@ -1,22 +1,26 @@
-"""Lazily compiled C11 fast paths for Tekken ByteLevel BPE tokenization and parallel BFD packing."""
+"""Lazily compiled C11 fast paths for Tekken/Qwen3 ByteLevel BPE tokenization and parallel BFD packing."""
 
 from __future__ import annotations
 
+import base64
 import ctypes
 import json
 import logging
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import threading
 import unicodedata
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pyarrow as pa
+from tokenizers import Tokenizer
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +30,12 @@ _TEKKEN_REGEX = (
     r"|[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]+[\p{Ll}\p{Lm}\p{Lo}\p{M}]*"
     r"|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n/]*|\s*[\r\n]+|\s+(?!\S)|\s+"
 )
+_QWEN3_REGEX = (
+    r"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?\p{L}+"
+    r"|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+"
+)
+_DIALECT_TEKKEN = 0
+_DIALECT_QWEN3 = 1
 
 # Exact Unicode White_Space property codepoints in the BMP.
 _BMP_WHITE_SPACE = frozenset(
@@ -61,6 +71,7 @@ _C_SOURCE = r"""
 #define C_N     16
 #define C_SPACE 32
 #define C_NL    64
+#define C_NFC_UNSAFE 128
 #define C_L     (C_LU_LT | C_LL | C_L_OTH)
 #define C_A     (C_LU_LT | C_L_OTH | C_M)
 #define C_B     (C_LL    | C_L_OTH | C_M)
@@ -103,6 +114,14 @@ typedef struct {
     int32_t eos_id;
     int32_t ignore_merges;
     int32_t max_len_no_eos;
+    int32_t dialect;
+    int32_t needs_nfc;
+    int32_t total_vocab_size;
+    uint32_t *supp_starts;
+    uint32_t *supp_ends;
+    uint8_t *supp_flags;
+    uint32_t n_supp;
+    int32_t has_supp;
 } BpeEngine;
 
 static inline uint64_t fnv1a_64(const uint8_t *p, uint32_t n) {
@@ -187,7 +206,7 @@ BpeEngine *bpe_create(
     const uint32_t *a_offs, const uint32_t *a_lens, uint32_t n_added,
     const uint8_t *bmp_cls,
     const int32_t *byte_ids,
-    int32_t eos_id, int32_t ignore_merges, int32_t max_len_no_eos
+    int32_t eos_id, int32_t ignore_merges, int32_t max_len_no_eos, int32_t dialect, int32_t needs_nfc
 ) {
     BpeEngine *eng = (BpeEngine *)calloc(1, sizeof(BpeEngine));
     if (!eng) return NULL;
@@ -199,6 +218,8 @@ BpeEngine *bpe_create(
     eng->eos_id = eos_id;
     eng->ignore_merges = ignore_merges;
     eng->max_len_no_eos = max_len_no_eos;
+    eng->dialect = dialect;
+    eng->needs_nfc = needs_nfc;
 
     uint32_t vcap = 1;
     while (vcap < (n_vocab + 1) * 3) vcap <<= 1;
@@ -269,6 +290,7 @@ void bpe_free(BpeEngine *eng) {
     free(eng->mslots);
     free(eng->added_pool);
     free(eng->aslots);
+    free(eng->supp_starts); free(eng->supp_ends); free(eng->supp_flags);
     free(eng);
 }
 
@@ -286,77 +308,95 @@ static inline void vec_push(IntVec *v, int32_t x) {
     v->data[v->len++] = x;
 }
 
-static inline void encode_piece(const BpeEngine *eng, const uint8_t *p, uint32_t plen, IntVec *out, int32_t *scratch, uint32_t scratch_cap) {
+#define PCACHE_SIZE 4096U
+#define PCACHE_MASK 4095U
+#define PCACHE_MAX_KEY 32
+#define PCACHE_MAX_TOKS 12
+typedef struct { uint64_t hash; uint8_t key[PCACHE_MAX_KEY]; uint8_t klen; uint8_t ntoks; int32_t toks[PCACHE_MAX_TOKS]; } PieceCacheSlot;
+static inline void vec_push_many(IntVec *v, const int32_t *src, size_t n) {
+    if (v->len + n > v->cap) {
+        size_t cap = v->cap ? v->cap : 1024;
+        while (cap < v->len + n) cap *= 2;
+        v->cap = cap;
+        v->data = (int32_t *)realloc(v->data, cap * sizeof(int32_t));
+    }
+    memcpy(v->data + v->len, src, n * sizeof(int32_t));
+    v->len += n;
+}
+static inline void encode_piece(const BpeEngine *eng, const uint8_t *p, uint32_t plen, IntVec *out, int32_t *scratch, uint32_t scratch_cap, PieceCacheSlot *pcache) {
     if (plen == 0) return;
+    if (plen == 1) { vec_push(out, eng->byte_ids[p[0]]); return; }
+    uint64_t ph = 0; PieceCacheSlot *cs = NULL;
+    if (pcache && plen <= PCACHE_MAX_KEY) {
+        ph = fnv1a_64(p, plen);
+        cs = &pcache[(uint32_t)ph & PCACHE_MASK];
+        if (cs->hash == ph && cs->klen == plen && memcmp(cs->key, p, plen) == 0) { vec_push_many(out, cs->toks, cs->ntoks); return; }
+    }
     if (eng->ignore_merges) {
         int32_t id = vocab_lookup(eng, p, plen);
         if (id >= 0) {
-            vec_push(out, id);
-            return;
+            if (cs) { cs->hash = ph; memcpy(cs->key, p, plen); cs->klen = (uint8_t)plen; cs->ntoks = 1; cs->toks[0] = id; }
+            vec_push(out, id); return;
         }
     }
-    if (plen == 1) {
-        vec_push(out, eng->byte_ids[p[0]]);
-        return;
-    }
-    int32_t *buf = scratch;
-    int heap_buf = 0;
-    if (plen > scratch_cap) {
-        buf = (int32_t *)malloc(plen * sizeof(int32_t));
-        heap_buf = 1;
-    }
+    int32_t *buf = scratch; int heap_buf = 0;
+    if (plen > scratch_cap) { buf = (int32_t *)malloc(plen * sizeof(int32_t)); heap_buf = 1; }
     uint32_t n = plen;
     for (uint32_t i = 0; i < n; ++i) buf[i] = eng->byte_ids[p[i]];
     while (n > 1) {
-        uint32_t best_rank = 0xFFFFFFFFU;
-        int32_t best_a = 0, best_b = 0, best_m = 0;
+        uint32_t best_rank = 0xFFFFFFFFU; int32_t best_a = 0, best_b = 0, best_m = 0;
         for (uint32_t i = 0; i + 1 < n; ++i) {
-            uint32_t r;
-            int32_t m;
-            if (merge_lookup(eng, buf[i], buf[i + 1], &r, &m) && r < best_rank) {
-                best_rank = r;
-                best_a = buf[i];
-                best_b = buf[i + 1];
-                best_m = m;
-            }
+            uint32_t r; int32_t m;
+            if (merge_lookup(eng, buf[i], buf[i + 1], &r, &m) && r < best_rank) { best_rank = r; best_a = buf[i]; best_b = buf[i + 1]; best_m = m; }
         }
         if (best_rank == 0xFFFFFFFFU) break;
         uint32_t w = 0;
         for (uint32_t i = 0; i < n; ) {
-            if (i + 1 < n && buf[i] == best_a && buf[i + 1] == best_b) {
-                buf[w++] = best_m;
-                i += 2;
-            } else {
-                buf[w++] = buf[i++];
-            }
+            if (i + 1 < n && buf[i] == best_a && buf[i + 1] == best_b) { buf[w++] = best_m; i += 2; }
+            else { buf[w++] = buf[i++]; }
         }
         n = w;
     }
-    for (uint32_t i = 0; i < n; ++i) vec_push(out, buf[i]);
+    if (cs && n <= PCACHE_MAX_TOKS) { cs->hash = ph; memcpy(cs->key, p, plen); cs->klen = (uint8_t)plen; cs->ntoks = (uint8_t)n; memcpy(cs->toks, buf, (size_t)n * sizeof(int32_t)); }
+    vec_push_many(out, buf, n);
     if (heap_buf) free(buf);
 }
 
+void bpe_set_supp_ranges(BpeEngine *e, const uint32_t *st, const uint32_t *en, const uint8_t *fl, uint32_t n) {
+    if (!e) return;
+    free(e->supp_starts); free(e->supp_ends); free(e->supp_flags);
+    e->supp_starts = NULL; e->supp_ends = NULL; e->supp_flags = NULL; e->n_supp = 0; e->has_supp = 1;
+    if (n > 0) {
+        e->supp_starts = (uint32_t *)malloc(n * sizeof(uint32_t));
+        e->supp_ends = (uint32_t *)malloc(n * sizeof(uint32_t));
+        e->supp_flags = (uint8_t *)malloc(n * sizeof(uint8_t));
+        memcpy(e->supp_starts, st, n * sizeof(uint32_t)); memcpy(e->supp_ends, en, n * sizeof(uint32_t)); memcpy(e->supp_flags, fl, n * sizeof(uint8_t));
+        e->n_supp = n;
+    }
+}
+void bpe_set_needs_nfc(BpeEngine *e, int32_t v) { if (e) e->needs_nfc = v; }
+static inline uint8_t cp_cls(const BpeEngine *e, uint32_t cp) {
+    if (cp < 65536U) return e->bmp_cls[cp];
+    uint32_t lo = 0, hi = e->n_supp;
+    while (lo < hi) { uint32_t m = lo + ((hi - lo) >> 1); if (cp < e->supp_starts[m]) hi = m; else if (cp >= e->supp_ends[m]) lo = m + 1; else return e->supp_flags[m]; }
+    return 0;
+}
 static inline uint32_t decode_bmp(const uint8_t *s, uint32_t p, uint32_t *next_p) {
     uint8_t b0 = s[p];
-    if (b0 < 0x80) {
-        *next_p = p + 1;
-        return b0;
-    }
-    if ((b0 & 0xE0) == 0xC0) {
-        *next_p = p + 2;
-        return ((uint32_t)(b0 & 0x1F) << 6) | (uint32_t)(s[p + 1] & 0x3F);
-    }
-    *next_p = p + 3;
-    return ((uint32_t)(b0 & 0x0F) << 12) | ((uint32_t)(s[p + 1] & 0x3F) << 6) | (uint32_t)(s[p + 2] & 0x3F);
+    if (b0 < 0x80) { *next_p = p + 1; return b0; }
+    if ((b0 & 0xE0) == 0xC0) { *next_p = p + 2; return ((uint32_t)(b0 & 0x1F) << 6) | (uint32_t)(s[p + 1] & 0x3F); }
+    if ((b0 & 0xF0) == 0xE0) { *next_p = p + 3; return ((uint32_t)(b0 & 0x0F) << 12) | ((uint32_t)(s[p + 1] & 0x3F) << 6) | (uint32_t)(s[p + 2] & 0x3F); }
+    *next_p = p + 4;
+    return ((uint32_t)(b0 & 0x07) << 18) | ((uint32_t)(s[p + 1] & 0x3F) << 12) | ((uint32_t)(s[p + 2] & 0x3F) << 6) | (uint32_t)(s[p + 3] & 0x3F);
 }
 
-static inline uint32_t match_tekken_word(const uint8_t *cls, const uint8_t *s, uint32_t len, uint32_t q0, int *is_b1) {
+static inline uint32_t match_tekken_word(const BpeEngine *eng, const uint8_t *s, uint32_t len, uint32_t q0, int *is_b1) {
     uint32_t q = q0;
     uint32_t last_b_end = 0;
     while (q < len) {
         uint32_t nq;
         uint32_t cp = decode_bmp(s, q, &nq);
-        uint8_t f = cls[cp];
+        uint8_t f = cp_cls(eng, cp);
         if (f & C_A) {
             if (f & C_B) last_b_end = nq;
             q = nq;
@@ -368,7 +408,7 @@ static inline uint32_t match_tekken_word(const uint8_t *cls, const uint8_t *s, u
     while (q < len) {
         uint32_t nq;
         uint32_t cp = decode_bmp(s, q, &nq);
-        if (cls[cp] & C_B) {
+        if (cp_cls(eng, cp) & C_B) {
             q = nq;
         } else {
             break;
@@ -381,46 +421,45 @@ static inline uint32_t match_tekken_word(const uint8_t *cls, const uint8_t *s, u
     return 0;
 }
 
-static void encode_bmp_tekken(const BpeEngine *eng, const uint8_t *s, uint32_t len, IntVec *out, int32_t *scratch, uint32_t scratch_cap) {
-    const uint8_t *cls = eng->bmp_cls;
-    uint32_t p = 0;
+static void encode_bmp_tekken(const BpeEngine *eng, const uint8_t *s, uint32_t len, IntVec *out, int32_t *scratch, uint32_t scratch_cap, PieceCacheSlot *pcache) {
+        uint32_t p = 0;
     while (p < len) {
         uint32_t np;
         uint32_t cp = decode_bmp(s, p, &np);
-        uint8_t f = cls[cp];
+        uint8_t f = cp_cls(eng, cp);
 
         if (!(f & (C_NL | C_L | C_N))) {
             int b1_np = 0;
-            uint32_t qe_np = (np < len) ? match_tekken_word(cls, s, len, np, &b1_np) : 0;
+            uint32_t qe_np = (np < len) ? match_tekken_word(eng, s, len, np, &b1_np) : 0;
             if (qe_np > 0 && b1_np) {
-                encode_piece(eng, s + p, qe_np - p, out, scratch, scratch_cap);
+                encode_piece(eng, s + p, qe_np - p, out, scratch, scratch_cap, pcache);
                 p = qe_np;
                 continue;
             }
             if (f & C_M) {
                 int b1_p = 0;
-                uint32_t qe_p = match_tekken_word(cls, s, len, p, &b1_p);
+                uint32_t qe_p = match_tekken_word(eng, s, len, p, &b1_p);
                 if (qe_p > 0 && b1_p) {
-                    encode_piece(eng, s + p, qe_p - p, out, scratch, scratch_cap);
+                    encode_piece(eng, s + p, qe_p - p, out, scratch, scratch_cap, pcache);
                     p = qe_p;
                     continue;
                 }
             }
             if (qe_np > 0) {
-                encode_piece(eng, s + p, qe_np - p, out, scratch, scratch_cap);
+                encode_piece(eng, s + p, qe_np - p, out, scratch, scratch_cap, pcache);
                 p = qe_np;
                 continue;
             }
         } else if (f & C_L) {
             int dummy_b1 = 0;
-            uint32_t qe = match_tekken_word(cls, s, len, p, &dummy_b1);
-            encode_piece(eng, s + p, qe - p, out, scratch, scratch_cap);
+            uint32_t qe = match_tekken_word(eng, s, len, p, &dummy_b1);
+            encode_piece(eng, s + p, qe - p, out, scratch, scratch_cap, pcache);
             p = qe;
             continue;
         }
 
         if (f & C_N) {
-            encode_piece(eng, s + p, np - p, out, scratch, scratch_cap);
+            encode_piece(eng, s + p, np - p, out, scratch, scratch_cap, pcache);
             p = np;
             continue;
         }
@@ -428,16 +467,16 @@ static void encode_bmp_tekken(const BpeEngine *eng, const uint8_t *s, uint32_t l
         if (cp == ' ' && np < len) {
             uint32_t np2;
             uint32_t cp2 = decode_bmp(s, np, &np2);
-            if (!(cls[cp2] & (C_SPACE | C_L | C_N))) {
+            if (!(cp_cls(eng, cp2) & (C_SPACE | C_L | C_N))) {
                 uint32_t q = np2;
                 while (q < len) {
                     uint32_t nq;
                     uint32_t cq = decode_bmp(s, q, &nq);
-                    if (cls[cq] & (C_SPACE | C_L | C_N)) break;
+                    if (cp_cls(eng, cq) & (C_SPACE | C_L | C_N)) break;
                     q = nq;
                 }
                 while (q < len && (s[q] == 13 || s[q] == 10 || s[q] == '/')) ++q;
-                encode_piece(eng, s + p, q - p, out, scratch, scratch_cap);
+                encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache);
                 p = q;
                 continue;
             }
@@ -447,11 +486,11 @@ static void encode_bmp_tekken(const BpeEngine *eng, const uint8_t *s, uint32_t l
             while (q < len) {
                 uint32_t nq;
                 uint32_t cq = decode_bmp(s, q, &nq);
-                if (cls[cq] & (C_SPACE | C_L | C_N)) break;
+                if (cp_cls(eng, cq) & (C_SPACE | C_L | C_N)) break;
                 q = nq;
             }
             while (q < len && (s[q] == 13 || s[q] == 10 || s[q] == '/')) ++q;
-            encode_piece(eng, s + p, q - p, out, scratch, scratch_cap);
+            encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache);
             p = q;
             continue;
         }
@@ -462,7 +501,7 @@ static void encode_bmp_tekken(const BpeEngine *eng, const uint8_t *s, uint32_t l
         while (q < len) {
             uint32_t nq;
             uint32_t cq = decode_bmp(s, q, &nq);
-            uint8_t fq = cls[cq];
+            uint8_t fq = cp_cls(eng, cq);
             if (!(fq & C_SPACE)) break;
             if (fq & C_NL) last_nl_end = nq;
             prev_q = q;
@@ -473,35 +512,97 @@ static void encode_bmp_tekken(const BpeEngine *eng, const uint8_t *s, uint32_t l
         } else if (q < len && prev_q > p) {
             q = prev_q;
         }
-        encode_piece(eng, s + p, q - p, out, scratch, scratch_cap);
+        encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache);
         p = q;
     }
 }
 
+static void encode_bmp_qwen3(const BpeEngine *eng, const uint8_t *s, uint32_t len, IntVec *out, int32_t *scratch, uint32_t scratch_cap, PieceCacheSlot *pcache) {
+        uint32_t p = 0;
+    while (p < len) {
+        uint32_t np; uint32_t cp = decode_bmp(s, p, &np);
+        if (cp == '\'' && np < len) {
+            uint32_t np2; uint32_t c1 = decode_bmp(s, np, &np2);
+            uint32_t l1 = (c1 >= 'A' && c1 <= 'Z') ? (c1 | 32U) : c1;
+            if (l1 == 's' || l1 == 't' || l1 == 'm' || l1 == 'd' || c1 == 0x017FU) { encode_piece(eng, s + p, np2 - p, out, scratch, scratch_cap, pcache); p = np2; continue; }
+            if ((l1 == 'r' || l1 == 'v' || l1 == 'l') && np2 < len) {
+                uint32_t np3; uint32_t c2 = decode_bmp(s, np2, &np3);
+                uint32_t l2 = (c2 >= 'A' && c2 <= 'Z') ? (c2 | 32U) : c2;
+                if (((l1 == 'r' || l1 == 'v') && l2 == 'e') || (l1 == 'l' && l2 == 'l')) { encode_piece(eng, s + p, np3 - p, out, scratch, scratch_cap, pcache); p = np3; continue; }
+            }
+        }
+        uint8_t f = cp_cls(eng, cp);
+        if (!(f & (C_NL | C_L | C_N))) {
+            if (np < len) {
+                uint32_t np2; uint32_t cp2 = decode_bmp(s, np, &np2);
+                if (cp_cls(eng, cp2) & C_L) {
+                    uint32_t q = np2;
+                    while (q < len) { uint32_t nq; if (!(cp_cls(eng, decode_bmp(s, q, &nq)) & C_L)) break; q = nq; }
+                    encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache); p = q; continue;
+                }
+            }
+        } else if (f & C_L) {
+            uint32_t q = np;
+            while (q < len) { uint32_t nq; if (!(cp_cls(eng, decode_bmp(s, q, &nq)) & C_L)) break; q = nq; }
+            encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache); p = q; continue;
+        }
+        if (f & C_N) { encode_piece(eng, s + p, np - p, out, scratch, scratch_cap, pcache); p = np; continue; }
+        if (cp == ' ' && np < len) {
+            uint32_t np2; uint32_t cp2 = decode_bmp(s, np, &np2);
+            if (!(cp_cls(eng, cp2) & (C_SPACE | C_L | C_N))) {
+                uint32_t q = np2;
+                while (q < len) { uint32_t nq; if (cp_cls(eng, decode_bmp(s, q, &nq)) & (C_SPACE | C_L | C_N)) break; q = nq; }
+                while (q < len && (s[q] == 13 || s[q] == 10)) ++q;
+                encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache); p = q; continue;
+            }
+        }
+        if (!(f & (C_SPACE | C_L | C_N))) {
+            uint32_t q = np;
+            while (q < len) { uint32_t nq; if (cp_cls(eng, decode_bmp(s, q, &nq)) & (C_SPACE | C_L | C_N)) break; q = nq; }
+            while (q < len && (s[q] == 13 || s[q] == 10)) ++q;
+            encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache); p = q; continue;
+        }
+        uint32_t q = p, prev_q = p, last_nl_end = 0;
+        while (q < len) {
+            uint32_t nq; uint8_t fq = cp_cls(eng, decode_bmp(s, q, &nq));
+            if (!(fq & C_SPACE)) break;
+            if (fq & C_NL) last_nl_end = nq;
+            prev_q = q; q = nq;
+        }
+        if (last_nl_end > 0) q = last_nl_end;
+        else if (q < len && prev_q > p) q = prev_q;
+        encode_piece(eng, s + p, q - p, out, scratch, scratch_cap, pcache); p = q;
+    }
+}
 static inline int row_is_c11_safe(const BpeEngine *eng, const uint8_t *ptr, uint32_t rlen) {
-    const uint8_t *af = eng->added_first;
-    const uint32_t has_added = eng->n_added > 0;
-    uint32_t i = 0;
+    const uint8_t *af = eng->added_first; const uint32_t has_added = eng->n_added > 0; const int32_t needs_nfc = eng->needs_nfc;
+    int nfc_hit = 0; uint32_t i = 0;
     while (i < rlen) {
         uint8_t b = ptr[i];
-        if (b < 0x80) {
-            if (has_added && af[b] && added_match_at(eng, ptr + i, rlen - i)) return 0;
-            ++i;
-        } else if ((b & 0xE0) == 0xC0) {
+        if (b < 0x80) { if (has_added && af[b] && added_match_at(eng, ptr + i, rlen - i)) return 0; ++i; }
+        else if ((b & 0xE0) == 0xC0) {
             if (i + 1 >= rlen || (ptr[i + 1] & 0xC0) != 0x80 || b < 0xC2) return 0;
+            uint32_t cp = ((uint32_t)(b & 0x1F) << 6) | (uint32_t)(ptr[i + 1] & 0x3F);
             if (has_added && af[b] && added_match_at(eng, ptr + i, rlen - i)) return 0;
+            if (needs_nfc && (eng->bmp_cls[cp] & C_NFC_UNSAFE)) nfc_hit = 1;
             i += 2;
         } else if ((b & 0xF0) == 0xE0) {
             if (i + 2 >= rlen || (ptr[i + 1] & 0xC0) != 0x80 || (ptr[i + 2] & 0xC0) != 0x80) return 0;
             uint32_t cp = ((uint32_t)(b & 0x0F) << 12) | ((uint32_t)(ptr[i + 1] & 0x3F) << 6) | (uint32_t)(ptr[i + 2] & 0x3F);
             if (cp < 0x800 || (cp >= 0xD800 && cp <= 0xDFFF)) return 0;
             if (has_added && af[b] && added_match_at(eng, ptr + i, rlen - i)) return 0;
+            if (needs_nfc && (eng->bmp_cls[cp] & C_NFC_UNSAFE)) nfc_hit = 1;
             i += 3;
-        } else {
-            return 0;
-        }
+        } else if ((b & 0xF8) == 0xF0 && eng->has_supp) {
+            if (i + 3 >= rlen || (ptr[i + 1] & 0xC0) != 0x80 || (ptr[i + 2] & 0xC0) != 0x80 || (ptr[i + 3] & 0xC0) != 0x80) return 0;
+            uint32_t cp = ((uint32_t)(b & 0x07) << 18) | ((uint32_t)(ptr[i + 1] & 0x3F) << 12) | ((uint32_t)(ptr[i + 2] & 0x3F) << 6) | (uint32_t)(ptr[i + 3] & 0x3F);
+            if (cp < 0x10000U || cp > 0x10FFFFU) return 0;
+            if (has_added && af[b] && added_match_at(eng, ptr + i, rlen - i)) return 0;
+            if (needs_nfc && (cp_cls(eng, cp) & C_NFC_UNSAFE)) nfc_hit = 1;
+            i += 4;
+        } else return 0;
     }
-    return 1;
+    return nfc_hit ? 2 : 1;
 }
 
 typedef struct {
@@ -525,7 +626,7 @@ static void *bpe_worker_fn(void *arg_ptr) {
     vec.cap = (size_t)n_rows * 256 + 1024;
     vec.data = (int32_t *)malloc(vec.cap * sizeof(int32_t));
     int32_t scratch[256];
-
+    PieceCacheSlot *pcache = (PieceCacheSlot *)calloc(PCACHE_SIZE, sizeof(PieceCacheSlot));
     for (uint32_t r = 0; r < n_rows; ++r) {
         uint32_t abs_r = wa->row_start + r;
         if (wa->null_mask && wa->null_mask[abs_r]) {
@@ -540,12 +641,10 @@ static void *bpe_worker_fn(void *arg_ptr) {
         }
         uint32_t rlen = (uint32_t)(s1 - s0);
         const uint8_t *ptr = wa->text_buf + s0;
-        if (!row_is_c11_safe(eng, ptr, rlen)) {
-            wa->out_lens[r] = -1;
-            continue;
-        }
+        int safe = row_is_c11_safe(eng, ptr, rlen);
+        if (safe != 1) { wa->out_lens[r] = (safe == 2) ? -2 : -1; continue; }
         size_t before = vec.len;
-        encode_bmp_tekken(eng, ptr, rlen, &vec, scratch, 256);
+        if (eng->dialect == 1) encode_bmp_qwen3(eng, ptr, rlen, &vec, scratch, 256, pcache); else encode_bmp_tekken(eng, ptr, rlen, &vec, scratch, 256, pcache);
         if (eng->max_len_no_eos >= 0 && (int64_t)(vec.len - before) > eng->max_len_no_eos) {
             vec.len = before + (size_t)eng->max_len_no_eos;
         }
@@ -554,6 +653,7 @@ static void *bpe_worker_fn(void *arg_ptr) {
         }
         wa->out_lens[r] = (int32_t)(vec.len - before);
     }
+    free(pcache);
     wa->out_ids = vec.data;
     wa->out_ids_len = vec.len;
     return NULL;
@@ -1038,6 +1138,80 @@ void bfd_free_result(BfdTableResult *res) {
     }
     free(res);
 }
+
+static inline int hv(uint8_t c){if(c>='0'&&c<='9')return c-'0';if(c>='a'&&c<='f')return c-'a'+10;if(c>='A'&&c<='F')return c-'A'+10;return -1;}
+static inline size_t sws(const uint8_t *s,size_t n,size_t p){while(p<n&&(s[p]==' '||s[p]=='\t'||s[p]=='\n'||s[p]=='\r'))++p;return p;}
+static int sstr(const uint8_t *s,size_t n,size_t *pos){size_t p=*pos;if(p>=n||s[p]!='"')return -1;++p;while(p<n){uint8_t c=s[p++];if(c=='"'){*pos=p;return 0;}if(c=='\\'){if(p>=n)return -1;++p;}}return -1;}
+static int sval(const uint8_t *s,size_t n,size_t *pos){size_t p=sws(s,n,*pos);if(p>=n)return -1;uint8_t c=s[p];if(c=='"'){*pos=p;return sstr(s,n,pos);}if(c=='{'||c=='['){int d=1;++p;while(p<n&&d>0){uint8_t ch=s[p];if(ch=='"'){if(sstr(s,n,&p)!=0)return -1;continue;}if(ch=='{'||ch=='[')++d;else if(ch=='}'||ch==']')--d;++p;}if(d!=0)return -1;*pos=p;return 0;}while(p<n&&s[p]!=','&&s[p]!='}'&&s[p]!=']'&&s[p]>' ')++p;*pos=p;return 0;}
+int bpe_find_json_spans(const uint8_t *s,size_t n,uint64_t *o){
+    size_t p=sws(s,n,0),ms=0,me=0;if(p>=n||s[p]!='{')return -1;++p;
+    while(p<n){p=sws(s,n,p);if(p>=n||s[p]=='}')break;size_t ks=p;if(sstr(s,n,&p)!=0)return -1;size_t ke=p;p=sws(s,n,p);if(p>=n||s[p]!=':')return -1;p=sws(s,n,p+1);size_t vs=p;if(sval(s,n,&p)!=0)return -1;if(ke-ks==7&&memcmp(s+ks,"\"model\"",7)==0){ms=vs;me=p;}p=sws(s,n,p);if(p<n&&s[p]==',')++p;}
+    if(me<=ms||s[ms]!='{')return -1;uint64_t v0=0,v1=0,m0=0,m1=0;p=ms+1;
+    while(p<me){p=sws(s,me,p);if(p>=me||s[p]=='}')break;size_t ks=p;if(sstr(s,me,&p)!=0)return -1;size_t ke=p;p=sws(s,me,p);if(p>=me||s[p]!=':')return -1;p=sws(s,me,p+1);size_t vs=p;if(sval(s,me,&p)!=0)return -1;if(ke-ks==7&&memcmp(s+ks,"\"vocab\"",7)==0&&s[vs]=='{'){v0=vs;v1=p;}else if(ke-ks==8&&memcmp(s+ks,"\"merges\"",8)==0&&s[vs]=='['){m0=vs;m1=p;}p=sws(s,me,p);if(p<me&&s[p]==',')++p;}
+    if(v1<=v0||m1<=m0)return -1;o[0]=v0;o[1]=v1;o[2]=m0;o[3]=m1;return 0;
+}
+static int dec_jch(const uint8_t *s,size_t n,size_t *pos,uint32_t *cp){
+    size_t p=*pos;uint8_t c=s[p];
+    if(c<0x80&&c!='\\'){*cp=c;*pos=p+1;return 0;}
+    if(c=='\\'){++p;if(p>=n)return -1;uint8_t e=s[p++];
+        if(e=='"')*cp='"';else if(e=='\\')*cp='\\';else if(e=='/')*cp='/';else if(e=='b')*cp=8;else if(e=='f')*cp=12;else if(e=='n')*cp=10;else if(e=='r')*cp=13;else if(e=='t')*cp=9;
+        else if(e=='u'){if(p+4>n)return -1;int h0=hv(s[p]),h1=hv(s[p+1]),h2=hv(s[p+2]),h3=hv(s[p+3]);if(h0<0||h1<0||h2<0||h3<0)return -1;*cp=(uint32_t)((h0<<12)|(h1<<8)|(h2<<4)|h3);p+=4;if(*cp>=0xD800&&*cp<=0xDFFF)return -1;}
+        else return -1;*pos=p;return 0;}
+    if((c&0xE0)==0xC0){if(p+1>=n||(s[p+1]&0xC0)!=0x80)return -1;*cp=((uint32_t)(c&0x1F)<<6)|(uint32_t)(s[p+1]&0x3F);*pos=p+2;return 0;}
+    return -1;
+}
+static int dec_bl(const uint8_t *s,size_t n,size_t *pos,const int16_t *u2b,uint8_t *out,uint32_t cap,uint32_t *ol){
+    size_t p=*pos;if(p>=n||s[p]!='"')return -1;++p;uint32_t w=0;
+    while(p<n){if(s[p]=='"'){*pos=p+1;*ol=w;return 0;}uint32_t cp;if(dec_jch(s,n,&p,&cp)!=0)return -1;if(cp>=324||u2b[cp]<0||w>=cap)return -1;out[w++]=(uint8_t)u2b[cp];}
+    return -1;
+}
+static int dec_pair(const uint8_t *s,size_t n,size_t *pos,const int16_t *u2b,uint8_t *oa,uint32_t ca,uint32_t *la,uint8_t *ob,uint32_t cb,uint32_t *lb){
+    size_t p=*pos;if(p>=n||s[p]!='"')return -1;++p;uint32_t wa=0,wb=0;int inb=0;
+    while(p<n){if(s[p]=='"'){if(!inb)return -1;*pos=p+1;*la=wa;*lb=wb;return 0;}if(s[p]==' '&&!inb){inb=1;++p;continue;}uint32_t cp;if(dec_jch(s,n,&p,&cp)!=0)return -1;if(cp>=324||u2b[cp]<0)return -1;if(!inb){if(wa>=ca)return -1;oa[wa++]=(uint8_t)u2b[cp];}else{if(wb>=cb)return -1;ob[wb++]=(uint8_t)u2b[cp];}}
+    return -1;
+}
+BpeEngine *bpe_create_from_json_slices(const uint8_t *vj,size_t vl,const uint8_t *mj,size_t ml,const uint8_t *ap,uint32_t apl,const uint32_t *ao,const uint32_t *al,uint32_t na,const uint8_t *bmp,int32_t eos,int32_t igm,int32_t cap,int32_t dial,int32_t nfc){
+    if(!vj||vl<2||vj[0]!='{'||!mj||ml<2||mj[0]!='[')return NULL;
+    int16_t u2b[324];for(int i=0;i<324;++i)u2b[i]=-1;int ex=0;
+    for(int b=0;b<256;++b){if((b>=33&&b<=126)||(b>=161&&b<=172)||(b>=174&&b<=255))u2b[b]=(int16_t)b;else u2b[256+ex++]=(int16_t)b;}
+    BpeEngine *e=(BpeEngine*)calloc(1,sizeof(BpeEngine));if(!e)return NULL;
+    e->pool=(uint8_t*)malloc(vl+64);if(!e->pool){free(e);return NULL;}
+    memcpy(e->bmp_cls,bmp,65536);for(int i=0;i<256;++i)e->byte_ids[i]=-1;
+    e->eos_id=eos;e->ignore_merges=igm;e->max_len_no_eos=cap;e->dialect=dial;e->needs_nfc=nfc;
+    uint32_t vcap=524288U;e->vmask=vcap-1;e->vslots=(VocabSlot*)calloc(vcap,sizeof(VocabSlot));if(!e->vslots){bpe_free(e);return NULL;}
+    size_t p=1;uint32_t pp=0,nv=0;
+    while(p<vl){p=sws(vj,vl,p);if(p>=vl){bpe_free(e);return NULL;}if(vj[p]=='}')break;uint32_t tl=0;
+        if(dec_bl(vj,vl,&p,u2b,e->pool+pp,(uint32_t)(vl+64-pp),&tl)!=0){bpe_free(e);return NULL;}
+        p=sws(vj,vl,p);if(p>=vl||vj[p]!=':'){bpe_free(e);return NULL;}p=sws(vj,vl,p+1);
+        if(p>=vl||vj[p]<'0'||vj[p]>'9'){bpe_free(e);return NULL;}int32_t tid=0;while(p<vl&&vj[p]>='0'&&vj[p]<='9')tid=tid*10+(int32_t)(vj[p++]-'0');
+        if((nv+1)*3>=vcap){uint32_t nc=vcap<<1;VocabSlot *ns=(VocabSlot*)calloc(nc,sizeof(VocabSlot));if(!ns){bpe_free(e);return NULL;}uint32_t nm=nc-1;for(uint32_t i=0;i<vcap;++i)if(e->vslots[i].hash){uint32_t ix=(uint32_t)e->vslots[i].hash&nm;while(ns[ix].hash)ix=(ix+1)&nm;ns[ix]=e->vslots[i];}free(e->vslots);e->vslots=ns;vcap=nc;e->vmask=nm;}
+        uint64_t h=fnv1a_64(e->pool+pp,tl);uint32_t ix=(uint32_t)h&e->vmask;while(e->vslots[ix].hash)ix=(ix+1)&e->vmask;
+        e->vslots[ix]=(VocabSlot){h,pp,tl,tid};if(tl==1)e->byte_ids[e->pool[pp]]=tid;pp+=tl;++nv;p=sws(vj,vl,p);if(p<vl&&vj[p]==',')++p;}
+    for(int i=0;i<256;++i)if(e->byte_ids[i]<0){bpe_free(e);return NULL;}
+    uint32_t mcap=1048576U;e->mmask=mcap-1;e->mslots=(MergeSlot*)malloc(mcap*sizeof(MergeSlot));if(!e->mslots){bpe_free(e);return NULL;}
+    for(uint32_t i=0;i<mcap;++i)e->mslots[i].key=0xFFFFFFFFFFFFFFFFULL;
+    uint8_t ba[1024],bb[1024],bab[2048];size_t mp=1;uint32_t rk=0;
+    while(mp<ml){mp=sws(mj,ml,mp);if(mp>=ml){bpe_free(e);return NULL;}if(mj[mp]==']')break;uint32_t la=0,lb=0;
+        if(mj[mp]=='['){mp=sws(mj,ml,mp+1);if(dec_bl(mj,ml,&mp,u2b,ba,1024,&la)!=0){bpe_free(e);return NULL;}mp=sws(mj,ml,mp);if(mp>=ml||mj[mp]!=','){bpe_free(e);return NULL;}mp=sws(mj,ml,mp+1);if(dec_bl(mj,ml,&mp,u2b,bb,1024,&lb)!=0){bpe_free(e);return NULL;}mp=sws(mj,ml,mp);if(mp>=ml||mj[mp]!=']'){bpe_free(e);return NULL;}++mp;}
+        else if(mj[mp]=='"'){if(dec_pair(mj,ml,&mp,u2b,ba,1024,&la,bb,1024,&lb)!=0){bpe_free(e);return NULL;}}
+        else{bpe_free(e);return NULL;}
+        int32_t ia=vocab_lookup(e,ba,la),ib=vocab_lookup(e,bb,lb);if(ia<0||ib<0||la+lb>2048){bpe_free(e);return NULL;}
+        memcpy(bab,ba,la);memcpy(bab+la,bb,lb);int32_t io=vocab_lookup(e,bab,la+lb);if(io<0){bpe_free(e);return NULL;}
+        if((rk+1)*3>=mcap){uint32_t nc=mcap<<1;MergeSlot *ns=(MergeSlot*)malloc(nc*sizeof(MergeSlot));if(!ns){bpe_free(e);return NULL;}for(uint32_t i=0;i<nc;++i)ns[i].key=0xFFFFFFFFFFFFFFFFULL;uint32_t nm=nc-1;for(uint32_t i=0;i<mcap;++i)if(e->mslots[i].key!=0xFFFFFFFFFFFFFFFFULL){uint32_t ix=(uint32_t)mix64(e->mslots[i].key)&nm;while(ns[ix].key!=0xFFFFFFFFFFFFFFFFULL)ix=(ix+1)&nm;ns[ix]=e->mslots[i];}free(e->mslots);e->mslots=ns;mcap=nc;e->mmask=nm;}
+        uint64_t k=((uint64_t)(uint32_t)ia<<32)|(uint32_t)ib;uint32_t ix=(uint32_t)mix64(k)&e->mmask;while(e->mslots[ix].key!=0xFFFFFFFFFFFFFFFFULL)ix=(ix+1)&e->mmask;
+        e->mslots[ix]=(MergeSlot){k,rk,io};++rk;mp=sws(mj,ml,mp);if(mp<ml&&mj[mp]==',')++mp;}
+    e->n_added=na;e->added_min_len=0xFFFFFFFFU;e->added_max_len=0;
+    if(na>0){e->added_pool=(uint8_t*)malloc(apl?apl:1);if(!e->added_pool){bpe_free(e);return NULL;}if(apl)memcpy(e->added_pool,ap,apl);uint32_t ac=1;while(ac<na*4)ac<<=1;e->amask=ac-1;e->aslots=(AddedSlot*)calloc(ac,sizeof(AddedSlot));if(!e->aslots){bpe_free(e);return NULL;}
+        for(uint32_t i=0;i<na;++i){uint32_t ln=al[i];if(!ln)continue;const uint8_t *q=e->added_pool+ao[i];e->added_first[q[0]]=1;if(ln>=2){uint32_t b2=((uint32_t)q[0]<<8)|q[1];e->added_bloom2[b2>>3]|=(uint8_t)(1U<<(b2&7));}if(ln<e->added_min_len)e->added_min_len=ln;if(ln>e->added_max_len)e->added_max_len=ln;uint64_t h=fnv1a_64(q,ln);uint32_t ix=(uint32_t)h&e->amask;while(e->aslots[ix].hash)ix=(ix+1)&e->amask;e->aslots[ix]=(AddedSlot){h,ao[i],ln};}}
+    uint32_t extra_added = 0;
+    for (uint32_t i = 0; i < na; ++i) {
+        if (al[i] && vocab_lookup(e, e->added_pool + ao[i], al[i]) < 0) ++extra_added;
+    }
+    e->total_vocab_size = (int32_t)(nv + extra_added);
+    return e;
+}
+int32_t bpe_total_vocab_size(const BpeEngine *eng) { return eng ? eng->total_vocab_size : -1; }
+
 """
 
 
@@ -1095,26 +1269,48 @@ def _byte_level_u2b_trans() -> dict[int, str]:
 def _bmp_class_table() -> np.ndarray:
     global _BMP_CLS_TABLE
     if _BMP_CLS_TABLE is None:
+        comp_second: set[int] = set()
+        decomp_fn = unicodedata.decomposition
+        for cp_all in range(0x110000):
+            decomp = decomp_fn(chr(cp_all))
+            if decomp and not decomp.startswith("<"):
+                parts = decomp.split()
+                if len(parts) == 2:
+                    comp_second.add(int(parts[1], 16))
         table = np.zeros(65536, dtype=np.uint8)
-        cat_fn = unicodedata.category
-        ws = _BMP_WHITE_SPACE
+        cat_fn, comb_fn, norm_fn, ws = (
+            unicodedata.category,
+            unicodedata.combining,
+            unicodedata.normalize,
+            _BMP_WHITE_SPACE,
+        )
         for cp in range(65536):
-            cat = cat_fn(chr(cp))
-            flags = 0
-            if cat in ("Lu", "Lt"):
-                flags |= 1
-            elif cat == "Ll":
-                flags |= 2
-            elif cat in ("Lm", "Lo"):
-                flags |= 4
-            elif cat[0] == "M":
-                flags |= 8
-            elif cat[0] == "N":
-                flags |= 16
+            ch = chr(cp)
+            cat = cat_fn(ch)
+            flags = (
+                1
+                if cat in ("Lu", "Lt")
+                else (
+                    2
+                    if cat == "Ll"
+                    else (4 if cat in ("Lm", "Lo") else (8 if cat[0] == "M" else (16 if cat[0] == "N" else 0)))
+                )
+            )
             if cp in ws:
                 flags |= 32
             if cp in (10, 13):
                 flags |= 64
+            if cp >= 0x80:
+                nfd = norm_fn("NFD", ch)
+                if (
+                    (0x1100 <= cp <= 0x11FF)
+                    or comb_fn(ch) != 0
+                    or norm_fn("NFC", ch) != ch
+                    or cp in comp_second
+                    or comb_fn(nfd[0]) != 0
+                    or ord(nfd[0]) in comp_second
+                ):
+                    flags |= 128
             table[cp] = flags
         _BMP_CLS_TABLE = table
     return _BMP_CLS_TABLE
@@ -1128,11 +1324,12 @@ def load_native_lib() -> ctypes.CDLL | None:
     with _LIB_LOCK:
         if _LIB_LOADED:
             return _LIB
-        _LIB_LOADED = True
         if not sys.platform.startswith("linux"):
+            _LIB_LOADED = True
             return None
         gcc = shutil.which("gcc")
         if not gcc:
+            _LIB_LOADED = True
             return None
         try:
             with tempfile.TemporaryDirectory(prefix="halo_native_ops_") as td:
@@ -1140,7 +1337,7 @@ def load_native_lib() -> ctypes.CDLL | None:
                 so_path = Path(td) / "libhalo_native_ops.so"
                 src_path.write_text(_C_SOURCE, encoding="utf-8")
                 subprocess.run(
-                    [gcc, "-O2", "-shared", "-fPIC", "-pthread", str(src_path), "-o", str(so_path)],
+                    [gcc, "-O3", "-shared", "-fPIC", "-pthread", str(src_path), "-o", str(so_path)],
                     check=True,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.PIPE,
@@ -1150,6 +1347,7 @@ def load_native_lib() -> ctypes.CDLL | None:
         except (OSError, subprocess.SubprocessError) as exc:
             detail = exc.stderr.strip() if isinstance(exc, subprocess.CalledProcessError) and exc.stderr else str(exc)
             logger.warning("Native C11 text ops unavailable; falling back to Python/HF: %s", detail)
+            _LIB_LOADED = True
             return None
 
         lib.bpe_create.restype = ctypes.c_void_p
@@ -1171,6 +1369,8 @@ def load_native_lib() -> ctypes.CDLL | None:
             ctypes.c_uint32,
             ctypes.c_void_p,
             ctypes.c_void_p,
+            ctypes.c_int32,
+            ctypes.c_int32,
             ctypes.c_int32,
             ctypes.c_int32,
             ctypes.c_int32,
@@ -1206,17 +1406,38 @@ def load_native_lib() -> ctypes.CDLL | None:
             ctypes.c_uint32,
         ]
         lib.bfd_free_result.argtypes = [ctypes.POINTER(_BfdTableResultC)]
+        lib.bpe_find_json_spans.restype = ctypes.c_int
+        lib.bpe_find_json_spans.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p]
+        lib.bpe_create_from_json_slices.restype = ctypes.c_void_p
+        lib.bpe_create_from_json_slices.argtypes = [
+            ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t,
+            ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_uint32, ctypes.c_void_p, ctypes.c_int32, ctypes.c_int32,
+            ctypes.c_int32, ctypes.c_int32, ctypes.c_int32,
+        ]
+        lib.bpe_total_vocab_size.restype = ctypes.c_int32
+        lib.bpe_total_vocab_size.argtypes = [ctypes.c_void_p]
+        lib.bpe_set_supp_ranges.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32,
+        ]
+        lib.bpe_set_needs_nfc.argtypes = [ctypes.c_void_p, ctypes.c_int32]
         _LIB = lib
+        _LIB_LOADED = True
         return _LIB
 
 
-def parse_tekken_bpe_config(backend: Any) -> dict[str, Any] | None:
-    """Return the parsed tokenizer JSON dict when ``backend`` matches the verified Tekken ByteLevel BPE contract."""
+def parse_bpe_config(backend: Any) -> tuple[dict[str, Any], int, int] | None:
+    """Return ``(cfg, dialect, needs_nfc)`` when ``backend`` matches a verified ByteLevel BPE contract."""
     try:
         cfg = json.loads(backend.to_str())
     except (AttributeError, TypeError, ValueError):
         return None
-    if cfg.get("normalizer") is not None:
+    norm = cfg.get("normalizer")
+    if norm is None:
+        needs_nfc = 0
+    elif norm == {"type": "NFC"}:
+        needs_nfc = 1
+    else:
         return None
     model = cfg.get("model")
     if not isinstance(model, dict) or model.get("type") != "BPE":
@@ -1234,10 +1455,16 @@ def parse_tekken_bpe_config(backend: Any) -> dict[str, Any] | None:
     split_step, byte_step = steps
     if (
         split_step.get("type") != "Split"
-        or split_step.get("pattern") != {"Regex": _TEKKEN_REGEX}
         or split_step.get("behavior") != "Isolated"
         or split_step.get("invert") is not False
     ):
+        return None
+    pat = split_step.get("pattern")
+    if pat == {"Regex": _TEKKEN_REGEX}:
+        dialect = _DIALECT_TEKKEN
+    elif pat == {"Regex": _QWEN3_REGEX}:
+        dialect = _DIALECT_QWEN3
+    else:
         return None
     if (
         byte_step.get("type") != "ByteLevel"
@@ -1246,13 +1473,11 @@ def parse_tekken_bpe_config(backend: Any) -> dict[str, Any] | None:
     ):
         return None
     added = cfg.get("added_tokens") or []
-    if not all(
-        isinstance(entry, dict) and isinstance(entry.get("content"), str) and entry["content"] for entry in added
-    ):
+    if not all(isinstance(e, dict) and isinstance(e.get("content"), str) and e["content"] for e in added):
         return None
     if not isinstance(model.get("vocab"), dict) or not isinstance(model.get("merges"), list):
         return None
-    return cfg
+    return cfg, dialect, needs_nfc
 
 
 def _encode_fallback_rows(
@@ -1296,7 +1521,7 @@ def _encode_fallback_rows(
     return fb_lens, fb_offsets, fb_vals
 
 
-def tokenize_arrow_tekken_c11(
+def tokenize_arrow_bpe_c11(
     text_column: pa.ChunkedArray,
     backend: Any,
     *,
@@ -1306,12 +1531,13 @@ def tokenize_arrow_tekken_c11(
     max_length: int,
     workers: int,
 ) -> tuple[pa.ListArray, int] | None:
-    """Encode an Arrow string column with the compiled C11 Tekken BPE kernel, returning ``None`` to fall back."""
+    """Encode an Arrow string column with the compiled C11 Tekken/Qwen3 ByteLevel BPE kernel, returning ``None`` to fall back."""
     if not (pa.types.is_string(text_column.type) or pa.types.is_large_string(text_column.type)):
         return None
-    cfg = parse_tekken_bpe_config(backend)
-    if cfg is None:
+    parsed = parse_bpe_config(backend)
+    if parsed is None:
         return None
+    cfg, dialect, needs_nfc = parsed
     lib = load_native_lib()
     if lib is None:
         return None
@@ -1417,6 +1643,8 @@ def tokenize_arrow_tekken_c11(
         c_eos_id,
         ignore_merges,
         c_cap,
+        dialect,
+        needs_nfc,
     )
     if not eng:
         return None
@@ -1555,3 +1783,390 @@ def pack_bfd_table_c11(
         return pa.table(ordered)
     finally:
         lib.bfd_free_result(res_ptr)
+
+
+
+_STATIC_UNIDATA_VERSION = "15.0.0"
+_STATIC_BMP_B64 = (
+    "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"
+)
+_STATIC_SUPP_B64 = (
+    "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"
+    "QA=="
+)
+_SUPP_RANGES_CACHE: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None
+
+
+def _bmp_class_table_fast() -> np.ndarray:
+    global _BMP_CLS_TABLE
+    if _BMP_CLS_TABLE is not None:
+        return _BMP_CLS_TABLE
+    if unicodedata.unidata_version == _STATIC_UNIDATA_VERSION:
+        raw = zlib.decompress(base64.b64decode(_STATIC_BMP_B64))
+        if len(raw) == 65536:
+            _BMP_CLS_TABLE = np.frombuffer(raw, dtype=np.uint8).copy()
+            return _BMP_CLS_TABLE
+    return _bmp_class_table()
+
+
+def _supp_class_ranges() -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+    global _SUPP_RANGES_CACHE
+    if _SUPP_RANGES_CACHE is not None:
+        return _SUPP_RANGES_CACHE
+    if unicodedata.unidata_version != _STATIC_UNIDATA_VERSION:
+        return None
+    raw = zlib.decompress(base64.b64decode(_STATIC_SUPP_B64))
+    n = struct.unpack("<I", raw[:4])[0]
+    off = 4
+    st = np.frombuffer(raw, dtype=np.uint32, count=n, offset=off).copy()
+    off += n * 4
+    en = np.frombuffer(raw, dtype=np.uint32, count=n, offset=off).copy()
+    off += n * 4
+    fl = np.frombuffer(raw, dtype=np.uint8, count=n, offset=off).copy()
+    _SUPP_RANGES_CACHE = (st, en, fl)
+    return _SUPP_RANGES_CACHE
+
+
+def start_bg_compile() -> threading.Thread:
+    """Start compiling the native C11 shared library on a background thread."""
+    t = threading.Thread(target=load_native_lib, daemon=True)
+    t.start()
+    return t
+
+
+def _parse_contract_from_raw(
+    lib: ctypes.CDLL, raw_bytes: bytes
+) -> tuple[dict[str, Any], int, int, tuple[int, int, int, int]] | None:
+    rn = np.frombuffer(raw_bytes, dtype=np.uint8)
+    spans = np.zeros(4, dtype=np.uint64)
+    if lib.bpe_find_json_spans(rn.ctypes.data, len(raw_bytes), spans.ctypes.data) != 0:
+        return None
+    v0, v1, m0, m1 = (int(spans[0]), int(spans[1]), int(spans[2]), int(spans[3]))
+    if v0 < m0:
+        skel = raw_bytes[:v0] + b"{}" + raw_bytes[v1:m0] + b"[]" + raw_bytes[m1:]
+    else:
+        skel = raw_bytes[:m0] + b"[]" + raw_bytes[m1:v0] + b"{}" + raw_bytes[v1:]
+    try:
+        cfg = json.loads(skel)
+    except ValueError:
+        return None
+    norm = cfg.get("normalizer")
+    if norm is None:
+        needs_nfc = 0
+    elif norm == {"type": "NFC"}:
+        needs_nfc = 1
+    else:
+        return None
+    model = cfg.get("model")
+    if not isinstance(model, dict) or model.get("type") != "BPE":
+        return None
+    if model.get("dropout") not in (None, 0, 0.0) or model.get("byte_fallback") or model.get("fuse_unk"):
+        return None
+    if model.get("continuing_subword_prefix") not in (None, "") or model.get("end_of_word_suffix") not in (None, ""):
+        return None
+    pre = cfg.get("pre_tokenizer")
+    if not isinstance(pre, dict) or pre.get("type") != "Sequence":
+        return None
+    steps = pre.get("pretokenizers")
+    if not isinstance(steps, list) or len(steps) != 2:
+        return None
+    split_step, byte_step = steps
+    if (
+        split_step.get("type") != "Split"
+        or split_step.get("behavior") != "Isolated"
+        or split_step.get("invert") is not False
+    ):
+        return None
+    pat = split_step.get("pattern")
+    if pat == {"Regex": _TEKKEN_REGEX}:
+        dialect = _DIALECT_TEKKEN
+    elif pat == {"Regex": _QWEN3_REGEX}:
+        dialect = _DIALECT_QWEN3
+    else:
+        return None
+    if (
+        byte_step.get("type") != "ByteLevel"
+        or byte_step.get("add_prefix_space") is not False
+        or byte_step.get("use_regex") is not False
+    ):
+        return None
+    added = cfg.get("added_tokens") or []
+    if not all(isinstance(e, dict) and isinstance(e.get("content"), str) and e["content"] for e in added):
+        return None
+    return cfg, dialect, needs_nfc, (v0, v1, m0, m1)
+
+
+def _resolve_fallback_backend(backend: Any, tokenizer_json_path: str | Path | None) -> Any:
+    if backend is not None:
+        return backend
+    if tokenizer_json_path and Path(tokenizer_json_path).is_file():
+        return Tokenizer.from_file(str(tokenizer_json_path))
+    return None
+
+
+_orig_tokenize_arrow_bpe_c11 = tokenize_arrow_bpe_c11
+
+
+def tokenize_arrow_bpe_c11(  # noqa: F811
+    text_column: pa.ChunkedArray,
+    backend: Any,
+    *,
+    eos_id: int | None,
+    append_eos: bool,
+    truncate: bool,
+    max_length: int,
+    workers: int,
+    tokenizer_json_path: str | Path | None = None,
+    tokenizer_owner: Any = None,
+) -> tuple[pa.ListArray, int] | None:
+    """Encode an Arrow string column with C11 direct-JSON Tekken/Qwen3 ByteLevel BPE and automatic fallback."""
+    if not (pa.types.is_string(text_column.type) or pa.types.is_large_string(text_column.type)):
+        return None
+    lib = load_native_lib()
+    if lib is None:
+        return None
+    if tokenizer_json_path and Path(tokenizer_json_path).is_file():
+        raw_bytes = Path(tokenizer_json_path).read_bytes()
+    elif backend is not None:
+        try:
+            raw_bytes = backend.to_str().encode("utf-8")
+        except (AttributeError, TypeError, ValueError):
+            return None
+    else:
+        return None
+
+    parsed = _parse_contract_from_raw(lib, raw_bytes)
+    if parsed is None:
+        return None
+    cfg, dialect, needs_nfc, (v0, v1, m0, m1) = parsed
+    added = cfg.get("added_tokens") or []
+    a_raw = [entry["content"].encode("utf-8") for entry in added]
+    n_added = len(a_raw)
+    a_lens = np.fromiter((len(b) for b in a_raw), dtype=np.uint32, count=n_added)
+    a_offs = np.empty(max(1, n_added), dtype=np.uint32)
+    a_offs[0] = 0
+    if n_added > 1:
+        np.cumsum(a_lens[:-1], out=a_offs[1:])
+    a_pool_bytes = b"".join(a_raw)
+    a_pool_np = np.frombuffer(a_pool_bytes, dtype=np.uint8)
+
+    try:
+        text_arr = text_column.combine_chunks()
+    except pa.ArrowCapacityError:
+        return None
+    n_rows = len(text_arr)
+    if n_rows == 0:
+        return pa.array([], type=pa.list_(pa.int32())), 0
+    buffers = text_arr.buffers()
+    if pa.types.is_string(text_arr.type):
+        offsets_np = np.frombuffer(buffers[1], dtype=np.int32)[text_arr.offset : text_arr.offset + n_rows + 1].astype(
+            np.int64, copy=True
+        )
+    else:
+        offsets_np = np.ascontiguousarray(
+            np.frombuffer(buffers[1], dtype=np.int64)[text_arr.offset : text_arr.offset + n_rows + 1]
+        )
+    buf_np = np.frombuffer(buffers[2], dtype=np.uint8) if buffers[2] is not None else np.empty(0, dtype=np.uint8)
+    null_mask_np = (
+        np.ascontiguousarray(text_arr.is_null().to_numpy(zero_copy_only=False), dtype=np.uint8)
+        if text_arr.null_count > 0
+        else None
+    )
+
+    add_eos = append_eos and eos_id is not None
+    c_eos_id = int(eos_id) if add_eos else -1
+    c_cap = (max(0, max_length - 1) if add_eos else max(0, max_length)) if truncate else -1
+    ignore_merges = 1 if cfg["model"].get("ignore_merges", False) else 0
+    bmp_cls = _bmp_class_table_fast()
+    rn = np.frombuffer(raw_bytes, dtype=np.uint8)
+    bp = rn.ctypes.data
+    eng = lib.bpe_create_from_json_slices(
+        bp + v0,
+        v1 - v0,
+        bp + m0,
+        m1 - m0,
+        a_pool_np.ctypes.data if len(a_pool_bytes) else 0,
+        len(a_pool_bytes),
+        a_offs.ctypes.data,
+        a_lens.ctypes.data if n_added else 0,
+        n_added,
+        bmp_cls.ctypes.data,
+        c_eos_id,
+        ignore_merges,
+        c_cap,
+        dialect,
+        needs_nfc,
+    )
+    if not eng:
+        fb_be = _resolve_fallback_backend(backend, tokenizer_json_path)
+        if fb_be is None:
+            return None
+        return _orig_tokenize_arrow_bpe_c11(
+            text_column, fb_be, eos_id=eos_id, append_eos=append_eos,
+            truncate=truncate, max_length=max_length, workers=workers,
+        )
+    if tokenizer_owner is not None and hasattr(tokenizer_owner, "_vocab_size"):
+        tvs = int(lib.bpe_total_vocab_size(eng))
+        if tvs > 0:
+            tokenizer_owner._vocab_size = tvs
+    supp = _supp_class_ranges()
+    if supp is not None:
+        lib.bpe_set_supp_ranges(eng, supp[0].ctypes.data, supp[1].ctypes.data, supp[2].ctypes.data, len(supp[0]))
+
+    res_ptr = None
+    try:
+        res_ptr = lib.bpe_encode_arrow_batch(
+            eng,
+            buf_np.ctypes.data if len(buf_np) else 0,
+            offsets_np.ctypes.data,
+            null_mask_np.ctypes.data if null_mask_np is not None else 0,
+            n_rows,
+            max(1, int(workers)),
+        )
+        row_lens = np.ctypeslib.as_array(res_ptr.contents.row_lens, shape=(n_rows,)).copy()
+        fb_indices = np.flatnonzero(row_lens < 0).astype(np.int32)
+        if len(fb_indices) > 0:
+            soft_mask = row_lens[fb_indices] == -2
+            fb_map: dict[int, np.ndarray] = {}
+            hard_idxs: list[int] = fb_indices[~soft_mask].tolist()
+            if soft_mask.any():
+                soft_idxs = fb_indices[soft_mask]
+                soft_raw = text_arr.take(pa.array(soft_idxs, type=pa.int32())).to_pylist()
+                soft_nfc = [unicodedata.normalize("NFC", s) for s in soft_raw]
+                sta = pa.array(soft_nfc, type=pa.string())
+                sbufs = sta.buffers()
+                soffs = np.frombuffer(sbufs[1], dtype=np.int32)[: len(soft_nfc) + 1].astype(np.int64, copy=True)
+                sbnp = (
+                    np.frombuffer(sbufs[2], dtype=np.uint8)
+                    if sbufs[2] is not None
+                    else np.empty(0, dtype=np.uint8)
+                )
+                lib.bpe_set_needs_nfc(eng, 0)
+                srp = lib.bpe_encode_arrow_batch(
+                    eng,
+                    sbnp.ctypes.data if len(sbnp) else 0,
+                    soffs.ctypes.data,
+                    0,
+                    len(soft_nfc),
+                    max(1, min(int(workers), len(soft_nfc))),
+                )
+                lib.bpe_set_needs_nfc(eng, needs_nfc)
+                try:
+                    srl = np.ctypeslib.as_array(srp.contents.row_lens, shape=(len(soft_nfc),)).copy()
+                    if not (srl < 0).any():
+                        stotal = int(srl.sum(dtype=np.int64))
+                        sfv = np.empty(stotal, dtype=np.int32)
+                        z0 = np.zeros(1, dtype=np.int32)
+                        z1 = np.empty(0, dtype=np.int32)
+                        lib.bpe_assemble_flat(srp, sfv.ctypes.data if stotal else 0, z0.ctypes.data, z1.ctypes.data)
+                        pos = 0
+                        for k, ridx in enumerate(soft_idxs.tolist()):
+                            ln = int(srl[k])
+                            fb_map[ridx] = sfv[pos : pos + ln]
+                            pos += ln
+                    else:
+                        hard_idxs.extend(soft_idxs.tolist())
+                finally:
+                    lib.bpe_free_result(srp)
+            if hard_idxs:
+                h_arr = np.asarray(sorted(hard_idxs), dtype=np.int32)
+                fb_be = _resolve_fallback_backend(backend, tokenizer_json_path)
+                if fb_be is None:
+                    return None
+                hl, ho, hv = _encode_fallback_rows(
+                    text_arr, h_arr, fb_be, eos_id, append_eos, truncate, max_length, max(1, int(workers))
+                )
+                for k, ridx in enumerate(h_arr.tolist()):
+                    fb_map[ridx] = hv[ho[k] : ho[k + 1]]
+            fb_lens = np.fromiter((len(fb_map[int(ridx)]) for ridx in fb_indices), dtype=np.int32, count=len(fb_indices))
+            fb_offsets = np.empty(len(fb_indices) + 1, dtype=np.int32)
+            fb_offsets[0] = 0
+            np.cumsum(fb_lens, out=fb_offsets[1:])
+            fb_vals = (
+                np.concatenate([fb_map[int(ridx)] for ridx in fb_indices]).astype(np.int32, copy=False)
+                if int(fb_offsets[-1]) > 0
+                else np.empty(0, dtype=np.int32)
+            )
+            row_lens[fb_indices] = fb_lens
+        else:
+            fb_offsets = np.zeros(1, dtype=np.int32)
+            fb_vals = np.empty(0, dtype=np.int32)
+
+        kept_lens = row_lens[row_lens > 0]
+        kept_len = len(kept_lens)
+        if kept_len == 0:
+            return pa.array([], type=pa.list_(pa.int32())), 0
+        total_tokens = int(kept_lens.sum(dtype=np.int64))
+        if total_tokens > 0x7FFFFFFF:
+            return None
+        final_offsets = np.empty(kept_len + 1, dtype=np.int32)
+        final_offsets[0] = 0
+        np.cumsum(kept_lens, out=final_offsets[1:])
+        final_vals = np.empty(total_tokens, dtype=np.int32)
+        lib.bpe_assemble_flat(
+            res_ptr,
+            final_vals.ctypes.data if total_tokens else 0,
+            fb_offsets.ctypes.data,
+            fb_vals.ctypes.data if len(fb_vals) else 0,
+        )
+        return (
+            pa.ListArray.from_arrays(pa.array(final_offsets, type=pa.int32()), pa.array(final_vals, type=pa.int32())),
+            kept_len,
+        )
+    finally:
+        if res_ptr is not None:
+            lib.bpe_free_result(res_ptr)
+        lib.bpe_free(eng)
+
+
+# Backward-compatible aliases for Tekken-only callers/tests (opt-mistral)
+tokenize_arrow_tekken_c11 = tokenize_arrow_bpe_c11
+parse_tekken_config = parse_bpe_config

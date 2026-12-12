@@ -10,7 +10,7 @@ import pyarrow as pa
 from datasets import Dataset
 
 from halo.data.pipeline.coordinated_map import is_scratch_dataset_maps_active, resolve_map_num_proc
-from halo.data.pipeline.native_text_ops import tokenize_arrow_tekken_c11
+from halo.data.pipeline.native_text_ops import tokenize_arrow_bpe_c11
 from halo.data.pipeline.rejected_rows import report_rejected_rows
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy
@@ -97,7 +97,10 @@ def supports_batched_text_tokenization(tokenizer: Any, config: PreprocessingConf
         and is_scratch_dataset_maps_active()
         and type(tokenizer) is not GigatokenTokenizerProxy
         and bool(getattr(tokenizer, "is_fast", False))
-        and getattr(tokenizer, "backend_tokenizer", None) is not None
+        and (
+            getattr(tokenizer, "_c11_tokenizer_json_path", None) is not None
+            or getattr(tokenizer, "backend_tokenizer", None) is not None
+        )
         and not getattr(tokenizer, "split_special_tokens", False)
     )
 
@@ -125,29 +128,48 @@ def tokenize_text_dataset_batched(
         _raise_all_rejected(split_name, original_len, config.max_length)
 
     text_column = _extract_text_column(dataset, config.text_field)
-    backend = tokenizer.backend_tokenizer
+    tok_json = getattr(tokenizer, "_c11_tokenizer_json_path", None)
     eos_id = tokenizer.eos_token_id
     truncate = not config.pack_sequences
     starts = list(range(0, original_len, _TEXT_BATCH_CHUNK_ROWS))
     workers = resolve_map_num_proc(config.num_proc)
-
-    saved_truncation = backend.truncation
-    saved_padding = backend.padding
     previous_parallelism = os.environ.get("TOKENIZERS_PARALLELISM")
     # Disable inner Rayon so one shared backend runs lock-free across Python threads with GIL overlapped.
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
-    backend.no_truncation()
-    backend.no_padding()
+    backend = None
+    saved_truncation = None
+    saved_padding = None
+    native_result = None
     try:
-        native_result = tokenize_arrow_tekken_c11(
-            text_column,
-            backend,
-            eos_id=eos_id,
-            append_eos=config.append_eos,
-            truncate=truncate,
-            max_length=config.max_length,
-            workers=workers,
-        )
+        if tok_json is not None:
+            native_result = tokenize_arrow_bpe_c11(
+                text_column,
+                None,
+                eos_id=eos_id,
+                append_eos=config.append_eos,
+                truncate=truncate,
+                max_length=config.max_length,
+                workers=workers,
+                tokenizer_json_path=tok_json,
+                tokenizer_owner=tokenizer,
+            )
+        if native_result is None:
+            backend = tokenizer.backend_tokenizer
+            saved_truncation = backend.truncation
+            saved_padding = backend.padding
+            backend.no_truncation()
+            backend.no_padding()
+            native_result = tokenize_arrow_bpe_c11(
+                text_column,
+                backend,
+                eos_id=eos_id,
+                append_eos=config.append_eos,
+                truncate=truncate,
+                max_length=config.max_length,
+                workers=workers,
+                tokenizer_json_path=tok_json,
+                tokenizer_owner=tokenizer,
+            )
         if native_result is not None:
             raw_chunks = [native_result[0]] if native_result[1] > 0 else []
         elif workers <= 1 or len(starts) <= 1:
@@ -182,7 +204,8 @@ def tokenize_text_dataset_batched(
                     )
                 )
     finally:
-        _restore_backend_state(backend, saved_truncation, saved_padding)
+        if backend is not None:
+            _restore_backend_state(backend, saved_truncation, saved_padding)
         if previous_parallelism is None:
             os.environ.pop("TOKENIZERS_PARALLELISM", None)
         else:
