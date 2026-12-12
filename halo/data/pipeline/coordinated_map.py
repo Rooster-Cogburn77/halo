@@ -3,6 +3,7 @@ deterministic cache file and the others load it back. Set ``HF_DATASETS_CACHE`` 
 
 import contextlib
 import functools
+import hashlib
 import inspect
 import logging
 import os
@@ -466,7 +467,14 @@ def coordinated_pack(
             )
         else:
             packed_table = pack_table_in_batches(source_table, seq_length, _TRL_PACKERS[strategy], _PACK_BATCH_ROWS)
-        packed = Dataset(packed_table)
+        fp = (
+            hashlib.md5(
+                f"{documents._fingerprint}|pack|{strategy}|{seq_length}|{split}|{packed_table.num_rows}".encode()
+            ).hexdigest()
+            if documents._fingerprint
+            else None
+        )
+        packed = Dataset(packed_table, fingerprint=fp) if fp else Dataset(packed_table)
         logger.info(f"[{operation_name}] Main (rank {rank}) completed")
         source_format = documents.format
         added = [name for name in packed.column_names if name not in documents.column_names]
