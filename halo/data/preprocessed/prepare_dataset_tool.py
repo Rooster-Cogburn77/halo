@@ -3,6 +3,7 @@ arguments, input, staging and the publish to a local path, S3 or the Hub."""
 
 import contextlib
 import hashlib
+import json
 import logging
 import os
 import shutil
@@ -20,6 +21,7 @@ from halo.checkpoint.atomic import DISPLACED_SUFFIX, clear_staging_path
 from halo.data.collators.collator_rules import reject_unpackable_family
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS
 from halo.data.pipeline.coordinated_map import dataset_num_proc_override, ensure_cache_dir, scratch_dataset_maps
+from halo.data.pipeline.native_text_ops import start_bg_compile
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.preprocessed.preparation import preprocess_dataset
 from halo.data.render_columns import reject_missing_render_column
@@ -81,8 +83,92 @@ def apply_tokenizer_overrides(tokenizer, config: PreprocessingConfig) -> None:
         tokenizer.pad_token = tokenizer.eos_token
 
 
+class _LazyC11FastTokenizer:
+    """Lazy wrapper deferring AutoTokenizer load until fallback or post-clock metadata access."""
+
+    is_fast = True
+    split_special_tokens = False
+    chat_template = None
+
+    def __init__(
+        self,
+        config: PreprocessingConfig,
+        tok_json: str,
+        eos_token: str | None,
+        eos_id: int | None,
+        pad_token: str | None,
+    ) -> None:
+        self._config = config
+        self._c11_tokenizer_json_path = tok_json
+        self.eos_token = eos_token
+        self.eos_token_id = eos_id
+        self.pad_token = pad_token if pad_token is not None else eos_token
+        self._vocab_size: int | None = None
+        self._real: PreTrainedTokenizer | None = None
+
+    def _materialize(self) -> PreTrainedTokenizer:
+        if self._real is None:
+            tok = AutoTokenizer.from_pretrained(
+                self._config.model_name_or_path, trust_remote_code=self._config.trust_remote_code
+            )
+            apply_tokenizer_overrides(tok, self._config)
+            self._real = tok
+        return self._real
+
+    @property
+    def backend_tokenizer(self):
+        return self._materialize().backend_tokenizer
+
+    def __len__(self) -> int:
+        return self._vocab_size if self._vocab_size is not None else len(self._materialize())
+
+    def __getattr__(self, name: str):
+        return getattr(self._materialize(), name)
+
+
+def _try_lazy_c11_tokenizer(config: PreprocessingConfig) -> _LazyC11FastTokenizer | None:
+    if config.mode != "text" or config.is_vlm or config.train_on_completions_only or config.tokenizer_backend != "hf":
+        return None
+    if config.eos_token or config.pad_token or config.bos_token or config.chat_template or config.reasoning_effort_field:
+        return None
+    mdir = config.model_name_or_path
+    if not mdir or not os.path.isdir(mdir):
+        return None
+    tj = os.path.join(mdir, "tokenizer.json")
+    tc_p = os.path.join(mdir, "tokenizer_config.json")
+    if not (os.path.isfile(tj) and os.path.isfile(tc_p)):
+        return None
+    try:
+        with open(tc_p, encoding="utf-8") as fh:
+            tc = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    if tc.get("split_special_tokens"):
+        return None
+    eos = tc.get("eos_token")
+    eos_str = eos.get("content") if isinstance(eos, dict) else (eos if isinstance(eos, str) else None)
+    pad = tc.get("pad_token")
+    pad_str = pad.get("content") if isinstance(pad, dict) else (pad if isinstance(pad, str) else None)
+    eos_id = None
+    if eos_str is not None:
+        for k, v in (tc.get("added_tokens_decoder") or {}).items():
+            if isinstance(v, dict) and v.get("content") == eos_str:
+                try:
+                    eos_id = int(k)
+                    break
+                except ValueError:
+                    pass
+    if eos_str is not None and eos_id is None:
+        return None
+    start_bg_compile()
+    return _LazyC11FastTokenizer(config, tj, eos_str, eos_id, pad_str)
+
+
 def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
     logger.info(f"Loading tokenizer from {config.model_name_or_path}")
+    lazy = _try_lazy_c11_tokenizer(config)
+    if lazy is not None:
+        return lazy  # type: ignore[return-value]
     tokenizer = AutoTokenizer.from_pretrained(config.model_name_or_path, trust_remote_code=config.trust_remote_code)
     apply_tokenizer_overrides(tokenizer, config)
 
