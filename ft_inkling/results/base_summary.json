@@ -1,63 +1,29 @@
 {
-  "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
-  "max_new_tokens": 2048,
-  "reasoning_effort": "low",
+  "arm": "base",
   "schema": "ft-inkling/eval-v2",
-  "seeds": [],
-  "slice": {
-    "counterfactual": 20
-  },
-  "splits": {
+  "cases": 1044,
+  "by_split": {
+    "canary": {
+      "verdicts": 240,
+      "greedy_total": 60,
+      "greedy_passed": 60
+    },
+    "counterfactual": {
+      "verdicts": 320,
+      "greedy_total": 80,
+      "greedy_passed": 52
+    },
     "eval_ood": {
-      "cases": 45,
-      "counterfactual_pairs_both_right_greedy": null,
-      "decode": {
-        "batches": 6,
-        "by_mode": {
-          "greedy": {
-            "capped": 0,
-            "content_chars_median": 207,
-            "empty_reply": 0,
-            "n": 45,
-            "new_tokens": {
-              "max": 755,
-              "median": 471,
-              "p90": 582,
-              "total": 21683
-            },
-            "thinking_chars_median": 1402
-          }
-        },
-        "generated_tokens_per_second": 22.85,
-        "seconds": 948.8
-      },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
-      "greedy_by_family": {
-        "disjunction": {
-          "greedy_pass_rate": 0.8,
-          "n": 15
-        },
-        "exception": {
-          "greedy_pass_rate": 1.0,
-          "n": 15
-        },
-        "window": {
-          "greedy_pass_rate": 0.7333,
-          "n": 15
-        }
-      },
-      "max_new_tokens": 2048,
-      "rates": {
-        "greedy": {
-          "by_reason": {
-            "missing": 7
-          },
-          "n": 45,
-          "pass_rate": 0.8444
-        }
-      },
-      "schema": "ft-inkling/eval-v2",
-      "seeds": []
+      "verdicts": 180,
+      "greedy_total": 45,
+      "greedy_passed": 38
+    },
+    "eval_seen": {
+      "verdicts": 304,
+      "greedy_total": 76,
+      "greedy_passed": 64
     }
-  }
+  },
+  "truncation_rate": 0.0038,
+  "thinking_chars_median": 1352
 }

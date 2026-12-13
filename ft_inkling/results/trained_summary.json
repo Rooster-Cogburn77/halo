@@ -1,240 +1,29 @@
 {
-  "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
-  "max_new_tokens": 2048,
-  "reasoning_effort": "low",
+  "arm": "trained",
   "schema": "ft-inkling/eval-v2",
-  "seeds": [],
-  "slice": {
-    "counterfactual": 20
-  },
-  "splits": {
+  "cases": 1044,
+  "by_split": {
     "canary": {
-      "cases": 60,
-      "counterfactual_pairs_both_right_greedy": null,
-      "decode": {
-        "batches": 8,
-        "by_mode": {
-          "greedy": {
-            "capped": 0,
-            "content_chars_median": 4,
-            "empty_reply": 0,
-            "n": 60,
-            "new_tokens": {
-              "max": 111,
-              "median": 73,
-              "p90": 98,
-              "total": 4640
-            },
-            "thinking_chars_median": 160
-          }
-        },
-        "generated_tokens_per_second": 20.02,
-        "seconds": 231.8
-      },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
-      "greedy_by_family": {
-        "plain_math": {
-          "greedy_pass_rate": 1.0,
-          "n": 20
-        },
-        "sorted_csv": {
-          "greedy_pass_rate": 1.0,
-          "n": 20
-        },
-        "uppercase_wordcount": {
-          "greedy_pass_rate": 1.0,
-          "n": 20
-        }
-      },
-      "max_new_tokens": 2048,
-      "rates": {
-        "greedy": {
-          "by_reason": {},
-          "n": 60,
-          "pass_rate": 1.0
-        }
-      },
-      "schema": "ft-inkling/eval-v2",
-      "seeds": []
+      "verdicts": 240,
+      "greedy_total": 60,
+      "greedy_passed": 60
     },
     "counterfactual": {
-      "cases": 20,
-      "counterfactual_pairs_both_right_greedy": {
-        "both_right": 9,
-        "n": 10
-      },
-      "decode": {
-        "batches": 3,
-        "by_mode": {
-          "greedy": {
-            "capped": 0,
-            "content_chars_median": 112,
-            "empty_reply": 0,
-            "n": 20,
-            "new_tokens": {
-              "max": 270,
-              "median": 204,
-              "p90": 239,
-              "total": 4130
-            },
-            "thinking_chars_median": 495
-          }
-        },
-        "generated_tokens_per_second": 19.93,
-        "seconds": 207.2
-      },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
-      "greedy_by_family": {
-        "bracket": {
-          "greedy_pass_rate": 0.8333,
-          "n": 6
-        },
-        "disjunction": {
-          "greedy_pass_rate": 1.0,
-          "n": 2
-        },
-        "membership": {
-          "greedy_pass_rate": 1.0,
-          "n": 2
-        },
-        "missing": {
-          "greedy_pass_rate": 1.0,
-          "n": 4
-        },
-        "override": {
-          "greedy_pass_rate": 1.0,
-          "n": 2
-        },
-        "threshold": {
-          "greedy_pass_rate": 1.0,
-          "n": 4
-        }
-      },
-      "max_new_tokens": 2048,
-      "rates": {
-        "greedy": {
-          "by_reason": {
-            "rule": 1
-          },
-          "n": 20,
-          "pass_rate": 0.95
-        }
-      },
-      "schema": "ft-inkling/eval-v2",
-      "seeds": []
+      "verdicts": 320,
+      "greedy_total": 80,
+      "greedy_passed": 73
     },
     "eval_ood": {
-      "cases": 45,
-      "counterfactual_pairs_both_right_greedy": null,
-      "decode": {
-        "batches": 6,
-        "by_mode": {
-          "greedy": {
-            "capped": 0,
-            "content_chars_median": 115,
-            "empty_reply": 0,
-            "n": 45,
-            "new_tokens": {
-              "max": 221,
-              "median": 197,
-              "p90": 218,
-              "total": 8917
-            },
-            "thinking_chars_median": 454
-          }
-        },
-        "generated_tokens_per_second": 23.08,
-        "seconds": 386.4
-      },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
-      "greedy_by_family": {
-        "disjunction": {
-          "greedy_pass_rate": 1.0,
-          "n": 15
-        },
-        "exception": {
-          "greedy_pass_rate": 1.0,
-          "n": 15
-        },
-        "window": {
-          "greedy_pass_rate": 1.0,
-          "n": 15
-        }
-      },
-      "max_new_tokens": 2048,
-      "rates": {
-        "greedy": {
-          "by_reason": {},
-          "n": 45,
-          "pass_rate": 1.0
-        }
-      },
-      "schema": "ft-inkling/eval-v2",
-      "seeds": []
+      "verdicts": 180,
+      "greedy_total": 45,
+      "greedy_passed": 45
     },
     "eval_seen": {
-      "cases": 76,
-      "counterfactual_pairs_both_right_greedy": null,
-      "decode": {
-        "batches": 10,
-        "by_mode": {
-          "greedy": {
-            "capped": 0,
-            "content_chars_median": 115,
-            "empty_reply": 0,
-            "n": 76,
-            "new_tokens": {
-              "max": 238,
-              "median": 203,
-              "p90": 218,
-              "total": 15413
-            },
-            "thinking_chars_median": 475
-          }
-        },
-        "generated_tokens_per_second": 22.95,
-        "seconds": 671.7
-      },
-      "engine": "transformers:thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9:/tmp/ft_inkling_r3/sft/checkpoint-204",
-      "greedy_by_family": {
-        "bracket": {
-          "greedy_pass_rate": 1.0,
-          "n": 13
-        },
-        "conjunction": {
-          "greedy_pass_rate": 1.0,
-          "n": 13
-        },
-        "membership": {
-          "greedy_pass_rate": 1.0,
-          "n": 13
-        },
-        "missing": {
-          "greedy_pass_rate": 0.9167,
-          "n": 12
-        },
-        "override": {
-          "greedy_pass_rate": 0.9167,
-          "n": 12
-        },
-        "threshold": {
-          "greedy_pass_rate": 1.0,
-          "n": 13
-        }
-      },
-      "max_new_tokens": 2048,
-      "rates": {
-        "greedy": {
-          "by_reason": {
-            "decision": 1,
-            "rule": 1
-          },
-          "n": 76,
-          "pass_rate": 0.9737
-        }
-      },
-      "schema": "ft-inkling/eval-v2",
-      "seeds": []
+      "verdicts": 304,
+      "greedy_total": 76,
+      "greedy_passed": 74
     }
-  }
+  },
+  "truncation_rate": 0.0,
+  "thinking_chars_median": 449
 }

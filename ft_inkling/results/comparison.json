@@ -1,76 +1,130 @@
 {
-  "base": "/tmp/ft_inkling_r3/eval/base",
-  "kind": "paired-comparison",
-  "schema": "ft-inkling/eval-v2",
-  "splits": {
-    "canary": {
-      "greedy": {
-        "base_pass_rate": 1.0,
-        "delta": 0.0,
-        "delta_ci95_bootstrap": [
-          0.0,
-          0.0
-        ],
-        "mcnemar_exact": {
-          "base_only_passes": 0,
-          "p": 1.0,
-          "trained_only_passes": 0
-        },
-        "n": 60,
-        "trained_pass_rate": 1.0
+  "canary": {
+    "greedy": {
+      "n": 60,
+      "base_pass_rate": 1.0,
+      "trained_pass_rate": 1.0,
+      "delta": 0.0,
+      "delta_ci95_bootstrap": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 0,
+        "base_only_passes": 0,
+        "p": 1.0
       }
     },
-    "counterfactual": {
-      "greedy": {
-        "base_pass_rate": 0.6,
-        "delta": 0.35,
-        "delta_ci95_bootstrap": [
-          0.15,
-          0.55
-        ],
-        "mcnemar_exact": {
-          "base_only_passes": 0,
-          "p": 0.015625,
-          "trained_only_passes": 7
-        },
-        "n": 20,
-        "trained_pass_rate": 0.95
-      }
-    },
-    "eval_ood": {
-      "greedy": {
-        "base_pass_rate": 0.8444,
-        "delta": 0.1556,
-        "delta_ci95_bootstrap": [
-          0.0667,
-          0.2667
-        ],
-        "mcnemar_exact": {
-          "base_only_passes": 0,
-          "p": 0.015625,
-          "trained_only_passes": 7
-        },
-        "n": 45,
-        "trained_pass_rate": 1.0
-      }
-    },
-    "eval_seen": {
-      "greedy": {
-        "base_pass_rate": 0.8289,
-        "delta": 0.1447,
-        "delta_ci95_bootstrap": [
-          0.0658,
-          0.2237
-        ],
-        "mcnemar_exact": {
-          "base_only_passes": 0,
-          "p": 0.000977,
-          "trained_only_passes": 11
-        },
-        "n": 76,
-        "trained_pass_rate": 0.9737
+    "sampled": {
+      "n": 60,
+      "base_pass_rate": 1.0,
+      "trained_pass_rate": 1.0,
+      "delta": 0.0,
+      "delta_ci95_bootstrap": [
+        0.0,
+        0.0
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 0,
+        "base_only_passes": 0,
+        "p": 1.0
       }
     }
   },
-  "trained": "/tmp/ft_inkling_r3/eval/trained"
+  "counterfactual": {
+    "greedy": {
+      "n": 80,
+      "base_pass_rate": 0.65,
+      "trained_pass_rate": 0.9125,
+      "delta": 0.2625,
+      "delta_ci95_bootstrap": [
+        0.15,
+        0.375
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 23,
+        "base_only_passes": 2,
+        "p": 1.9e-05
+      }
+    },
+    "sampled": {
+      "n": 80,
+      "base_pass_rate": 0.6708,
+      "trained_pass_rate": 0.9167,
+      "delta": 0.2458,
+      "delta_ci95_bootstrap": [
+        0.15,
+        0.35
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 22,
+        "base_only_passes": 2,
+        "p": 3.6e-05
+      }
+    }
+  },
+  "eval_ood": {
+    "greedy": {
+      "n": 45,
+      "base_pass_rate": 0.8444,
+      "trained_pass_rate": 1.0,
+      "delta": 0.1556,
+      "delta_ci95_bootstrap": [
+        0.0667,
+        0.2667
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 7,
+        "base_only_passes": 0,
+        "p": 0.015625
+      }
+    },
+    "sampled": {
+      "n": 45,
+      "base_pass_rate": 0.8444,
+      "trained_pass_rate": 1.0,
+      "delta": 0.1556,
+      "delta_ci95_bootstrap": [
+        0.0667,
+        0.2667
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 7,
+        "base_only_passes": 0,
+        "p": 0.015625
+      }
+    }
+  },
+  "eval_seen": {
+    "greedy": {
+      "n": 76,
+      "base_pass_rate": 0.8421,
+      "trained_pass_rate": 0.9737,
+      "delta": 0.1316,
+      "delta_ci95_bootstrap": [
+        0.0526,
+        0.2237
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 11,
+        "base_only_passes": 1,
+        "p": 0.006348
+      }
+    },
+    "sampled": {
+      "n": 76,
+      "base_pass_rate": 0.8465,
+      "trained_pass_rate": 0.9737,
+      "delta": 0.1272,
+      "delta_ci95_bootstrap": [
+        0.0614,
+        0.2018
+      ],
+      "mcnemar_exact": {
+        "trained_only_passes": 10,
+        "base_only_passes": 0,
+        "p": 0.001953
+      }
+    }
+  }
 }
