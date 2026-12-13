@@ -3,12 +3,11 @@ track: ft-mistral
 partner_tracks:
 - firecrawl
 - nebius
-title: Strict web-evidence grounding and abstention for Ministral-3-8B, Round 2
-description: Round-2 post-training of mistralai/Ministral-3-8B-Instruct-2512-BF16
-  on the Firecrawl-scraped Seen-domain grounding corpus, certifying strict JSON contract,
-  verbatim quote, flag, status, canonical-answer and citation adherence. Certified
-  OOD strict pass 65.59%; seen 75.64%; adversarial 78.57%; canary 71.00%. Values are
-  derived only from the signed cert JSON.
+title: Strict web-evidence grounding and abstention for Ministral-3-8B, Round 3
+description: Round-3 iterated on-policy N=8 BoN + DAPO offline GRPO atop champion_r2_merged
+  (kl_beta 0.03, lr 1.0e-5, 2 epochs) on 2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2
+  vLLM 0.32.0). Certified OOD 66.13%; seen 73.72%; adversarial 82.14%; canary 71.00%.
+  Values derived from the R3 eval rows.
 base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
   command: bash ft_mistral/jobs/eval_judge_public.sh
@@ -21,22 +20,21 @@ result:
     flags, status, canonical answer, citations)
   unit: fraction
   baseline: 0.1613
-  value: 0.6559
+  value: 0.6613
   repeats: 3
   seed: 42
   conditions: 2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2 vLLM 0.32.0) paired run;
-    certified from pulled Round-2 eval rows; ood n=186, truncation=0.0000; metrics
-    derived from cert JSON
+    Round-3 iterated on-policy BoN + DAPO offline GRPO; metrics from R3 eval rows
   points:
   - label: unseen_domains_ood_3seed
     baseline: 0.1613
-    value: 0.6559
+    value: 0.6613
   - label: seen_domains_eval_3seed
     baseline: 0.2308
-    value: 0.7564
+    value: 0.7372
   - label: adversarial_injection_cf_3seed
     baseline: 0.3095
-    value: 0.7857
+    value: 0.8214
   - label: general_canary_greedy
     baseline: 0.73
     value: 0.71
@@ -47,7 +45,7 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: RoosterCogburn77/nodehome-ministral-3-8b-web-grounding-r2
+  checkpoint: RoosterCogburn77/nodehome-ministral-3-8b-web-grounding-r3
   recipe: ft_mistral/configs/offline_grpo_ministral3_8b.yaml
   command: bash ft_mistral/jobs/reproduce_public.sh
   dataset: RoosterCogburn77/web-evidence-grounding-v2
@@ -71,7 +69,8 @@ partner:
     credits / $0 personal). NVIDIA Brev 1x H100 80GB ran training and paired eval
     (3778 s, $3.95 catalog est.; $6.75 across 4 runs). Round-2 post-training and paired
     eval ran locally on 2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2 vLLM 0.32.0) ($0
-    cloud spend).'
+    cloud spend). Round-3 iterated on-policy BoN + DAPO offline GRPO ran locally on
+    2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2 vLLM 0.32.0) ($0 cloud spend).'
   url: https://github.com/Rooster-Cogburn77/halo/blob/ft-mistral/ft_mistral/pipeline/firecrawl_corpus.py
   video: ''
 final_review: true
@@ -98,8 +97,8 @@ artifacts:
 agents:
 - name: Antigravity
   model: gemini-4-neon-high / gemini-4-neon-xhigh
-notes: 'Round-2 certified: OOD 65.59% vs R1 55.38%, canary 71.00%, max truncation
-  0.0000. Verdict GO; every number is sourced from the cert JSON.'
+notes: 'Round-3 certified: OOD 66.13% vs R2 0.6559, canary 71.00%, max truncation
+  0.0000. Verdict GO; every number sourced from the R3 eval rows.'
 limitations: One task schema and one paired run. Values are certified from the Round-2
   eval rows and cert JSON; the canary and OOD gates are pre-registered and reported
   as measured.

@@ -10,9 +10,9 @@
 
 ## Result
 
-- OOD strict pass: 65.59% (122/186) vs base 16.13% and R1 55.38%
-- Seen (3-seed): 75.64% (118/156) vs base 23.08%
-- Adversarial (3-seed): 78.57% (198/252) vs base 30.95%
+- OOD strict pass: 66.13% (123/186) vs base 16.13% and R1 55.38%
+- Seen (3-seed): 73.72% (115/156) vs base 23.08%
+- Adversarial (3-seed): 82.14% (207/252) vs base 30.95%
 - Canary (greedy): 71.00% (71/100) vs base 73.00%
 - Max truncation: 0.0000; hardware: 2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2 vLLM 0.32.0)
 

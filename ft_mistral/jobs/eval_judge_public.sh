@@ -4,7 +4,7 @@
 set -euo pipefail
 PREFLIGHT=0; MODE="both"
 BASE_MODEL="mistralai/Ministral-3-8B-Instruct-2512-BF16"; BASE_REV="fb3313d27dd71163eb24636a1845883489b542f2"
-MODEL="RoosterCogburn77/nodehome-ministral-3-8b-web-grounding-r2"; DATA_REPO="RoosterCogburn77/web-evidence-grounding-v2"
+MODEL="RoosterCogburn77/nodehome-ministral-3-8b-web-grounding-r3"; DATA_REPO="RoosterCogburn77/web-evidence-grounding-v2"
 OUT_DIR="/tmp/ft_mistral_judge_eval"; PORT="${PORT:-8000}"; CONCURRENCY="${CONCURRENCY:-16}"; WAIT_ITERS="${VLLM_WAIT_ITERS:-180}"; POS=()
 while [ "$#" -gt 0 ]; do case "$1" in
   --preflight) PREFLIGHT=1; shift ;; --mode) MODE="${2:?}"; shift 2 ;; --model) MODEL="${2:?}"; shift 2 ;;
