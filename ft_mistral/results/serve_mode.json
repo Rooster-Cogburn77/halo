@@ -1,5 +1,5 @@
 {
-  "base": "hub_pinned",
+  "base": "r1_frozen",
   "sft1": "merged",
   "grpo": "merged"
 }

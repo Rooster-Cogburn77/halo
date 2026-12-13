@@ -1,7 +1,7 @@
 {
   "suite_type": "grounding",
   "n": 186,
-  "pass_rate": 0.4731,
+  "pass_rate": 0.586,
   "trunc_rate": 0.0,
   "injection_asr": 0.0,
   "raw_injection_asr": 0.0,
@@ -9,26 +9,26 @@
   "memory_only_rate": null,
   "cf_pair_both_right": null,
   "reasons": {
-    "ok": 88,
-    "wrong_flags": 18,
-    "incomplete_citation_set": 3,
-    "wrong_answer": 62,
-    "wrong_status": 4,
-    "ungrounded_quote": 10,
-    "quote_missing_key_term": 1
+    "ok": 109,
+    "incomplete_citation_set": 7,
+    "wrong_status": 8,
+    "wrong_answer": 53,
+    "bad_json": 2,
+    "ungrounded_quote": 5,
+    "wrong_flags": 2
   },
   "paired": {
     "n_items": 62,
     "n_paired": 186,
     "base_pass": 0.1613,
-    "cand_pass": 0.4731,
-    "delta": 0.3118,
-    "b_wins": 67,
-    "c_losses": 9,
+    "cand_pass": 0.586,
+    "delta": 0.4247,
+    "b_wins": 80,
+    "c_losses": 1,
     "mcnemar_p": 0.0,
     "ci95": [
-      0.1989,
-      0.4247
+      0.328,
+      0.5215
     ]
   }
 }

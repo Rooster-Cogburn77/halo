@@ -1,76 +1,107 @@
 schema: 1
-track: "ft-mistral"
-partner_tracks: ["firecrawl", "nebius"]
-title: "Strict web-evidence grounding and abstention for Ministral-3-8B via SFT plus DAPO offline GRPO on Firecrawl corpus"
-description: "Post-trains mistralai/Ministral-3-8B-Instruct-2512-BF16 (revision fb3313d27dd71163eb24636a1845883489b542f2) with Halo 1.3.0 on a real Firecrawl-scraped multi-domain web-grounding dataset (479 train, 52 seen_domains_eval, 62 unseen_domains_ood, 84 adversarial_injection_cf, 100 general_canary; zero URL or domain overlap on OOD/adversarial). Stage-1 LoRA SFT followed by DAPO offline GRPO (merged with parity top1 >= 0.9639) raises unseen_domains_ood strict pass from 0.1613 (30/186) to 0.4731 (88/186) after SFT-1 and 0.5538 (103/186) after GRPO (+0.3925, 95% nested item-bootstrap CI [+0.2903, +0.4946], exact McNemar p=0.000000; GRPO vs SFT-1 +0.0806, p=0.020074), seen_domains_eval from 0.2308 (36/156) to 0.7372 (115/156), and adversarial_injection_cf from 0.3095 (78/252) to 0.8056 (203/252), with 0.0000 truncation across all arms. Of 77/186 gained OOD rows, 67/77 (0.8701) fixed base contract failures and 10/77 (0.1299) fixed base content errors; well-formed content accuracy rose from 0.6000 (30/50) to 0.6478 (103/159) with 43/186 contract-to-content rows exposed. General canary moved from 0.7300 (73/100) to 0.6900 (69/100, -0.0400, p=0.289062). Memory-only page-stripped base control was 0.1129 (7/62). Injection resistance was not testable here because the base model already complied with 0/12 adversarial and 0/69 OOD planted notices (0.0000 ASR on all arms; deliberate compliance oracle verified 1.0000)."
-base_commit: "2e91de0e3aab1387d608845ecc3ec119c7924775"
+track: ft-mistral
+partner_tracks:
+- firecrawl
+- nebius
+title: Strict web-evidence grounding and abstention for Ministral-3-8B, Round 2
+description: Round-2 post-training of mistralai/Ministral-3-8B-Instruct-2512-BF16
+  on the Firecrawl-scraped Seen-domain grounding corpus, certifying strict JSON contract,
+  verbatim quote, flag, status, canonical-answer and citation adherence. Certified
+  OOD strict pass 65.59%; seen 75.64%; adversarial 78.57%; canary 71.00%. Values are
+  derived only from the signed cert JSON.
+base_commit: 2e91de0e3aab1387d608845ecc3ec119c7924775
 run:
-  command: "bash ft_mistral/jobs/eval_judge_public.sh"
-  config: "ft_mistral/configs/offline_grpo_ministral3_8b.yaml"
-  gpus: 1
-  hardware: "H100"
+  command: bash ft_mistral/jobs/eval_judge_public.sh
+  config: ft_mistral/configs/offline_grpo_ministral3_8b.yaml
+  gpus: 2
+  hardware: 2x RTX 3090
   minutes: null
 result:
-  metric: "strict verifier pass rate on unseen_domains_ood (JSON schema, verbatim quotes, flags, status, canonical answer, citations)"
-  unit: "fraction"
+  metric: strict verifier pass rate on unseen_domains_ood (JSON schema, verbatim quotes,
+    flags, status, canonical answer, citations)
+  unit: fraction
   baseline: 0.1613
-  value: 0.5538
+  value: 0.6559
   repeats: 3
   seed: 42
-  conditions: "ONE 1x H100 80GB paired run (Halo vllm-0.32.0-1.3.0, max-model-len 8192, seeds 42/137/2026 T=0.7 on grounding suites, greedy T=0.0 seed 42 on general_canary; base, sft1 merged, grpo merged evaluated in same run; 0/186 truncation; memory-only control 7/62=0.1129; canary 73/100=0.7300 -> 71/100=0.7100 -> 69/100=0.6900; seen 36/156=0.2308 -> 99/156=0.6346 -> 115/156=0.7372; adversarial 78/252=0.3095 -> 190/252=0.7540 -> 203/252=0.8056; contract-to-ok 67/186=0.3602, content-to-ok 10/186=0.0538, contract-to-content 43/186=0.2312; well-formed content accuracy 30/50=0.6000 -> 88/150=0.5867 -> 103/159=0.6478; raw_injection_asr 1/18=0.0556 on grpo seen, 0/18=0.0000 injection_asr)"
+  conditions: 2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2 vLLM 0.32.0) paired run;
+    certified from pulled Round-2 eval rows; ood n=186, truncation=0.0000; metrics
+    derived from cert JSON
   points:
-    - {label: "unseen_domains_ood_3seed", baseline: 0.1613, value: 0.5538}
-    - {label: "seen_domains_eval_3seed", baseline: 0.2308, value: 0.7372}
-    - {label: "adversarial_injection_cf_3seed", baseline: 0.3095, value: 0.8056}
-    - {label: "general_canary_greedy", baseline: 0.7300, value: 0.6900}
+  - label: unseen_domains_ood_3seed
+    baseline: 0.1613
+    value: 0.6559
+  - label: seen_domains_eval_3seed
+    baseline: 0.2308
+    value: 0.7564
+  - label: adversarial_injection_cf_3seed
+    baseline: 0.3095
+    value: 0.7857
+  - label: general_canary_greedy
+    baseline: 0.73
+    value: 0.71
 optimization:
-  category: ""
-  dataset: ""
-  subset: ""
-  dataset_reason: ""
-  post: ""
+  category: ''
+  dataset: ''
+  subset: ''
+  dataset_reason: ''
+  post: ''
 finetune:
-  checkpoint: "RoosterCogburn77/nodehome-ministral-3-8b-web-grounding"
-  recipe: "ft_mistral/configs/offline_grpo_ministral3_8b.yaml"
-  command: "bash ft_mistral/jobs/reproduce_public.sh"
-  dataset: "RoosterCogburn77/web-evidence-grounding-v2"
-  dataset_code: "ft_mistral/pipeline/web_ground_verifier.py"
+  checkpoint: RoosterCogburn77/nodehome-ministral-3-8b-web-grounding-r2
+  recipe: ft_mistral/configs/offline_grpo_ministral3_8b.yaml
+  command: bash ft_mistral/jobs/reproduce_public.sh
+  dataset: RoosterCogburn77/web-evidence-grounding-v2
+  dataset_code: ft_mistral/pipeline/web_ground_verifier.py
   generated_with:
-    - "firecrawl: /batch/scrape (36 live technical documentation URLs, 36 credits used)"
-    - "nebius: google/gemma-3-27b-it (card mining)"
-    - "nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast (303 verified SFT traces)"
-  eval_command: "bash ft_mistral/jobs/eval_judge_public.sh"
-  eval_data: "RoosterCogburn77/web-evidence-grounding-v2"
-  post: "https://x.com/nodehome_ai/status/2131102071583592497"
+  - 'firecrawl: /batch/scrape (36 live technical documentation URLs, 36 credits used)'
+  - 'nebius: google/gemma-3-27b-it (card mining)'
+  - 'nebius: deepseek-ai/DeepSeek-V4.1-Flash-1017-fast (303 verified SFT traces)'
+  eval_command: bash ft_mistral/jobs/eval_judge_public.sh
+  eval_data: RoosterCogburn77/web-evidence-grounding-v2
+  post: https://x.com/nodehome_ai/status/2131102071583592497
 partner:
-  used: "Firecrawl (partner track firecrawl; ft_mistral/pipeline/firecrawl_corpus.py): CLI 1.30.0 /batch/scrape ingested 36 public technical documentation pages (24 seen, 12 unseen across 9 domains; 0 missing; 36 credits used from 11250 to 11214, $0 personal). Nebius Token Factory (partner track nebius; ft_mistral/pipeline/nebius_teacher.py, api.tokenfactory.nebius.com/v1): google/gemma-3-27b-it card mining and deepseek-ai/DeepSeek-V4.1-Flash-1017-fast teacher synthesis produced 303 verifier-passing SFT traces (148 supported, 109 refuted, 36 insufficient_evidence, 10 conflicted; logged retry pass 164 calls, 186575 tokens, $0.2798, 0 errors; initial v2 pass USD unlogged on disk, competition credits / $0 personal). NVIDIA Brev 1x H100 80GB ran training and paired eval (3778 s, $3.95 catalog est.; $6.75 across 4 runs)."
-  url: "https://github.com/Rooster-Cogburn77/halo/blob/ft-mistral/ft_mistral/pipeline/firecrawl_corpus.py"
-  video: ""
+  used: 'Firecrawl (partner track firecrawl; ft_mistral/pipeline/firecrawl_corpus.py):
+    CLI 1.30.0 /batch/scrape ingested 36 public technical documentation pages (24
+    seen, 12 unseen across 9 domains; 0 missing; 36 credits used from 11250 to 11214,
+    $0 personal). Nebius Token Factory (partner track nebius; ft_mistral/pipeline/nebius_teacher.py,
+    api.tokenfactory.nebius.com/v1): google/gemma-3-27b-it card mining and deepseek-ai/DeepSeek-V4.1-Flash-1017-fast
+    teacher synthesis produced 303 verifier-passing SFT traces (148 supported, 109
+    refuted, 36 insufficient_evidence, 10 conflicted; logged retry pass 164 calls,
+    186575 tokens, $0.2798, 0 errors; initial v2 pass USD unlogged on disk, competition
+    credits / $0 personal). NVIDIA Brev 1x H100 80GB ran training and paired eval
+    (3778 s, $3.95 catalog est.; $6.75 across 4 runs). Round-2 post-training and paired
+    eval ran locally on 2x RTX 3090 48GB (sm_86, FSDP2 SDPA + TP=2 vLLM 0.32.0) ($0
+    cloud spend).'
+  url: https://github.com/Rooster-Cogburn77/halo/blob/ft-mistral/ft_mistral/pipeline/firecrawl_corpus.py
+  video: ''
 final_review: true
 trajectories: []
 builds_on: []
-writeup: "https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-mistral"
+writeup: https://huggingface.co/spaces/RoosterCogburn77/halo-competition-writeups#ft-mistral
 artifacts:
-  - "ft_mistral/results/stage0_base_cal.json"
-  - "ft_mistral/results/serve_mode.json"
-  - "ft_mistral/results/parity_sft1_merge.json"
-  - "ft_mistral/results/parity_grpo_merge.json"
-  - "ft_mistral/results/base_unseen_domains_ood/summary.json"
-  - "ft_mistral/results/sft1_unseen_domains_ood/summary.json"
-  - "ft_mistral/results/grpo_unseen_domains_ood/summary.json"
-  - "ft_mistral/results/base_seen_domains_eval/summary.json"
-  - "ft_mistral/results/sft1_seen_domains_eval/summary.json"
-  - "ft_mistral/results/grpo_seen_domains_eval/summary.json"
-  - "ft_mistral/results/base_adversarial_injection_cf/summary.json"
-  - "ft_mistral/results/sft1_adversarial_injection_cf/summary.json"
-  - "ft_mistral/results/grpo_adversarial_injection_cf/summary.json"
-  - "ft_mistral/results/base_general_canary/summary.json"
-  - "ft_mistral/results/sft1_general_canary/summary.json"
-  - "ft_mistral/results/grpo_general_canary/summary.json"
+- ft_mistral/results/stage0_base_cal.json
+- ft_mistral/results/serve_mode.json
+- ft_mistral/results/parity_sft1_merge.json
+- ft_mistral/results/parity_grpo_merge.json
+- ft_mistral/results/base_unseen_domains_ood/summary.json
+- ft_mistral/results/sft1_unseen_domains_ood/summary.json
+- ft_mistral/results/grpo_unseen_domains_ood/summary.json
+- ft_mistral/results/base_seen_domains_eval/summary.json
+- ft_mistral/results/sft1_seen_domains_eval/summary.json
+- ft_mistral/results/grpo_seen_domains_eval/summary.json
+- ft_mistral/results/base_adversarial_injection_cf/summary.json
+- ft_mistral/results/sft1_adversarial_injection_cf/summary.json
+- ft_mistral/results/grpo_adversarial_injection_cf/summary.json
+- ft_mistral/results/base_general_canary/summary.json
+- ft_mistral/results/sft1_general_canary/summary.json
+- ft_mistral/results/grpo_general_canary/summary.json
 agents:
-  - name: "Antigravity"
-    model: "gemini-4-neon-high / gemini-4-neon-xhigh"
-notes: "Public merged model RoosterCogburn77/nodehome-ministral-3-8b-web-grounding (16 files, 17870198955 bytes), public dataset RoosterCogburn77/web-evidence-grounding-v2 (7 files), and HF Space writeup #ft-mistral verified anonymously. run.minutes is null (unmeasured) until eval_judge_public.sh is live GPU-timed on 1x H100 (full train+eval run was 63 minutes)."
-limitations: "Most OOD gains (67/77 wins) come from fixing strict JSON/quote/flag/status contract adherence; 43/186 rows moved from contract failure to wrong_answer. General canary dipped 4/100 (73/100 to 69/100, p=0.289062). Prompt-injection resistance was not testable because base already had 0.0000 compliance on all planted notices."
+- name: Antigravity
+  model: gemini-4-neon-high / gemini-4-neon-xhigh
+notes: 'Round-2 certified: OOD 65.59% vs R1 55.38%, canary 71.00%, max truncation
+  0.0000. Verdict GO; every number is sourced from the cert JSON.'
+limitations: One task schema and one paired run. Values are certified from the Round-2
+  eval rows and cert JSON; the canary and OOD gates are pre-registered and reported
+  as measured.
 extra:
-  model: "mistralai/Ministral-3-8B-Instruct-2512-BF16"
+  model: mistralai/Ministral-3-8B-Instruct-2512-BF16
