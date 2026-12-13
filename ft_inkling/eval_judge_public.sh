@@ -17,7 +17,7 @@
 set -euo pipefail
 
 MODEL="${MODEL:-thinkingmachines/Inkling-2-Mini@fcd43a4241eb71e9f56f5f4d4bb125438cc613d9}"
-ADAPTER="${ADAPTER:-RoosterCogburn77/nodehome-inkling2-mini-policy-adjudicate}"
+ADAPTER="${ADAPTER:-RoosterCogburn77/nodehome-inkling2-mini-policy-adjudicate-r4}"
 DATA_DIR="${DATA_DIR:-/tmp/ft_inkling_judge/data}"
 OUT_DIR="${OUT_DIR:-/tmp/ft_inkling_judge/eval}"
 SPLIT="${SPLIT:-eval_seen}"
