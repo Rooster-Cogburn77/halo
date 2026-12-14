@@ -15,8 +15,8 @@ Fine-tuned `google/gemma-4-26B-A4B-it` with LoRA SFT (r=64, alpha=128) on the la
 and a 6-step warmup, `reasoning_effort_field=reasoning_effort`. Trained on HF Jobs 1x H200; evaluated same-server
 base vs adapter on `eval_seen`, `eval_ood` and `eval_canary` with a paired item-bootstrap 95% CI and an exact
 two-sided McNemar test. The adapter beats the base on every split, and the held-out OOD win is +50.00 pp. The gain
-is structured reasoning-budget compression under the 2048-token budget — the base truncates before it answers, the
-adapter answers within budget — not a broad reasoning improvement.
+is structured reasoning-budget compression under the 2048-token budget - the base truncates before it answers, the
+adapter answers within budget - not a broad reasoning improvement.
 
 ## Result
 
@@ -42,7 +42,7 @@ paired eval on `eval_seen`, `eval_ood` and `eval_canary` with the lane's exact s
 
 ## What it builds on
 
-Nothing — the task, verifier and data generator are the lane's own (sha256-pinned); no external corpus, no personal
+Nothing - the task, verifier and data generator are the lane's own (sha256-pinned); no external corpus, no personal
 data.
 
 ## Limits
